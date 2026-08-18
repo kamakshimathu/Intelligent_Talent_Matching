@@ -1,0 +1,20 @@
+# LLM integration (function calling)
+openai>=1.40.0
+python-dotenv>=1.0.0  # load OPENAI_API_KEY from a .env file
+
+# File parsing for read_file()
+pypdf>=4.0.0          # read .pdf resumes
+python-docx>=1.1.0    # read/write .docx resumes
+
+# Sample-data generation only (generate_sample_docs.py)
+reportlab>=4.0.0      # create .pdf sample resumes
+
+# Resume RAG ingestion / indexing
+langchain-text-splitters>=0.3.0
+langchain-huggingface>=0.1.0
+langchain-chroma>=0.1.0
+langchain-community>=0.3.0  # compatibility fallback for older LangChain installs
+langgraph>=0.2.0
+sentence-transformers>=3.0.0
+chromadb>=0.5.0
+streamlit>=1.36.0

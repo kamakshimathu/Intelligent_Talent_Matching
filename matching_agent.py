@@ -1,13 +1,11 @@
 """LangGraph-based conversational resume matching agent.
 
-The agent reuses the existing deterministic RAG matcher in job_matcher.py. LLMs
-are optional and are only used for language interpretation/synthesis when an API
-key is available; candidate scores remain deterministic and explainable.
+The agent reuses the deterministic RAG matcher in job_matcher.py and presents
+resume evidence for human review.
 """
 
 from __future__ import annotations
 
-import argparse
 import re
 from typing import Any, Literal, TypedDict
 
@@ -15,8 +13,17 @@ import fs_tools
 from job_matcher import (
     DEFAULT_TOP_K_CANDIDATES,
     SKILL_ALIASES,
+    evidence_review,
     extract_job_requirements,
     match_job_description,
+)
+from privacy import bounded_excerpt, redact_text, source_reference
+from resource_limits import (
+    DEFAULT_LIMITS,
+    QUERY_ERRORS,
+    ResourceLimits,
+    SafeArgumentParser,
+    query_error,
 )
 
 try:
@@ -130,7 +137,7 @@ def generate_interview_questions(
         questions.append(
             f"The resume has limited evidence for {skill}. What hands-on experience do you have with it?"
         )
-    if candidate.get("experience_years") is not None:
+    if candidate.get("experience_years"):
         questions.append(
             f"Walk through the roles that make up your {candidate['experience_years']} years of experience."
         )
@@ -155,7 +162,7 @@ def generate_interview_questions(
 
 
 AGENT_TOOLS = {
-    **fs_tools.TOOLS,
+    **{name: getattr(fs_tools.ASSISTANT_FILES, name) for name in fs_tools.READ_TOOLS},
     "extract_requirements": extract_requirements,
     "compare_candidates": compare_candidates,
     "generate_interview_questions": generate_interview_questions,
@@ -168,30 +175,15 @@ def available_agent_tools() -> list[str]:
 
 
 def call_filesystem_tool(tool_name: str, **kwargs: Any) -> Any:
-    """Safely dispatch one of the filesystem tools by name.
-
-    The conversational matching flow does not need to call these on every turn,
-    but exposing this dispatcher makes the file-tool layer explicitly
-    available to the LangGraph agent backend and easy to demonstrate.
-    """
-    if tool_name not in fs_tools.TOOLS:
-        return {
-            "success": False,
-            "error": (
-                f"Unknown filesystem tool: {tool_name}. "
-                f"Available filesystem tools: {', '.join(sorted(fs_tools.TOOLS))}"
-            ),
-        }
-    try:
-        return fs_tools.TOOLS[tool_name](**kwargs)
-    except TypeError as exc:
-        return {"success": False, "error": f"Invalid arguments for {tool_name}: {exc}"}
+    """Dispatch to the recruiting assistant's read-only resume policy."""
+    return fs_tools.ASSISTANT_FILES.dispatch(tool_name, kwargs)
 
 
 class MatchingAgent:
     """Small conversational facade over a LangGraph state machine."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, limits: ResourceLimits = DEFAULT_LIMITS) -> None:
+        self._limits = limits
         self.graph = _build_graph()
 
     def initial_state(self) -> AgentState:
@@ -213,15 +205,23 @@ class MatchingAgent:
     def invoke(self, user_input: str, state: AgentState | None = None) -> AgentState:
         state = state or self.initial_state()
         state = {**state}
+        if error := query_error(user_input, self._limits):
+            message = QUERY_ERRORS[error]
+            return {**state, "error": message, "report": message}
         state["raw_query"] = user_input
         state["human_feedback"] = user_input
         state["messages"] = state.get("messages", []) + [
-            {"role": "user", "content": user_input}
+            {"role": "user", "content": redact_text(user_input)}
         ]
         if self.graph is None:
             state = _run_without_langgraph(state)
         else:
             state = self.graph.invoke(state)
+        for field in ("raw_query", "human_feedback", "job_description", "report"):
+            if field in state:
+                state[field] = redact_text(state[field])
+        if state.get("requirements", {}).get("role"):
+            state["requirements"] = {**state["requirements"], "role": redact_text(state["requirements"]["role"])}
         state["messages"] = state.get("messages", []) + [
             {"role": "assistant", "content": state.get("report", "")}
         ]
@@ -481,14 +481,23 @@ def _enrich_candidate(
     missing_must = [skill for skill in must if skill not in matched]
     matched_nice = [skill for skill in nice if skill in matched]
     min_years = requirements.get("min_experience_years")
-    exp_years = _experience_from_failures(candidate)
+    exp_years = candidate.get("experience_years")
+    if exp_years is None:
+        exp_years = _experience_from_failures(candidate)
     if exp_years is None:
         exp_years = _experience_from_reasoning(candidate.get("reasoning", ""))
     experience_ok = min_years is None or (exp_years is not None and exp_years >= min_years)
     eligible = not missing_must and experience_ok
 
     enriched = {
-        **candidate,
+        "candidate_name": redact_text(candidate["candidate_name"]),
+        "resume_path": source_reference(candidate.get("resume_path", "")),
+        "match_score": candidate["match_score"],
+        "matched_skills": list(matched),
+        "reasoning": redact_text(candidate.get("reasoning", "")),
+        "relevant_excerpts": [bounded_excerpt(text, 500) for text in candidate.get("relevant_excerpts", [])[:3]],
+        "passed_requirements": [redact_text(check) for check in candidate.get("passed_requirements", [])],
+        "failed_requirements": [redact_text(check) for check in candidate.get("failed_requirements", [])],
         "rank": rank,
         "experience_years": exp_years,
         "matched_must_haves": matched_must,
@@ -496,11 +505,10 @@ def _enrich_candidate(
         "matched_nice_to_haves": matched_nice,
         "missing_nice_to_haves": [skill for skill in nice if skill not in matched],
         "eligible": eligible,
+        "evidence_review": evidence_review(missing_must, exp_years, min_years),
     }
-    enriched["recommendation"] = _recommendation(enriched)
-    enriched["hire_recommendation"] = _hire_recommendation(enriched)
     enriched["strengths"] = _strengths(enriched)
-    enriched["gaps"] = _gaps(enriched, requirements)
+    enriched["gaps"] = _gaps(enriched)
     return enriched
 
 
@@ -513,10 +521,9 @@ def _deep_analysis(candidate: dict[str, Any]) -> dict[str, Any]:
         "missing_must_haves": candidate.get("missing_must_haves", []),
         "matched_nice_to_haves": candidate.get("matched_nice_to_haves", []),
         "experience_summary": _experience_summary(candidate),
+        "resume_path": candidate.get("resume_path"),
         "relevant_evidence": candidate.get("relevant_excerpts", []),
-        "risk_level": _risk_level(candidate),
-        "recommendation": candidate.get("recommendation"),
-        "hire_recommendation": candidate.get("hire_recommendation"),
+        "evidence_review": candidate.get("evidence_review"),
     }
 
 
@@ -549,8 +556,7 @@ def format_report(state: AgentState) -> str:
     for candidate in candidates[:10]:
         lines.append(
             f"{candidate['rank']}. {candidate['candidate_name']} - "
-            f"{candidate['match_score']}/100 - {candidate['recommendation']} - "
-            f"{'eligible' if candidate['eligible'] else 'not eligible'}"
+            f"{candidate['match_score']}/100 evidence score - {candidate['evidence_review']['status']}"
         )
         lines.append(
             f"   Must: {_join(candidate.get('matched_must_haves', [])) or 'none'}; "
@@ -558,10 +564,12 @@ def format_report(state: AgentState) -> str:
             f"Nice: {_join(candidate.get('matched_nice_to_haves', [])) or 'none'}"
         )
         lines.append(f"   Experience: {_experience_summary(candidate)}")
+        lines.append(f"   Source: {candidate['resume_path']}")
         lines.append(f"   Why: {candidate.get('reasoning', '')}")
         suggestions = _screening_suggestions(candidate)
         if suggestions:
             lines.append("   Screening: " + " ".join(suggestions))
+    lines.append("Final hiring decisions require a human reviewer.")
     return "\n".join(lines)
 
 
@@ -571,9 +579,9 @@ def format_comparison(comparison: dict[str, Any]) -> str:
     lines = ["Candidate comparison"]
     for row in comparison.get("candidates", []):
         lines.append(
-            f"- {row['candidate_name']}: rank #{row['rank']}, {row['score']}/100, "
-            f"{'eligible' if row['eligibility'] else 'not eligible'}"
+            f"- {row['candidate_name']}: rank #{row['rank']}, {row['score']}/100 evidence score"
         )
+        lines.append(f"  Evidence: {row['evidence_review']['status']} | Source: {row['resume_path']}")
         lines.append(f"  Strengths: {_join(row['strengths']) or 'none'}")
         lines.append(f"  Gaps: {_join(row['gaps']) or 'none'}")
     lines.append("")
@@ -594,9 +602,9 @@ def explain_ranking(names: list[str], state: AgentState) -> str:
     ]
     if first.get("eligible") != second.get("eligible"):
         parts.append(
-            f"- Eligibility differs: {first['candidate_name']} is "
-            f"{'eligible' if first.get('eligible') else 'not eligible'}, while "
-            f"{second['candidate_name']} is {'eligible' if second.get('eligible') else 'not eligible'}."
+            f"- Requirement checks differ: {first['candidate_name']} "
+            f"{'passed' if first.get('eligible') else 'was flagged for review'}, while "
+            f"{second['candidate_name']} {'passed' if second.get('eligible') else 'was flagged for review'}."
         )
     if first.get("match_score") != second.get("match_score"):
         parts.append(
@@ -610,7 +618,7 @@ def explain_ranking(names: list[str], state: AgentState) -> str:
     )
     if second.get("missing_must_haves"):
         parts.append(
-            f"- {second['candidate_name']} is missing "
+            f"- {second['candidate_name']}'s resume is missing evidence for "
             f"{_join(second.get('missing_must_haves', []))}."
         )
     parts.append(f"- Evidence for {first['candidate_name']}: {first.get('reasoning', '')}")
@@ -621,6 +629,8 @@ def explain_ranking(names: list[str], state: AgentState) -> str:
 def _comparison_row(candidate: dict[str, Any]) -> dict[str, Any]:
     return {
         "candidate_name": candidate.get("candidate_name"),
+        "resume_path": candidate.get("resume_path"),
+        "evidence_review": candidate.get("evidence_review"),
         "rank": candidate.get("rank"),
         "score": candidate.get("match_score"),
         "experience": _experience_summary(candidate),
@@ -721,7 +731,7 @@ def _resolve_candidate(candidate_id: str, shortlist: list[dict[str, Any]]) -> di
         return shortlist[0]
     rank_match = re.search(r"\b(?:#|rank\s*)?(\d+)\b", text)
     if rank_match:
-        index = int(rank_match.group(1)) - 1
+        index = _bounded_count(rank_match.group(1), len(shortlist) + 1) - 1
         if 0 <= index < len(shortlist):
             return shortlist[index]
     for candidate in shortlist:
@@ -732,10 +742,19 @@ def _resolve_candidate(candidate_id: str, shortlist: list[dict[str, Any]]) -> di
     return None
 
 
+def _bounded_count(digits: str, cap: int) -> int:
+    value = 0
+    for digit in digits:
+        value = value * 10 + int(digit)
+        if value >= cap:
+            return cap
+    return value
+
+
 def _candidate_ids_from_query(query: str, state: AgentState) -> list[str]:
     match = re.search(r"\btop\s+(\d+)\b", query or "", re.IGNORECASE)
     if match:
-        count = int(match.group(1))
+        count = _bounded_count(match.group(1), len(state.get("candidate_shortlist", [])))
         return [str(index) for index in range(1, count + 1)]
     names = _names_from_ranking_query(query)
     return names or [str(index) for index in range(1, min(3, len(state.get("candidate_shortlist", []))) + 1)]
@@ -804,26 +823,6 @@ def _experience_from_reasoning(reasoning: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def _recommendation(candidate: dict[str, Any]) -> str:
-    score = candidate.get("match_score", 0)
-    if not candidate.get("eligible"):
-        return "Borderline" if score >= 70 else "Do Not Progress"
-    if score >= 85:
-        return "Strong Interview"
-    if score >= 70:
-        return "Interview"
-    return "Borderline"
-
-
-def _hire_recommendation(candidate: dict[str, Any]) -> str:
-    recommendation = candidate.get("recommendation") or _recommendation(candidate)
-    if recommendation in {"Strong Interview", "Interview"}:
-        return "hire"
-    if recommendation == "Borderline":
-        return "review"
-    return "no_hire"
-
-
 def _strengths(candidate: dict[str, Any]) -> list[str]:
     strengths = []
     if candidate.get("matched_must_haves"):
@@ -835,37 +834,24 @@ def _strengths(candidate: dict[str, Any]) -> list[str]:
     return strengths
 
 
-def _gaps(candidate: dict[str, Any], requirements: dict[str, Any]) -> list[str]:
-    gaps = []
-    if candidate.get("missing_must_haves"):
-        gaps.append("Missing must-have evidence: " + _join(candidate["missing_must_haves"]))
-    years = requirements.get("min_experience_years")
-    exp = candidate.get("experience_years")
-    if years and (exp is None or exp < years):
-        gaps.append(f"Experience evidence below {years}+ years")
+def _gaps(candidate: dict[str, Any]) -> list[str]:
+    review = candidate["evidence_review"]
+    gaps = review["missing_evidence"] + review["recorded_failures"] + review["requires_verification"]
     if candidate.get("missing_nice_to_haves"):
         gaps.append("Missing nice-to-have evidence: " + _join(candidate["missing_nice_to_haves"]))
     return gaps
 
 
-def _risk_level(candidate: dict[str, Any]) -> str:
-    if candidate.get("missing_must_haves"):
-        return "high"
-    if candidate.get("match_score", 0) < 70 or candidate.get("missing_nice_to_haves"):
-        return "medium"
-    return "low"
-
-
 def _experience_summary(candidate: dict[str, Any]) -> str:
     years = candidate.get("experience_years")
-    return f"{years} years" if years is not None else "No explicit experience metadata found"
+    return f"{years} years recorded" if years else "Experience duration requires human verification"
 
 
 def _screening_suggestions(candidate: dict[str, Any]) -> list[str]:
     suggestions = []
     for skill in candidate.get("missing_must_haves", [])[:2]:
         suggestions.append(f"Verify {skill} depth during screening.")
-    if candidate.get("experience_years") is None:
+    if not candidate.get("experience_years"):
         suggestions.append("Confirm exact professional experience duration.")
     return suggestions
 
@@ -892,10 +878,7 @@ def run_cli() -> None:
     agent = MatchingAgent()
     state = agent.initial_state()
     while True:
-        user_input = input("You > ").strip()
-        if not user_input:
-            print("Agent > Please enter a search, refinement, comparison, or question.")
-            continue
+        user_input = input("You > ")
         state = agent.invoke(user_input, state)
         print()
         print("Agent >")
@@ -906,7 +889,7 @@ def run_cli() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Conversational resume matching agent.")
+    parser = SafeArgumentParser(description="Conversational resume matching agent.")
     parser.add_argument("query", nargs="*", help="Optional one-shot query.")
     args = parser.parse_args()
     if args.query:

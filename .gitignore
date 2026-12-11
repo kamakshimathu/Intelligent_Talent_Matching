@@ -24,6 +24,7 @@ dist/
 
 # Generated resume vector database
 chroma_db/
+/faiss_index/
 
 # Local notebooks
 .ipynb_checkpoints/

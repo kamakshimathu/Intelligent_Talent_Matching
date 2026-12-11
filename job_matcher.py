@@ -1,6 +1,6 @@
 """Match a job description to indexed resume candidates.
 
-This module loads the existing Chroma resume index created by resume_rag.py and
+This module loads the active resume index created by resume_rag.py and
 returns candidate-level matches. It does not rebuild the index and does not use
 an LLM; scoring and reasoning are deterministic heuristics intended for
 transparent ranking and notebook-driven tuning.
@@ -8,19 +8,14 @@ transparent ranking and notebook-driven tuning.
 
 from __future__ import annotations
 
-import argparse
 import json
-import os
 import re
 from typing import Any
 
-from resume_rag import (
-    COLLECTION_NAME,
-    DEFAULT_PERSIST_DIR,
-    EMBEDDING_MODEL,
-    _get_chroma_class,
-    _get_embedding_class,
-)
+from privacy import bounded_excerpt, redact_text, source_reference
+from resource_limits import DEFAULT_LIMITS, QUERY_ERRORS, ResourceLimits, SafeArgumentParser, query_error
+from resume_rag import DEFAULT_PERSIST_DIR
+from vector_store import IndexUnavailableError, load_embeddings, open_vector_store
 
 
 DEFAULT_TOP_K_CANDIDATES = 10
@@ -75,6 +70,8 @@ def match_job_description(
     top_k_candidates: int = DEFAULT_TOP_K_CANDIDATES,
     retrieval_k: int = DEFAULT_RETRIEVAL_K,
     persist_dir: str = DEFAULT_PERSIST_DIR,
+    *,
+    limits: ResourceLimits = DEFAULT_LIMITS,
 ) -> dict:
     """Return top candidate matches for a job description.
 
@@ -82,37 +79,36 @@ def match_job_description(
     chunks can belong to the same resume. The retrieved chunks are grouped by
     candidate before scoring so the final output is resume-level, not chunk-level.
     """
-    job_description = (job_description or "").strip()
-    if not job_description:
-        return _error("empty_job_description", "Job description must not be empty.")
+    if error := query_error(job_description, limits):
+        if error == "empty_input":
+            return _error("empty_job_description", "Job description must not be empty.")
+        return _error(error, QUERY_ERRORS[error])
+    job_description = job_description.strip()
 
-    top_k_candidates = max(1, int(top_k_candidates))
-    retrieval_k = max(1, int(retrieval_k), top_k_candidates)
-
-    if not _persisted_chroma_exists(persist_dir):
-        return _error(
-            "missing_chroma_database",
-            f"Chroma database not found at: {os.path.abspath(persist_dir)}",
-            job_description,
-        )
+    if any(type(value) is not int or value < 1 for value in (top_k_candidates, retrieval_k)):
+        return _error("invalid_input", "Candidate and retrieval counts must be positive integers.")
+    retrieval_k = max(retrieval_k, top_k_candidates)
+    if retrieval_k > limits.max_retrieval_chunks:
+        return _error("resource_limit_exceeded", "The requested result count exceeds the retrieval limit.")
 
     job_requirements = extract_job_requirements(job_description)
 
     try:
         vector_store = _load_vector_store(persist_dir)
         retrieved_chunks = _retrieve_chunks(vector_store, job_description, retrieval_k)
-    except Exception as exc:
+    except IndexUnavailableError:
+        # Retain the historical error code for callers.
+        return _error("missing_chroma_database", "The resume index is unavailable.")
+    except Exception:
         return _error(
             "retrieval_failure",
-            f"Failed to retrieve resume chunks: {exc}",
-            job_description,
+            "Resume evidence could not be retrieved.",
         )
 
     if not retrieved_chunks:
         return _error(
             "no_matching_candidates",
             "No matching resume chunks were found.",
-            job_description,
         )
 
     candidates = _aggregate_candidates(retrieved_chunks)
@@ -120,7 +116,6 @@ def match_job_description(
         return _error(
             "no_matching_candidates",
             "Retrieved chunks did not contain candidate metadata.",
-            job_description,
         )
 
     scored_candidates = [
@@ -138,9 +133,9 @@ def match_job_description(
         "success": True,
         "error": None,
         "message": "Job matching completed successfully.",
-        "job_description": job_description,
+        "job_description": redact_text(job_description),
         "top_matches": [
-            _public_candidate(candidate)
+            _public_candidate(candidate, job_requirements)
             for candidate in scored_candidates[:top_k_candidates]
         ],
     }
@@ -168,46 +163,12 @@ def extract_job_requirements(job_description: str) -> dict:
 
 
 def _load_vector_store(persist_dir: str):
-    HuggingFaceEmbeddings = _get_embedding_class()
-    Chroma = _get_chroma_class()
-    try:
-        embeddings = HuggingFaceEmbeddings(
-            model_name=EMBEDDING_MODEL, show_progress=False
-        )
-    except TypeError:
-        embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
-    return Chroma(
-        collection_name=COLLECTION_NAME,
-        embedding_function=embeddings,
-        persist_directory=persist_dir,
-    )
+    return open_vector_store(persist_dir)
 
 
 def _retrieve_chunks(vector_store, query: str, retrieval_k: int) -> list[dict]:
-    try:
-        results = vector_store.similarity_search_with_score(query, k=retrieval_k)
-        return [
-            {
-                "text": document.page_content,
-                "metadata": document.metadata or {},
-                "relevance": _distance_to_relevance(score),
-            }
-            for document, score in results
-        ]
-    except Exception:
-        # Some LangChain vector stores expose normalized relevance rather than
-        # raw distance. Use it when distance retrieval is unavailable.
-        results = vector_store.similarity_search_with_relevance_scores(
-            query, k=retrieval_k
-        )
-        return [
-            {
-                "text": document.page_content,
-                "metadata": document.metadata or {},
-                "relevance": _clamp_float(score, 0.0, 1.0),
-            }
-            for document, score in results
-        ]
+    embedding, _ = load_embeddings(vector_store.manifest["model_revision"])
+    return vector_store.search(embedding.embed_query(query), retrieval_k)
 
 
 def _aggregate_candidates(chunks: list[dict]) -> dict[str, dict]:
@@ -368,40 +329,63 @@ def _build_reasoning(
 
     min_years = job_requirements["min_experience_years"]
     if min_years is not None:
-        parts.append(
-            f"Candidate has {candidate['experience_years']} years of experience "
-            f"against the {min_years}+ year requirement."
-        )
+        years = candidate["experience_years"]
+        if years:
+            parts.append(f"Resume metadata reports {years} years against the {min_years}+ year requirement.")
+        else:
+            parts.append("Experience is unrecorded or recorded as zero. Human verification is needed.")
 
     if failed_requirements:
-        parts.append("Failed explicit must-have checks: " + "; ".join(failed_requirements) + ".")
+        parts.append("Resume evidence checks flagged: " + "; ".join(failed_requirements) + ".")
     elif passed_requirements:
         parts.append("Meets explicit must-have checks.")
 
     return " ".join(parts)
 
 
-def _public_candidate(candidate: dict) -> dict:
+def evidence_review(missing_skills: list[str], years: int | None, minimum: int | None) -> dict:
+    """Describe the evidence available to a reviewer without changing eligibility."""
+    missing = [f"Mandatory skill evidence missing: {skill}" for skill in missing_skills]
+    recorded_failures = []
+    verification = []
+    if minimum is not None:
+        if not years:
+            verification.append("Experience duration requires human verification.")
+        elif years < minimum:
+            recorded_failures.append(f"Recorded experience ({years} years) is below the stated {minimum}+ year minimum.")
+    status = "Requirements matched"
+    if recorded_failures:
+        status = "Recorded evidence below requirement"
+    elif missing:
+        status = "Mandatory evidence missing"
+    elif verification:
+        status = "Evidence requires review"
+    return {"status": status, "missing_evidence": missing,
+            "recorded_failures": recorded_failures, "requires_verification": verification}
+
+
+def _public_candidate(candidate: dict, requirements: dict) -> dict:
+    minimum = requirements["min_experience_years"]
+    years = candidate["experience_years"] if minimum is not None else None
+    missing = [skill for skill in requirements["required_skills"] if skill not in candidate["matched_skills"]]
+    excerpts = [chunk for chunk in candidate["chunks"] if chunk.get("metadata", {}).get("section") != "header"]
     return {
-        "candidate_name": candidate["candidate_name"],
-        "resume_path": candidate["resume_path"],
+        "candidate_name": redact_text(candidate["candidate_name"]),
+        "resume_path": source_reference(candidate["resume_path"]),
         "match_score": candidate["match_score"],
         "matched_skills": candidate["matched_skills"],
         "relevant_excerpts": [
-            _truncate(chunk["text"]) for chunk in candidate["chunks"][:MAX_EXCERPTS_PER_CANDIDATE]
+            bounded_excerpt(chunk["text"], 500)
+            for chunk in excerpts[:MAX_EXCERPTS_PER_CANDIDATE]
         ],
-        "reasoning": candidate["reasoning"],
+        "reasoning": redact_text(candidate["reasoning"]),
         "eligible": candidate["_eligible"],
+        "experience_years": years,
+        "evidence_review": evidence_review(missing, years, minimum),
         "passed_requirements": candidate["passed_requirements"],
         "failed_requirements": candidate["failed_requirements"],
     }
 
-
-def _persisted_chroma_exists(persist_dir: str) -> bool:
-    return os.path.isdir(persist_dir) and (
-        os.path.exists(os.path.join(persist_dir, "chroma.sqlite3"))
-        or bool(os.listdir(persist_dir))
-    )
 
 
 def _extract_min_experience_years(text: str) -> int | None:
@@ -437,14 +421,6 @@ def _dedupe(values: list[str]) -> list[str]:
     return result
 
 
-def _distance_to_relevance(distance: float) -> float:
-    try:
-        distance = float(distance)
-    except (TypeError, ValueError):
-        return 0.0
-    return 1 / (1 + max(distance, 0.0))
-
-
 def _average(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
@@ -464,25 +440,18 @@ def _clamp_float(value: float, lower: float, upper: float) -> float:
     return max(lower, min(upper, float(value)))
 
 
-def _truncate(text: str, max_chars: int = 500) -> str:
-    text = re.sub(r"\s+", " ", text or "").strip()
-    if len(text) <= max_chars:
-        return text
-    return text[: max_chars - 3].rstrip() + "..."
-
-
-def _error(code: str, message: str, job_description: str = "") -> dict:
+def _error(code: str, message: str) -> dict:
     return {
         "success": False,
         "error": {"code": code, "message": message},
         "message": message,
-        "job_description": job_description,
+        "job_description": "",
         "top_matches": [],
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Match a job description to resumes.")
+    parser = SafeArgumentParser(description="Match a job description to resumes.")
     parser.add_argument("job_description", help="Job description text to search for.")
     parser.add_argument(
         "--top-k",
@@ -494,7 +463,7 @@ def main() -> None:
         "--retrieval-k",
         type=int,
         default=DEFAULT_RETRIEVAL_K,
-        help="Number of Chroma chunks to retrieve before candidate aggregation.",
+        help="Number of FAISS chunks to retrieve before candidate aggregation.",
     )
     args = parser.parse_args()
 

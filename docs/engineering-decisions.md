@@ -1,6 +1,6 @@
 # Engineering decisions
 
-The engineering owner accepted these policies on 11 December 2026. This record sets requirements for future work. Implementation and verification are tracked in the [development roadmap](development-roadmap.md).
+The engineering owner accepted these policies on 11 December 2026. Implementation and verification are tracked in the [development roadmap](development-roadmap.md).
 
 ## ADR-001 — Support Python 3.11
 
@@ -111,3 +111,14 @@ The engineering owner accepted these policies on 11 December 2026. This record s
 - **Architectural implications** Require a measured gap, a testable hypothesis, and a comparable held-out evaluation before adopting lexical retrieval, fusion, or reranking.
 - **Relevant milestones** M5, M6, M7, M9.
 - **Future verification** Review the experiment record for baseline comparison, quality and latency effects, eligibility regressions, and an explicit adoption or deferral decision.
+
+## ADR-011 — Use exact FAISS CPU retrieval with SQLite evidence
+
+- **Status** Accepted
+- **Decision date** 11 December 2026
+- **Context** The active ChromaDB dependency chain had unresolved advisories. The local synthetic corpus has 180 chunks and uses 384-dimensional MiniLM embeddings.
+- **Approved decision** Use CPU FAISS `IndexFlatL2`, SQLite metadata, the existing embedding model, and the existing distance-to-relevance mapping. Keep execution local and preserve the historical ChromaDB artifacts.
+- **Rationale** Exact search fits the current corpus. NumPy-only retrieval was considered. FAISS also supports future retrieval experiments if ADR-010's evidence requirement is met.
+- **Architectural implications** Store portable float32 vectors and source-linked metadata in immutable generations. Validate before activation and reconstruct the native search index from validated vectors. Keep matching policy in the matcher. Persist evidence without pickle.
+- **Relevant milestones** M2E.2, M2F, M5, M6.
+- **Future verification** Verify the 36-document corpus, 180 chunks, score semantics, synthetic benchmark, native library scope, and security scans on Python 3.11. Validate activation and rollback on Windows and Linux.

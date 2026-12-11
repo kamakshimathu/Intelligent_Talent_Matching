@@ -1,4 +1,4 @@
-"""Build a ChromaDB resume index from files discovered with fs_tools.
+"""Build an exact FAISS resume index from files discovered with fs_tools.
 
 This module implements resume ingestion and indexing. It does not perform job
 matching, scoring, BM25, RRF, UI work, or evaluation.
@@ -6,18 +6,19 @@ matching, scoring, BM25, RRF, UI work, or evaluation.
 
 from __future__ import annotations
 
+import argparse
 import fnmatch
-import os
-import shutil
+from pathlib import Path
 from typing import Any
 
 import fs_tools
+from privacy import source_reference
 from resume_parser import parse_resume
+from vector_store import DEFAULT_INDEX, activate_generation, build_generation, load_embeddings, validate_index_root
 
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_RESUMES_DIR = os.path.join(HERE, "resumes")
-DEFAULT_PERSIST_DIR = os.path.join(HERE, "chroma_db")
+DEFAULT_RESUMES_DIR = str(fs_tools.RESUMES_ROOT)
+DEFAULT_PERSIST_DIR = str(DEFAULT_INDEX)
 SUPPORTED_EXTENSIONS = {
     ".txt",
     ".md",
@@ -29,19 +30,18 @@ SUPPORTED_EXTENSIONS = {
     ".pdf",
     ".docx",
 }
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-COLLECTION_NAME = "resume_sections"
 GENERATED_ARTIFACT_PATTERNS = ("*_summary.txt",)
 
 
 def discover_resume_files(resumes_dir: str = DEFAULT_RESUMES_DIR) -> dict:
-    """Discover candidate resume files using the existing fs_tools.list_files."""
-    files = fs_tools.list_files(resumes_dir)
+    """Discover resumes within the corpus an operator configured for ingestion."""
+    corpus = fs_tools.ReadOnlyFilesystem(resumes_dir)
+    files = corpus.list_files()
     if files and len(files) == 1 and files[0].get("success") is False:
         return {"success": False, "files": [], "error": files[0].get("error")}
 
     resume_files = [
-        file_info
+        {**file_info, "path": str(corpus.root / file_info["path"])}
         for file_info in files
         if file_info.get("extension", "").lower() in SUPPORTED_EXTENSIONS
         and not _is_generated_artifact(file_info.get("name", ""))
@@ -63,7 +63,7 @@ def create_resume_chunks(
     chunk_size: int = 800,
     chunk_overlap: int = 100,
 ) -> list[dict]:
-    """Create section-aware chunks with source metadata for ChromaDB."""
+    """Create section-aware chunks with source metadata."""
     RecursiveCharacterTextSplitter = _get_text_splitter_class()
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
@@ -107,7 +107,7 @@ def build_resume_index(
     persist_dir: str = DEFAULT_PERSIST_DIR,
     rebuild: bool = True,
 ) -> dict:
-    """Read, parse, chunk, embed, and persist resumes in a local ChromaDB."""
+    """Read, parse, chunk, embed, and publish a complete local generation."""
     summary: dict[str, Any] = {
         "success": False,
         "resumes_discovered": 0,
@@ -115,9 +115,14 @@ def build_resume_index(
         "failed": 0,
         "failures": [],
         "chunks_created": 0,
-        "persist_dir": os.path.abspath(persist_dir),
+        "persist_dir": source_reference(persist_dir),
         "message": "",
     }
+    try:
+        validate_index_root(persist_dir)
+    except (OSError, ValueError):
+        summary["message"] = "The index output location is unavailable or protected."
+        return summary
 
     discovery = discover_resume_files(resumes_dir)
     if not discovery["success"]:
@@ -127,6 +132,7 @@ def build_resume_index(
     resume_files = discovery["files"]
     summary["resumes_discovered"] = len(resume_files)
 
+    corpus = fs_tools.ReadOnlyFilesystem(resumes_dir)
     all_chunks: list[dict] = []
     for file_info in resume_files:
         resume_path = file_info.get("path")
@@ -136,7 +142,7 @@ def build_resume_index(
             )
             continue
 
-        read_result = fs_tools.read_file(resume_path)
+        read_result = corpus.read_file(resume_path)
         if not read_result.get("success"):
             _record_failure(
                 summary,
@@ -147,10 +153,11 @@ def build_resume_index(
 
         try:
             parsed_resume = parse_resume(read_result.get("content", ""))
-            chunks = create_resume_chunks(parsed_resume, resume_path)
-        except Exception as exc:  # pragma: no cover - defensive boundary
+            source = Path(resume_path).relative_to(corpus.root).as_posix()
+            chunks = create_resume_chunks(parsed_resume, source)
+        except Exception:  # pragma: no cover - defensive boundary
             _record_failure(
-                summary, resume_path, f"Failed to parse/chunk resume: {exc}"
+                summary, resume_path, "Resume parsing or chunking failed."
             )
             continue
 
@@ -165,33 +172,23 @@ def build_resume_index(
 
     summary["chunks_created"] = len(all_chunks)
     if not all_chunks:
-        summary["message"] = "No chunks were created; Chroma index was not written."
+        summary["message"] = "No chunks were created. The active index was preserved."
+        return summary
+    if summary["failed"]:
+        summary["message"] = "Some resumes could not be ingested. The active index was preserved."
         return summary
 
     try:
-        if rebuild and os.path.isdir(persist_dir):
-            shutil.rmtree(persist_dir)
-
-        HuggingFaceEmbeddings = _get_embedding_class()
-        Chroma = _get_chroma_class()
-
-        embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
-        vector_store = Chroma(
-            collection_name=COLLECTION_NAME,
-            embedding_function=embeddings,
-            persist_directory=persist_dir,
+        embeddings, revision = load_embeddings()
+        vectors = embeddings.embed_documents([chunk["text"] for chunk in all_chunks])
+        summary["manifest"] = build_generation(
+            persist_dir, all_chunks, vectors, revision, rebuild=rebuild,
         )
-        vector_store.add_texts(
-            texts=[chunk["text"] for chunk in all_chunks],
-            metadatas=[chunk["metadata"] for chunk in all_chunks],
-        )
-
-        # Newer langchain-chroma persists automatically; older wrappers expose
-        # persist(). Calling it conditionally keeps the script version-tolerant.
-        if hasattr(vector_store, "persist"):
-            vector_store.persist()
-    except Exception as exc:  # pragma: no cover - dependency/runtime boundary
-        summary["message"] = f"Failed to build Chroma index: {exc}"
+    except FileNotFoundError:
+        summary["message"] = "The local embedding model or a required index artifact is unavailable."
+        return summary
+    except Exception:  # pragma: no cover - dependency/runtime boundary
+        summary["message"] = "Resume index build failed."
         return summary
 
     summary["failed"] = len(summary["failures"])
@@ -202,60 +199,15 @@ def build_resume_index(
 
 def _record_failure(summary: dict, resume_path: str, message: str) -> None:
     summary["failures"].append(
-        {"success": False, "resume_path": resume_path, "message": message}
+        {"success": False, "resume_path": source_reference(resume_path), "message": message}
     )
     summary["failed"] = len(summary["failures"])
 
 
 def _get_text_splitter_class():
-    try:
-        from langchain_text_splitters import RecursiveCharacterTextSplitter
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-        return RecursiveCharacterTextSplitter
-    except ImportError:
-        try:
-            from langchain.text_splitter import RecursiveCharacterTextSplitter
-
-            return RecursiveCharacterTextSplitter
-        except ImportError as exc:
-            raise RuntimeError(
-                "LangChain text splitting dependency is missing. "
-                "Install requirements.txt and retry."
-            ) from exc
-
-
-def _get_embedding_class():
-    try:
-        from langchain_huggingface import HuggingFaceEmbeddings
-
-        return HuggingFaceEmbeddings
-    except ImportError:
-        try:
-            from langchain_community.embeddings import HuggingFaceEmbeddings
-
-            return HuggingFaceEmbeddings
-        except ImportError as exc:
-            raise RuntimeError(
-                "HuggingFace embeddings dependency is missing. "
-                "Install requirements.txt and retry."
-            ) from exc
-
-
-def _get_chroma_class():
-    try:
-        from langchain_chroma import Chroma
-
-        return Chroma
-    except ImportError:
-        try:
-            from langchain_community.vectorstores import Chroma
-
-            return Chroma
-        except ImportError as exc:
-            raise RuntimeError(
-                "Chroma/LangChain vector store dependency is missing. "
-                "Install requirements.txt and retry."
-            ) from exc
+    return RecursiveCharacterTextSplitter
 
 
 def print_summary(summary: dict) -> None:
@@ -265,14 +217,28 @@ def print_summary(summary: dict) -> None:
     print(f"- Successfully processed: {summary['processed']}")
     print(f"- Failures: {summary['failed']}")
     for failure in summary.get("failures", []):
-        print(f"  - {failure['resume_path']}: {failure['message']}")
+        print(f"  - {failure['message']}")
     print(f"- Total chunks created: {summary['chunks_created']}")
-    print(f"- Chroma persistence location: {summary['persist_dir']}")
+    print(f"- FAISS generation root: {summary['persist_dir']}")
+    if "manifest" in summary:
+        print(f"- Generation: {summary['manifest']['generation_id']}")
     print(f"- Status: {summary['message']}")
 
 
 def main() -> None:
-    summary = build_resume_index()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", default=DEFAULT_PERSIST_DIR, help="Local FAISS generation root.")
+    parser.add_argument("--activate", metavar="GENERATION", help="Select a previously built generation.")
+    args = parser.parse_args()
+    if args.activate:
+        try:
+            manifest = activate_generation(args.output, args.activate)
+        except Exception:
+            print("The requested generation could not be activated.")
+            raise SystemExit(1) from None
+        print(f"Active generation: {manifest['generation_id']}")
+        return
+    summary = build_resume_index(persist_dir=args.output)
     print_summary(summary)
     raise SystemExit(0 if summary["success"] else 1)
 

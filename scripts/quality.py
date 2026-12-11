@@ -1,12 +1,17 @@
 """Run dependency-light quality checks from any working directory."""
 
 import argparse
+import ctypes
 import hashlib
 import json
 import os
+import platform
 import re
+import sqlite3
 import sys
 import unittest
+from contextlib import closing
+from importlib.metadata import distribution
 from pathlib import Path
 from unittest.mock import patch
 
@@ -57,6 +62,87 @@ def check_evidence():
     return 0
 
 
+def _windows_file_version(path):
+    from ctypes import wintypes
+
+    api = ctypes.WinDLL("version.dll", winmode=0x800)
+    api.GetFileVersionInfoSizeW.argtypes = (wintypes.LPCWSTR, ctypes.c_void_p)
+    api.GetFileVersionInfoW.argtypes = (
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+    )
+    api.VerQueryValueW.argtypes = (
+        ctypes.c_void_p, wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(wintypes.UINT),
+    )
+    size = api.GetFileVersionInfoSizeW(str(path), None)
+    if not size:
+        return None
+    buffer = ctypes.create_string_buffer(size)
+    value, length = ctypes.c_void_p(), wintypes.UINT()
+    if (not api.GetFileVersionInfoW(str(path), 0, size, buffer)
+            or not api.VerQueryValueW(buffer, "\\", ctypes.byref(value), ctypes.byref(length))
+            or length.value < 16):
+        return None
+    info = ctypes.cast(value, ctypes.POINTER(wintypes.DWORD))
+    if info[0] != 0xFEEF04BD:
+        return None
+    high, low = info[2], info[3]
+    return ".".join(str(part) for part in (high >> 16, high & 0xffff, low >> 16, low & 0xffff))
+
+
+def _bundled_library_version(path):
+    if "openblas" in path.name.lower():
+        try:
+            library = ctypes.CDLL(str(path))
+            for prefix in ("openblas", "scipy_openblas"):
+                for suffix in ("", "64_"):
+                    symbol = getattr(library, f"{prefix}_get_config{suffix}", None)
+                    if symbol is not None:
+                        symbol.restype = ctypes.c_char_p
+                        match = re.search(rb"OpenBLAS ([\d.]+)", symbol() or b"")
+                        if match:
+                            return match.group(1).decode("ascii")
+        except OSError:
+            pass
+    if sys.platform == "win32" and path.suffix.lower() == ".dll":
+        return _windows_file_version(path)
+    return None
+
+
+def report_native_inventory():
+    """Report runtime versions and bundled wheel libraries without local paths."""
+    import faiss
+    import numpy
+
+    with closing(sqlite3.connect(":memory:")) as database:
+        source_id, = database.execute("SELECT sqlite_source_id()").fetchone()
+        feature_options = sorted(
+            option for option, in database.execute("PRAGMA compile_options")
+            if option.startswith(("ENABLE_FTS", "ENABLE_RTREE", "ENABLE_SESSION", "ENABLE_LOAD_EXTENSION"))
+        )
+
+    report = {
+        "python": platform.python_version(), "os": platform.system(),
+        "architecture": platform.machine(), "sqlite": sqlite3.sqlite_version,
+        "sqlite_source_id": source_id, "sqlite_feature_options": feature_options,
+        "faiss": faiss.__version__,
+        "faiss_compile_options": faiss.get_compile_options(), "numpy": numpy.__version__,
+        "bundled_libraries": {},
+    }
+    for package in ("faiss-cpu", "numpy"):
+        installed = distribution(package)
+        libraries = {}
+        for entry in sorted(installed.files or ()):
+            if any(part.endswith(".libs") for part in entry.parts):
+                path = Path(installed.locate_file(entry)).resolve(strict=True)
+                with path.open("rb") as binary:
+                    checksum = hashlib.file_digest(binary, "sha256").hexdigest()
+                libraries[path.name] = {"version": _bundled_library_version(path), "sha256": checksum}
+        report["bundled_libraries"][package] = libraries
+    print(json.dumps(report, indent=2))
+    return 0
+
+
 def run_tests(mode):
     sys.path.insert(0, str(ROOT))
     offline_environment = {
@@ -95,6 +181,7 @@ def main():
     commands = parser.add_subparsers(dest="check", required=True)
     commands.add_parser("syntax")
     commands.add_parser("evidence")
+    commands.add_parser("native")
     test_command = commands.add_parser("test")
     test_command.add_argument("mode", choices=("graph", "fallback"))
     args = parser.parse_args()
@@ -102,6 +189,8 @@ def main():
         return check_syntax()
     if args.check == "evidence":
         return check_evidence()
+    if args.check == "native":
+        return report_native_inventory()
     return run_tests(args.mode)
 
 

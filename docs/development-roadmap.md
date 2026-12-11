@@ -28,18 +28,20 @@ This roadmap follows the Milestone 0 audit of commit `f2b7eb0`. Finding IDs reta
 - **Required test evidence** Nine existing tests passed in each execution mode. The read/parse/chunk pass yielded 36 documents and 180 chunks. Read-only metadata inspection found 180 persisted embedding records. Quality and latency figures came from the saved synthetic evaluation.
 - **Documentation deliverables** Completed engineering audit and preserved `baseline-evaluation.txt` and `baseline-dependencies.txt`.
 
-## M1 — Engineering foundation and governance (M1C local checks complete)
+## M1 — Engineering foundation and governance (completed)
 
 - **Objective** Establish repository instructions and the verification workflow for later milestones.
 - **Audit findings** OPS-01, TEST-01.
-- **Dependencies** M0 and the approved Python 3.11 and Linux/Windows policies. Remote workflow runs await authorized publication.
+- **Dependencies** M0 and the approved Python 3.11 and Linux/Windows policies. [PR #1](https://github.com/kamakshimathu/Intelligent_Talent_Matching/pull/1) merged at `c56df0cc6d108bd0339f1506c29d863ccbc43ae1`.
 - **In scope** M1A established governance and audit ownership. M1B preserved the baseline and recorded the accepted architecture decisions. M1C adds direct application constraints, a pinned unit-test environment, Linux and Windows CI, Ruff, syntax checks, graph and fallback commands, and SHA-256 validation. Feature regressions belong to the milestones that fix them.
 - **Out of scope** Functional changes, application test edits, index rebuilds, and deployment. Full runtime locks, dependency and secret scanning, and integration coverage remain follow-up work under OPS-01 and TEST-01.
-- **Acceptance criteria** The documentation and evidence checks pass and the unit-test profile is installable without model or index dependencies. Hosted Linux and Windows runs must still demonstrate that the documented checks pass under ADR-001 and ADR-002.
-- **Required test evidence** Local Windows Python 3.11.9 verified installation of all 39 CI pins and passed `pip check`, syntax validation, blocking Ruff, 9/9 tests in each runner, and evidence verification. `actionlint` passed. Linux x86-64 wheel resolution succeeded from Windows. Native Linux and GitHub-hosted execution remain pending.
+- **Acceptance criteria** The documentation and evidence checks pass, the unit-test profile installs without model or index dependencies, and both hosted jobs pass under ADR-001 and ADR-002.
+- **Required test evidence** Local Windows Python 3.11.9 verified installation of all 39 CI pins and passed `pip check`, syntax validation, blocking Ruff, 9/9 tests in each runner, and evidence verification. `actionlint` passed. The [PR #1 workflow](https://github.com/kamakshimathu/Intelligent_Talent_Matching/actions/runs/48820626789) passed on Windows and Linux.
 - **Documentation deliverables** [Repository instructions](../AGENTS.md), this roadmap, the [baseline manifest](evidence/baseline/manifest.json), the [evaluation report](evaluation-report.md), the [decision record](engineering-decisions.md), and [engineering checks](engineering-checks.md).
 
 ## M2 — Security and privacy containment
+
+M2A implements SEC-01's [read-only filesystem authorization boundary](agent_architecture.md#filesystem-access). M2B addresses SEC-02 with [single-document scope, strict argument validation, and execution budgets](agent_architecture.md#model-directed-tool-safety), verified against mocked provider responses. M2C addresses SEC-03 for the synthetic demo through [minimized outputs and provider payloads, sanitized diagnostics, session isolation, and human review](agent_architecture.md#privacy-and-human-review). M2D addresses SEC-04 with [bounded reads, parser preflight checks, bounded search and listing, and input validation](agent_architecture.md#local-resource-limits). The read-only historical corpus check preserved all 36 documents, section names, and 180 chunk-text hashes. Live-model behavior, production privacy controls, and parser-worker isolation remain open. Record deletion from the persistent index depends on M5.
 
 - **Objective** Enforce least privilege and define data boundaries before any hosted demo or use of real candidate records.
 - **Audit findings** SEC-01, SEC-02, SEC-03, SEC-04.
@@ -49,6 +51,23 @@ This roadmap follows the Milestone 0 audit of commit `f2b7eb0`. Finding IDs reta
 - **Acceptance criteria** Every exposed operation has positive and negative authorization coverage. Model outputs and document instructions cannot widen access. Unauthorized writes are denied, external AI is disabled by default, and invalid input produces bounded structured errors. Sensitive fixture fields stay out of traces, and final hiring authority stays with the human reviewer.
 - **Required test evidence** Filesystem policy tests for scope and link boundaries, mocked-provider tests with untrusted document content, and privacy and authorization checks for exposed results.
 - **Documentation deliverables** Data-flow and trust-boundary description, tool permission matrix, and synthetic-demo privacy policy.
+
+M2E adds pinned dependency and secret scans and a separate blocking CI
+workflow. The [combined security review](security-review.md) records
+dependency advisories that block publication and the verification required
+for M2F. The demo remains synthetic-only with no untrusted public uploads.
+M2E defers parser worker isolation and OS quotas because the demo uses reviewed
+fixtures. Isolated parsing with memory, CPU, wall-clock, and concurrency
+limits is required before supporting untrusted uploads.
+
+M2E.2 replaces the active ChromaDB dependency chain with local FAISS CPU
+and SQLite under ADR-011. The [migration record](faiss-migration.md) describes
+generation validation, dependency verification, and the isolated evaluation.
+M2F.1 completed the local Windows release review. M2 still requires hosted
+Windows and Linux verification and an approved merge. The
+[release review](security-release-review.md) records the native-library
+findings and separate deployment prerequisites. M5 retains ownership of
+retrieval performance, runtime reuse, and broader index lifecycle work.
 
 ## M3 — Shared requirements, evidence, eligibility, and ranking correctness
 
@@ -129,6 +148,6 @@ This roadmap follows the Milestone 0 audit of commit `f2b7eb0`. Finding IDs reta
 
 ## Owner decisions and unresolved dependencies
 
-- **M1 and M9** Confirm the full runtime lock and Linux CPU/GPU dependency policy, authorize the first hosted CI run, and choose the release format and hosting environment.
+- **M9** Confirm the full runtime lock and Linux CPU/GPU dependency policy and choose the release format and hosting environment.
 - **M2 and M7** Specify the restricted demonstration's allowed operations and data. For any proposed external AI use, approve the provider, permitted data, and cost limits separately.
 - **M5 and M6** Approve isolated index rebuilds, benchmark hardware and concurrency, label ownership, and quality gates. Review measured performance before approving latency targets. Preserve the historical baseline while collecting new evidence.

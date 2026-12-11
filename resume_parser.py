@@ -11,6 +11,8 @@ import re
 from datetime import date
 from typing import Iterable
 
+from resource_limits import DEFAULT_LIMITS, ResourceLimits
+
 
 SECTION_ALIASES = {
     "summary": {
@@ -92,12 +94,18 @@ SKILL_CATEGORY_PREFIXES = {
 }
 
 
-def parse_resume(text: str) -> dict:
+def parse_resume(text: str, *, limits: ResourceLimits = DEFAULT_LIMITS) -> dict:
     """Parse raw resume text into structured metadata and logical sections.
 
     Missing fields are returned as neutral values so ingestion can continue for
     imperfect resumes.
     """
+    if not isinstance(text, str):
+        raise ValueError("Resume text must be a string.")
+    if len(text) > limits.max_extracted_text_chars:
+        raise ValueError("Resume text exceeds the configured character limit.")
+    if not text.strip():
+        raise ValueError("Resume text is empty.")
     normalized_text = _normalize_text(text)
     lines = normalized_text.splitlines()
     sections = _extract_sections(lines)
@@ -166,12 +174,13 @@ def _canonical_heading(line: str) -> str | None:
 
 
 def _trim_blank_edges(lines: Iterable[str]) -> list[str]:
-    trimmed = list(lines)
-    while trimmed and not trimmed[0].strip():
-        trimmed.pop(0)
-    while trimmed and not trimmed[-1].strip():
-        trimmed.pop()
-    return trimmed
+    collected = list(lines)
+    first, last = 0, len(collected)
+    while first < last and not collected[first].strip():
+        first += 1
+    while last > first and not collected[last - 1].strip():
+        last -= 1
+    return collected[first:last]
 
 
 def _extract_name(lines: list[str]) -> str | None:

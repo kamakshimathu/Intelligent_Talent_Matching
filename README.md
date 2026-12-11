@@ -6,7 +6,7 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-1C3C3C)
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?logo=langchain&logoColor=white)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Database-F4A261)
+![FAISS CPU](https://img.shields.io/badge/FAISS_CPU-Exact_Vector_Search-F4A261)
 ![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?logo=openai&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![RAG](https://img.shields.io/badge/Architecture-RAG-5271FF)
@@ -29,7 +29,7 @@ The system deliberately separates retrieval, validation, scoring and conversatio
 | Document ingestion | PDF, DOCX, TXT and Markdown |
 | Document processing | Deterministic parsing and section-aware chunking |
 | Embedding model | all-MiniLM-L6-v2 |
-| Vector database | Persistent ChromaDB index |
+| Retrieval | Exact FAISS CPU search with local SQLite evidence |
 | Retrieval | Semantic similarity and candidate-level aggregation |
 | Requirement validation | Deterministic skills and experience checks |
 | Ranking | Explainable weighted scoring |
@@ -86,7 +86,7 @@ This project investigates an alternative approach:
 - Support conversational refinement without sacrificing deterministic validation.
 - Measure retrieval behaviour against a controlled evaluation dataset.
 
-The objective is not to automate hiring decisions, but to explore the engineering architecture behind explainable AI-assisted matching systems.
+The system presents résumé evidence for human review. Reviewers make the final hiring decision.
 
 ## System Architecture
 
@@ -99,7 +99,7 @@ flowchart TD
     C[Resume Metadata Extraction]
     D[Section-Aware Chunking]
     E[Local Embedding Model]
-    F[(ChromaDB Vector Store)]
+    F[(FAISS vectors and SQLite evidence)]
 
     A --> B
     B --> C
@@ -177,7 +177,9 @@ This improves the interpretability of retrieved evidence.
 
 ### Semantic Retrieval
 
-The retrieval layer uses locally generated Sentence Transformers embeddings stored in ChromaDB.
+The retrieval layer uses locally generated Sentence Transformers embeddings.
+FAISS CPU searches the 384-dimensional vectors with exact squared L2 distance.
+SQLite stores the source and section evidence for each vector.
 
 The system can retrieve relevant resume evidence based on semantic similarity between job requirements and candidate experience.
 
@@ -224,7 +226,7 @@ Conversation state is maintained between interactions.
 
 ### Optional LLM Integration
 
-OpenAI integration supports function calling within the file-assistant demonstration and optional language-model-assisted workflows.
+OpenAI function calling is available in the separate synthetic file demo. Each request uses an explicitly selected resume and read-only tools. See [model-directed tool safety](docs/agent_architecture.md#model-directed-tool-safety) for the access policy and execution limits.
 
 Core indexing, deterministic matching and supported fallback workflows can run without an OpenAI API key.
 
@@ -238,7 +240,7 @@ Core indexing, deterministic matching and supported fallback workflows can run w
 | Model integration | OpenAI API |
 | Embedding generation | Sentence Transformers |
 | Embedding model | all-MiniLM-L6-v2 |
-| Vector database | ChromaDB |
+| Vector search and metadata | FAISS CPU and SQLite |
 | Retrieval architecture | RAG and semantic search |
 | Document processing | PyPDF, python-docx |
 | User interface | Streamlit |
@@ -270,7 +272,8 @@ The ingestion pipeline uses the local embedding model:
 sentence-transformers/all-MiniLM-L6-v2
 ```
 
-Resume chunks are transformed into vector representations and persisted in ChromaDB.
+Resume chunks are embedded locally and persisted as float32 vectors with
+corpus-relative SQLite metadata.
 
 ### 4. Requirement Extraction
 
@@ -431,14 +434,13 @@ flowchart TD
 
 The agent maintains conversation state, allowing subsequent interactions to build upon previous matching results.
 
-The implementation exposes filesystem tools for supported document operations:
+The assistant exposes read-only filesystem tools for authorized documents:
 
 - list_files
 - read_file
-- write_file
 - search_in_file
 
-The optional OpenAI function-calling demonstration uses structured tool interfaces for file-related interactions.
+The Streamlit and matching-agent tools resolve paths under the repository's resume directory. The separate OpenAI file demonstration reads only reviewed synthetic fixtures with matching content hashes. The [filesystem access policy](docs/agent_architecture.md#filesystem-access) describes the roots and known limitations.
 
 [Agent Architecture Documentation](docs/agent_architecture.md)
 
@@ -683,9 +685,15 @@ macOS or Linux:
 cp .env.example .env
 ```
 
-Configure the relevant OpenAI credentials locally if using the optional model integration.
+The synthetic file demo requires `OPENAI_FILE_DEMO_ENABLED=1` and a nonblank `OPENAI_API_KEY` in the local environment or `.env`. It creates an OpenAI client only after opt-in, credential, and document-selection checks pass. To run an explicitly scoped query:
+
+```shell
+python llm_file_assistant.py --document resume_john_doe.txt "Which technical skills are listed?"
+```
 
 Never commit API credentials or private environment configuration.
+
+Enabled inference sends the redacted query and selected synthetic evidence to the configured provider. Keep real candidate information out of the demo. See [privacy and human review](docs/agent_architecture.md#privacy-and-human-review) for data handling and retention.
 
 ### 5. Build the Resume Index
 
@@ -693,9 +701,14 @@ Never commit API credentials or private environment configuration.
 python resume_rag.py
 ```
 
-This processes the synthetic resumes, generates embeddings and creates the local ChromaDB index.
+This reads the synthetic corpus and builds a validated generation under
+`faiss_index/`. It uses a locally cached
+`sentence-transformers/all-MiniLM-L6-v2` snapshot. If the snapshot is missing,
+obtain the approved revision in the local Hugging Face cache before building.
 
-Rebuild the index after changing the underlying resume corpus.
+Rebuild after changing the corpus. The build activates a complete generation
+after validation. Use `python resume_rag.py --activate GENERATION` to select
+an earlier validated generation. See [index operation and security boundaries](docs/faiss-migration.md).
 
 ### 6. Execute a Matching Query
 

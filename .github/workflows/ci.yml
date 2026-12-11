@@ -50,6 +50,8 @@ jobs:
           python -m pip install --no-deps --only-binary=:all: -r requirements-ci.txt
       - name: Check installed dependencies
         run: python -m pip check
+      - name: Report native FAISS and SQLite inventory
+        run: python -B scripts/quality.py native
       - name: Validate Python syntax
         run: python -B scripts/quality.py syntax
       - name: Run blocking Ruff checks

@@ -1,0 +1,625 @@
+{
+  "evaluation_date": "2026-12-11",
+  "source_head": "c56df0cc6d108bd0339f1506c29d863ccbc43ae1",
+  "source_worktree": "Dirty with cumulative uncommitted M2A-M2E.2 work",
+  "implementation_sha256": {
+    "vector_store.py": "a40a70c8773bb8c0a44810d616e8cffc67cec3f96731b7f6e76c74cfa2dedf9d",
+    "resume_rag.py": "6be4584b7bb6073ddd74f81b11e55d97081768222f6b3254a31ee9046c8a4cef",
+    "job_matcher.py": "1fb66bd92c70ab1d057dcc00774f0e00b395e1ef9a058b285aefe768d8bd0162",
+    "evaluation.py": "3d7e7b597b93ea3965e5a3e9516a7ebf089e1b5ef6f9719af262d8cc5e606a1c",
+    "requirements.txt": "0b4b4329c99f83c59fd02aa649d119051a75c8a6d8d2ce37271332ab7ecefef9",
+    "constraints-runtime.txt": "4b75bf8f8a5039df0dcb1597fa8cb82fb50730ecf111d17fc8e1909cbab56ca1"
+  },
+  "runtime": {
+    "os": "Windows",
+    "os_version": "10.0.26300",
+    "architecture": "AMD64",
+    "python": "3.11.9",
+    "sqlite": "3.45.1",
+    "faiss": "1.16.1",
+    "numpy": "2.4.6",
+    "torch": "2.15.0+cpu",
+    "packages": {
+      "altair": "6.4.0",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "cloudpickle": "3.1.3",
+      "colorama": "0.4.6",
+      "distro": "1.9.0",
+      "faiss-cpu": "1.16.1",
+      "filelock": "4.5.0",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.2",
+      "httpcore": "1.0.9",
+      "httpcore2": "2.18.1",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.1",
+      "huggingface-hub": "2.7.0",
+      "idna": "3.22",
+      "itsdangerous": "2.2.0",
+      "jinja2": "3.1.6",
+      "jiter": "0.19.0",
+      "joblib": "1.6.0",
+      "jsonpatch": "1.48",
+      "jsonpointer": "3.12",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "kernels": "0.19.1",
+      "langchain-core": "1.9.4",
+      "langchain-huggingface": "1.3.0",
+      "langchain-protocol": "0.0.22",
+      "langchain-text-splitters": "1.2.0",
+      "langgraph": "1.3.2",
+      "langgraph-checkpoint": "4.3.2",
+      "langgraph-prebuilt": "1.1.3",
+      "langgraph-sdk": "0.4.16",
+      "langsmith": "0.16.12",
+      "lxml": "6.2.1",
+      "markdown-it-py": "4.3.0",
+      "markupsafe": "3.0.4",
+      "mdurl": "0.1.2",
+      "meteorjson": "3.13.0",
+      "mpmath": "1.3.0",
+      "narwhals": "2.31.0",
+      "networkx": "3.6.1",
+      "numpy": "2.4.6",
+      "openai": "3.66.0",
+      "ormsgpack": "1.13.1",
+      "packaging": "26.4",
+      "pandas": "3.1.2",
+      "pillow": "13.0.0",
+      "pip": "26.3.1",
+      "protobuf": "7.37.0",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "pydeck": "0.9.4",
+      "pygments": "2.21.0",
+      "pypdf": "7.3.1",
+      "python-dateutil": "4.0.0",
+      "python-docx": "1.2.0",
+      "python-dotenv": "1.2.4",
+      "python-multipart": "0.0.34",
+      "pyyaml": "6.0.4",
+      "referencing": "0.37.0",
+      "regex": "2026.12.10",
+      "reportlab": "5.1.3",
+      "requests": "2.34.2",
+      "requests-toolbelt": "1.0.0",
+      "rich": "15.0.0",
+      "rpds-py": "2026.9.1",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "sentence-transformers": "6.3.0",
+      "setuptools": "84.2.1",
+      "shellingham": "1.5.4",
+      "sniffio": "1.3.1",
+      "starlette": "1.10.0",
+      "streamlit": "1.68.0",
+      "sympy": "1.14.0",
+      "tenacity": "9.2.1",
+      "threadpoolctl": "3.8.0",
+      "tokenizers": "0.23.3",
+      "tomlkit": "0.15.3",
+      "torch": "2.15.0",
+      "tqdm": "4.70.1",
+      "transformers": "5.27.0",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "tzdata": "2026.6",
+      "urllib3": "2.8.0",
+      "uuid-utils": "0.20.0",
+      "uvicorn": "0.56.0",
+      "watchdog": "7.1.1",
+      "websockets": "17.4",
+      "xxhash": "4.1.0",
+      "zstandard": "0.26.0"
+    }
+  },
+  "index": {
+    "schema_version": 1,
+    "backend": "faiss-cpu/IndexFlatL2",
+    "backend_version": "1.16.1",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "dimensions": 384,
+    "distance_metric": "squared_l2",
+    "normalization": "model_default_no_additional_normalization",
+    "document_count": 36,
+    "chunk_count": 180,
+    "vector_count": 180,
+    "generation_id": "564d7aca839f4da8aab73e8211086268",
+    "sha256": {
+      "metadata.sqlite3": "754663b62c805387145327c5dc59542d0e13513c19c7834ab1def16859607ac1",
+      "vectors.f32": "c0373fcaeb46153eed9828149764949f31b641eb7f424e76f331e19ac72f43ef"
+    }
+  },
+  "corpus_preservation": {
+    "synthetic_documents": 36,
+    "unchanged_chunk_text_hashes": 180,
+    "reference_source_commit": "f2b7eb0c6bea56fb6df0656e273245332aef6f67",
+    "source_and_section_metadata_equal": true
+  },
+  "dataset": "evaluation_data/golden_dataset.json",
+  "retrieval_depth_chunks": 50,
+  "candidate_shortlist_limit": 10,
+  "measurement": "Two sequential six-job passes in one process. The model loads for each matcher call. First-pass job one has first model load in this process. Compare neither pass as a controlled speed benchmark.",
+  "historical": {
+    "top_1_hit_rate": 1.0,
+    "top_3_hit_rate": 1.0,
+    "top_5_recall": 1.0,
+    "top_10_recall": 1.0,
+    "average_latency_seconds": 2.315,
+    "per_job": [
+      {
+        "job_id": "python_backend",
+        "latency_seconds": 8.179,
+        "top_5": [
+          "Isabella Romero",
+          "Emma Wilson",
+          "John Doe",
+          "Lena Muller",
+          "Kevin Zhou"
+        ],
+        "same_top_5_order": true,
+        "first_pass_top_5": [
+          "Isabella Romero",
+          "Emma Wilson",
+          "John Doe",
+          "Lena Muller",
+          "Kevin Zhou"
+        ]
+      },
+      {
+        "job_id": "java_backend",
+        "latency_seconds": 1.123,
+        "top_5": [
+          "Tom Anderson",
+          "Miguel Torres",
+          "Nina Park",
+          "Victor Hughes",
+          "Patrick ONeill"
+        ],
+        "same_top_5_order": true,
+        "first_pass_top_5": [
+          "Tom Anderson",
+          "Miguel Torres",
+          "Nina Park",
+          "Victor Hughes",
+          "Patrick ONeill"
+        ]
+      },
+      {
+        "job_id": "full_stack",
+        "latency_seconds": 1.159,
+        "top_5": [
+          "Oliver Brown",
+          "Priscilla Owens",
+          "Victor Hughes",
+          "Ethan Kim",
+          "Zara Ali"
+        ],
+        "same_top_5_order": true,
+        "first_pass_top_5": [
+          "Oliver Brown",
+          "Priscilla Owens",
+          "Victor Hughes",
+          "Ethan Kim",
+          "Zara Ali"
+        ]
+      },
+      {
+        "job_id": "machine_learning",
+        "latency_seconds": 1.129,
+        "top_5": [
+          "Ivan Petrov",
+          "Lena Muller",
+          "David Okafor",
+          "Isabella Romero",
+          "Grace Lee"
+        ],
+        "same_top_5_order": true,
+        "first_pass_top_5": [
+          "Ivan Petrov",
+          "Lena Muller",
+          "David Okafor",
+          "Isabella Romero",
+          "Grace Lee"
+        ]
+      },
+      {
+        "job_id": "devops_platform",
+        "latency_seconds": 1.166,
+        "top_5": [
+          "Ben Carter",
+          "Daniel Evans",
+          "Chloe Nguyen",
+          "Elena Popov",
+          "Aisha Khan"
+        ],
+        "same_top_5_order": true,
+        "first_pass_top_5": [
+          "Ben Carter",
+          "Daniel Evans",
+          "Chloe Nguyen",
+          "Elena Popov",
+          "Aisha Khan"
+        ]
+      },
+      {
+        "job_id": "data_engineer",
+        "latency_seconds": 1.136,
+        "top_5": [
+          "Grace Lee",
+          "Hannah Scott",
+          "Elena Popov",
+          "Rachel Adams",
+          "Samuel Green"
+        ],
+        "same_top_5_order": true,
+        "first_pass_top_5": [
+          "Grace Lee",
+          "Hannah Scott",
+          "Elena Popov",
+          "Rachel Adams",
+          "Samuel Green"
+        ]
+      }
+    ]
+  },
+  "first_pass": {
+    "job_count": 6,
+    "top_1_hit_rate": 1.0,
+    "top_3_hit_rate": 1.0,
+    "top_5_recall": 1.0,
+    "top_10_recall": 1.0,
+    "average_latency_seconds": 2.5528098166687414,
+    "per_job_results": [
+      {
+        "job_id": "python_backend",
+        "success": true,
+        "expected_candidates": [
+          "John Doe",
+          "Emma Wilson",
+          "Isabella Romero"
+        ],
+        "retrieved_candidates": [
+          "Isabella Romero",
+          "Emma Wilson",
+          "John Doe",
+          "Lena Muller",
+          "Kevin Zhou",
+          "Raj Mehta",
+          "Tom Anderson",
+          "Rachel Adams",
+          "Elena Popov",
+          "Grace Lee"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 14.09934409998823,
+        "error": null
+      },
+      {
+        "job_id": "java_backend",
+        "success": true,
+        "expected_candidates": [
+          "Miguel Torres",
+          "Tom Anderson",
+          "Victor Hughes"
+        ],
+        "retrieved_candidates": [
+          "Tom Anderson",
+          "Miguel Torres",
+          "Nina Park",
+          "Victor Hughes",
+          "Patrick ONeill",
+          "Elena Popov",
+          "Emma Wilson",
+          "Isabella Romero",
+          "John Doe",
+          "Ethan Kim"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.2485947999812197,
+        "error": null
+      },
+      {
+        "job_id": "full_stack",
+        "success": true,
+        "expected_candidates": [
+          "Oliver Brown",
+          "Priscilla Owens",
+          "Ethan Kim",
+          "Victor Hughes"
+        ],
+        "retrieved_candidates": [
+          "Oliver Brown",
+          "Priscilla Owens",
+          "Victor Hughes",
+          "Ethan Kim",
+          "Zara Ali",
+          "Isabella Romero",
+          "Noel Davis",
+          "Emma Wilson",
+          "Liam Chen",
+          "Tom Anderson"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.2516988000134006,
+        "error": null
+      },
+      {
+        "job_id": "machine_learning",
+        "success": true,
+        "expected_candidates": [
+          "Ivan Petrov",
+          "David Okafor",
+          "Lena Muller"
+        ],
+        "retrieved_candidates": [
+          "Ivan Petrov",
+          "Lena Muller",
+          "David Okafor",
+          "Isabella Romero",
+          "Grace Lee",
+          "Samuel Green",
+          "Elena Popov",
+          "Rachel Adams",
+          "Maria Garcia",
+          "Daniel Evans"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.2325878000119701,
+        "error": null
+      },
+      {
+        "job_id": "devops_platform",
+        "success": true,
+        "expected_candidates": [
+          "Ben Carter",
+          "Aisha Khan",
+          "Daniel Evans"
+        ],
+        "retrieved_candidates": [
+          "Ben Carter",
+          "Daniel Evans",
+          "Chloe Nguyen",
+          "Elena Popov",
+          "Aisha Khan",
+          "Tom Anderson",
+          "Rachel Adams",
+          "Ivan Petrov",
+          "Emma Wilson",
+          "John Doe"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.22854180002468638,
+        "error": null
+      },
+      {
+        "job_id": "data_engineer",
+        "success": true,
+        "expected_candidates": [
+          "Grace Lee",
+          "Rachel Adams",
+          "Elena Popov"
+        ],
+        "retrieved_candidates": [
+          "Grace Lee",
+          "Hannah Scott",
+          "Elena Popov",
+          "Rachel Adams",
+          "Samuel Green",
+          "Isabella Romero",
+          "Fatima Hassan",
+          "Ivan Petrov",
+          "Maria Garcia",
+          "Tom Anderson"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.25609159999294207,
+        "error": null
+      }
+    ]
+  },
+  "repeat_pass": {
+    "job_count": 6,
+    "top_1_hit_rate": 1.0,
+    "top_3_hit_rate": 1.0,
+    "top_5_recall": 1.0,
+    "top_10_recall": 1.0,
+    "average_latency_seconds": 0.2556379666736272,
+    "per_job_results": [
+      {
+        "job_id": "python_backend",
+        "success": true,
+        "expected_candidates": [
+          "John Doe",
+          "Emma Wilson",
+          "Isabella Romero"
+        ],
+        "retrieved_candidates": [
+          "Isabella Romero",
+          "Emma Wilson",
+          "John Doe",
+          "Lena Muller",
+          "Kevin Zhou",
+          "Raj Mehta",
+          "Tom Anderson",
+          "Rachel Adams",
+          "Elena Popov",
+          "Grace Lee"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.261925800004974,
+        "error": null
+      },
+      {
+        "job_id": "java_backend",
+        "success": true,
+        "expected_candidates": [
+          "Miguel Torres",
+          "Tom Anderson",
+          "Victor Hughes"
+        ],
+        "retrieved_candidates": [
+          "Tom Anderson",
+          "Miguel Torres",
+          "Nina Park",
+          "Victor Hughes",
+          "Patrick ONeill",
+          "Elena Popov",
+          "Emma Wilson",
+          "Isabella Romero",
+          "John Doe",
+          "Ethan Kim"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.2587667000188958,
+        "error": null
+      },
+      {
+        "job_id": "full_stack",
+        "success": true,
+        "expected_candidates": [
+          "Oliver Brown",
+          "Priscilla Owens",
+          "Ethan Kim",
+          "Victor Hughes"
+        ],
+        "retrieved_candidates": [
+          "Oliver Brown",
+          "Priscilla Owens",
+          "Victor Hughes",
+          "Ethan Kim",
+          "Zara Ali",
+          "Isabella Romero",
+          "Noel Davis",
+          "Emma Wilson",
+          "Liam Chen",
+          "Tom Anderson"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.25636120000854135,
+        "error": null
+      },
+      {
+        "job_id": "machine_learning",
+        "success": true,
+        "expected_candidates": [
+          "Ivan Petrov",
+          "David Okafor",
+          "Lena Muller"
+        ],
+        "retrieved_candidates": [
+          "Ivan Petrov",
+          "Lena Muller",
+          "David Okafor",
+          "Isabella Romero",
+          "Grace Lee",
+          "Samuel Green",
+          "Elena Popov",
+          "Rachel Adams",
+          "Maria Garcia",
+          "Daniel Evans"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.244160300004296,
+        "error": null
+      },
+      {
+        "job_id": "devops_platform",
+        "success": true,
+        "expected_candidates": [
+          "Ben Carter",
+          "Aisha Khan",
+          "Daniel Evans"
+        ],
+        "retrieved_candidates": [
+          "Ben Carter",
+          "Daniel Evans",
+          "Chloe Nguyen",
+          "Elena Popov",
+          "Aisha Khan",
+          "Tom Anderson",
+          "Rachel Adams",
+          "Ivan Petrov",
+          "Emma Wilson",
+          "John Doe"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.24406339999404736,
+        "error": null
+      },
+      {
+        "job_id": "data_engineer",
+        "success": true,
+        "expected_candidates": [
+          "Grace Lee",
+          "Rachel Adams",
+          "Elena Popov"
+        ],
+        "retrieved_candidates": [
+          "Grace Lee",
+          "Hannah Scott",
+          "Elena Popov",
+          "Rachel Adams",
+          "Samuel Green",
+          "Isabella Romero",
+          "Fatima Hassan",
+          "Ivan Petrov",
+          "Maria Garcia",
+          "Tom Anderson"
+        ],
+        "top_1_hit": true,
+        "top_3_hit": true,
+        "top_5_recall": 1.0,
+        "top_10_recall": 1.0,
+        "latency_seconds": 0.2685504000110086,
+        "error": null
+      }
+    ]
+  }
+}

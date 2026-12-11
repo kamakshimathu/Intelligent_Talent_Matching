@@ -133,7 +133,10 @@ class MatchingAgentTests(unittest.TestCase):
         self.assertIn("list_files", tools)
         self.assertIn("read_file", tools)
         self.assertIn("search_in_file", tools)
-        self.assertIn("write_file", tools)
+        self.assertNotIn("write_file", tools)
+        result = matching_agent.call_filesystem_tool("write_file", filepath="demo.txt", content="test")
+        self.assertFalse(result["success"])
+        self.assertEqual(result["error_code"], "access_denied")
 
     def test_filesystem_tool_dispatcher_handles_unknown_tool(self):
         result = matching_agent.call_filesystem_tool("missing_tool")

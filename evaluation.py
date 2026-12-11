@@ -17,7 +17,7 @@ import os
 import time
 from typing import Any
 
-from job_matcher import match_job_description
+from job_matcher import DEFAULT_PERSIST_DIR, match_job_description
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,7 +37,7 @@ def load_job_description(relative_path: str) -> str:
         return handle.read().strip()
 
 
-def evaluate(top_k_candidates: int = 10) -> dict:
+def evaluate(top_k_candidates: int = 10, *, persist_dir: str = DEFAULT_PERSIST_DIR) -> dict:
     """Run the matcher for every golden dataset item and compute metrics."""
     golden_items = load_golden_dataset()
     per_job_results = []
@@ -51,6 +51,7 @@ def evaluate(top_k_candidates: int = 10) -> dict:
             job_description,
             top_k_candidates=top_k_candidates,
             retrieval_k=50,
+            persist_dir=persist_dir,
         )
         latency_seconds = time.perf_counter() - started
 

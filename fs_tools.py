@@ -1,314 +1,373 @@
-"""fs_tools.py — Core file-system tools for an LLM file assistant.
-
-This module exposes four tools with clean, structured (JSON-serialisable)
-return values so they can be wired directly into an LLM's tool-calling loop:
-
-    read_file(filepath)                 -> dict
-    list_files(directory, extension)    -> list[dict]
-    write_file(filepath, content)       -> dict
-    search_in_file(filepath, keyword)   -> dict
-
-Design principles
------------------
-* Every function returns data, never raises for *expected* failures
-  (missing file, bad extension, permission error). Failures come back as a
-  structured payload with ``"success": False`` and an ``"error"`` string, so
-  the LLM can read the error and decide what to do next.
-* ``read_file`` understands ``.txt`` / ``.md``, ``.pdf`` (via ``pypdf``) and
-  ``.docx`` (via ``python-docx``). PDF/DOCX support degrades gracefully with a
-  helpful message if the optional dependency is missing.
-"""
+"""Read-only filesystem tools for an explicitly configured document root."""
 
 from __future__ import annotations
 
+import hashlib
+import io
 import os
+import stat
 from datetime import datetime, timezone
+from itertools import islice
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
-# ---------------------------------------------------------------------------
-# Optional parsers. Imported lazily-ish here so a missing dependency only
-# affects the format that needs it, not the whole module.
-# ---------------------------------------------------------------------------
+from privacy import bounded_excerpt, redact_text
+from resource_limits import DEFAULT_LIMITS, ResourceLimits, search_error
+
 try:
-    from pypdf import PdfReader  # type: ignore
-except ImportError:  # pragma: no cover - exercised only without the dep
+    from pypdf import PdfReader
+except ImportError:
     PdfReader = None
 
 try:
-    import docx  # type: ignore  (python-docx)
-except ImportError:  # pragma: no cover
+    import docx
+except ImportError:
     docx = None
 
 
-# Extensions we treat as plain UTF-8 text.
 _TEXT_EXTENSIONS = {".txt", ".md", ".markdown", ".text", ".rtf", ".log", ".csv"}
+READ_TOOLS = ("read_file", "list_files", "search_in_file")
+RESUMES_ROOT = Path(__file__).resolve().parent / "resumes"
 
-
-# ---------------------------------------------------------------------------
-# Internal helpers
-# ---------------------------------------------------------------------------
-def _iso(ts: float) -> str:
-    """Convert an epoch timestamp to a readable UTC ISO-8601 string."""
-    return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
-
-
-def _file_metadata(filepath: str) -> dict:
-    """Return name/size/modified metadata for an existing file."""
-    stat = os.stat(filepath)
-    return {
-        "name": os.path.basename(filepath),
-        "path": os.path.abspath(filepath),
-        "extension": os.path.splitext(filepath)[1].lower(),
-        "size_bytes": stat.st_size,
-        "modified": _iso(stat.st_mtime),
-    }
-
-
-def _read_pdf(filepath: str) -> str:
-    if PdfReader is None:
-        raise RuntimeError(
-            "Reading PDF files requires the 'pypdf' package. "
-            "Install it with: pip install pypdf"
-        )
-    reader = PdfReader(filepath)
-    pages = [(page.extract_text() or "") for page in reader.pages]
-    return "\n".join(pages).strip()
-
-
-def _read_docx(filepath: str) -> str:
-    if docx is None:
-        raise RuntimeError(
-            "Reading DOCX files requires the 'python-docx' package. "
-            "Install it with: pip install python-docx"
-        )
-    document = docx.Document(filepath)
-    return "\n".join(p.text for p in document.paragraphs).strip()
-
-
-def _read_text(filepath: str) -> str:
-    # errors="replace" keeps us robust against the odd non-UTF-8 byte.
-    with open(filepath, "r", encoding="utf-8", errors="replace") as fh:
-        return fh.read()
-
-
-# ---------------------------------------------------------------------------
-# Public tools
-# ---------------------------------------------------------------------------
-def read_file(filepath: str) -> dict:
-    """Read a resume file and extract its text content.
-
-    Supports ``.txt``/``.md``, ``.pdf`` and ``.docx``.
-
-    Returns a dict::
-
-        {
-            "success": bool,
-            "filepath": str,
-            "content": str,          # extracted text ("" on failure)
-            "metadata": dict,        # name, size_bytes, modified, extension...
-            "error": str | None,
-        }
-    """
-    result = {
-        "success": False,
-        "filepath": filepath,
-        "content": "",
-        "metadata": {},
-        "error": None,
-    }
-
-    if not os.path.exists(filepath):
-        result["error"] = f"File not found: {filepath}"
-        return result
-    if not os.path.isfile(filepath):
-        result["error"] = f"Not a file (is it a directory?): {filepath}"
-        return result
-
-    extension = os.path.splitext(filepath)[1].lower()
-    try:
-        if extension == ".pdf":
-            content = _read_pdf(filepath)
-        elif extension == ".docx":
-            content = _read_docx(filepath)
-        elif extension in _TEXT_EXTENSIONS or extension == "":
-            content = _read_text(filepath)
-        else:
-            result["error"] = (
-                f"Unsupported file type '{extension}'. "
-                "Supported: .txt, .md, .pdf, .docx"
-            )
-            return result
-
-        result["content"] = content
-        result["metadata"] = _file_metadata(filepath)
-        result["metadata"]["char_count"] = len(content)
-        result["metadata"]["word_count"] = len(content.split())
-        result["success"] = True
-    except Exception as exc:  # pragma: no cover - defensive
-        result["error"] = f"Failed to read '{filepath}': {exc}"
-
-    return result
-
-
-def list_files(directory: str, extension: str | None = None) -> list:
-    """List files in ``directory``, optionally filtered by ``extension``.
-
-    ``extension`` may be given with or without the leading dot
-    (e.g. ``".pdf"`` or ``"pdf"``). The comparison is case-insensitive.
-
-    Returns a list of metadata dicts (one per file). On error a single-item
-    list containing an error payload is returned so callers/LLMs always get a
-    list back and can detect the problem.
-    """
-    if not os.path.exists(directory):
-        return [{"success": False, "error": f"Directory not found: {directory}"}]
-    if not os.path.isdir(directory):
-        return [{"success": False, "error": f"Not a directory: {directory}"}]
-
-    normalized_ext = None
-    if extension:
-        normalized_ext = extension.lower()
-        if not normalized_ext.startswith("."):
-            normalized_ext = "." + normalized_ext
-
-    files = []
-    for entry in sorted(os.listdir(directory)):
-        full_path = os.path.join(directory, entry)
-        if not os.path.isfile(full_path):
-            continue
-        if normalized_ext and os.path.splitext(entry)[1].lower() != normalized_ext:
-            continue
-        try:
-            files.append(_file_metadata(full_path))
-        except OSError:
-            # Skip files we can't stat (e.g. removed mid-listing).
-            continue
-
-    return files
-
-
-def write_file(filepath: str, content: str) -> dict:
-    """Write ``content`` to ``filepath``, creating parent directories if needed.
-
-    Returns::
-
-        {
-            "success": bool,
-            "filepath": str,
-            "bytes_written": int,
-            "created_directories": bool,
-            "error": str | None,
-        }
-    """
-    result = {
-        "success": False,
-        "filepath": os.path.abspath(filepath),
-        "bytes_written": 0,
-        "created_directories": False,
-        "error": None,
-    }
-
-    try:
-        parent = os.path.dirname(os.path.abspath(filepath))
-        if parent and not os.path.isdir(parent):
-            os.makedirs(parent, exist_ok=True)
-            result["created_directories"] = True
-
-        with open(filepath, "w", encoding="utf-8") as fh:
-            fh.write(content)
-
-        result["bytes_written"] = len(content.encode("utf-8"))
-        result["success"] = True
-    except Exception as exc:  # pragma: no cover - defensive
-        result["error"] = f"Failed to write '{filepath}': {exc}"
-
-    return result
-
-
-def search_in_file(filepath: str, keyword: str, context_chars: int = 60) -> dict:
-    """Case-insensitive search for ``keyword`` within a file's text content.
-
-    Each match is returned with the surrounding text so the caller can see
-    where the term appears.
-
-    Returns::
-
-        {
-            "success": bool,
-            "filepath": str,
-            "keyword": str,
-            "match_count": int,
-            "matches": [
-                {"line": int, "position": int, "context": str},
-                ...
-            ],
-            "error": str | None,
-        }
-    """
-    result = {
-        "success": False,
-        "filepath": filepath,
-        "keyword": keyword,
-        "match_count": 0,
-        "matches": [],
-        "error": None,
-    }
-
-    if not keyword:
-        result["error"] = "Search keyword must not be empty."
-        return result
-
-    read = read_file(filepath)
-    if not read["success"]:
-        result["error"] = read["error"]
-        return result
-
-    content = read["content"]
-    haystack = content.lower()
-    needle = keyword.lower()
-
-    matches = []
-    start = 0
-    while True:
-        idx = haystack.find(needle, start)
-        if idx == -1:
-            break
-
-        # Human-friendly 1-based line number for this match.
-        line_number = content.count("\n", 0, idx) + 1
-
-        ctx_start = max(0, idx - context_chars)
-        ctx_end = min(len(content), idx + len(keyword) + context_chars)
-        snippet = content[ctx_start:ctx_end].replace("\n", " ").strip()
-        if ctx_start > 0:
-            snippet = "…" + snippet
-        if ctx_end < len(content):
-            snippet = snippet + "…"
-
-        matches.append(
-            {"line": line_number, "position": idx, "context": snippet}
-        )
-        start = idx + len(needle)
-
-    result["matches"] = matches
-    result["match_count"] = len(matches)
-    result["success"] = True
-    return result
-
-
-# Convenience mapping used by the LLM assistant to dispatch tool calls.
-TOOLS = {
-    "read_file": read_file,
-    "list_files": list_files,
-    "write_file": write_file,
-    "search_in_file": search_in_file,
+_ERRORS = {
+    "access_denied": "Filesystem access denied by the read-only document policy.",
+    "unknown_tool": "Unknown filesystem tool.",
+    "invalid_argument": "Invalid filesystem tool arguments.",
+    "not_found": "Document or directory not found.",
+    "unsupported_file_type": "Unsupported document type.",
+    "dependency_unavailable": "The parser for this document type is unavailable.",
+    "io_error": "The document operation could not be completed.",
+    "resource_limit_exceeded": "The filesystem operation exceeds a configured resource limit.",
+    "empty_document": "The document contains no usable text.",
+    "malformed_document": "The document is malformed or has an invalid text encoding.",
+    "unsupported_document": "Encrypted documents and unsupported archive compression cannot be read.",
 }
 
 
+class _FilesystemError(Exception):
+    """An expected failure with a public error code and no private details."""
+
+
+def _failure(code: str) -> dict:
+    return {"success": False, "error_code": code, "error": _ERRORS[code]}
+
+
+def _is_indirection(info: os.stat_result) -> bool:
+    # Windows junctions and other reparse points need checking independently
+    # of S_ISLNK. On POSIX, only regular files can subsequently be opened.
+    attributes = getattr(info, "st_file_attributes", 0)
+    return stat.S_ISLNK(info.st_mode) or bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def _metadata(relative: str, path: Path, info: os.stat_result) -> dict:
+    return {
+        "name": path.name,
+        "path": relative,
+        "extension": path.suffix.lower(),
+        "size_bytes": info.st_size,
+        "modified": datetime.fromtimestamp(info.st_mtime, timezone.utc).isoformat(),
+    }
+
+
+def _preview_metadata(metadata: dict) -> dict:
+    return {key: redact_text(metadata[key]) for key in ("name", "path", "extension")}
+
+
+def _open_readonly(path: str, flags: int) -> int:
+    # On platforms that support these flags, avoid following a replacement
+    # symlink or blocking on a FIFO swapped in before the identity check.
+    flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    return os.open(path, flags)
+
+
+def _join_extracted_text(parts, max_chars: int) -> str:
+    accepted = []
+    total = 0
+    for part in parts:
+        total += len(part) + bool(accepted)
+        if total > max_chars:
+            raise _FilesystemError("resource_limit_exceeded")
+        accepted.append(part)
+    return "\n".join(accepted).strip()
+
+
+def _validate_docx_archive(handle, limits: ResourceLimits) -> None:
+    with ZipFile(handle) as archive:
+        entries = archive.infolist()
+        if len(entries) > limits.max_docx_entries or (
+            sum(entry.file_size for entry in entries) > limits.max_docx_expanded_bytes
+        ):
+            raise _FilesystemError("resource_limit_exceeded")
+        if any(entry.flag_bits & 1 or entry.compress_type not in {ZIP_STORED, ZIP_DEFLATED}
+               for entry in entries):
+            raise _FilesystemError("unsupported_document")
+        names = {entry.filename for entry in entries}
+        if len(names) != len(entries) or not {"[Content_Types].xml", "_rels/.rels"}.issubset(names):
+            raise _FilesystemError("malformed_document")
+    handle.seek(0)
+
+
+def _parse_document(raw: bytes, extension: str, limits: ResourceLimits) -> str:
+    try:
+        content = _extract_document_text(raw, extension, limits)
+    except _FilesystemError:
+        raise
+    except Exception:
+        # Optional parsers use different exceptions for malformed inputs.
+        raise _FilesystemError("malformed_document") from None
+    if not content.strip():
+        raise _FilesystemError("empty_document")
+    return content
+
+
+def _extract_document_text(raw: bytes, extension: str, limits: ResourceLimits) -> str:
+    if extension == ".pdf":
+        if b"%PDF-" not in raw[:1024]:
+            raise _FilesystemError("malformed_document")
+        if PdfReader is None:
+            raise _FilesystemError("dependency_unavailable")
+        with io.BytesIO(raw) as handle:
+            reader = PdfReader(handle)
+            if reader.is_encrypted:
+                raise _FilesystemError("unsupported_document")
+            pages = reader.pages
+            if len(pages) > limits.max_pdf_pages:
+                raise _FilesystemError("resource_limit_exceeded")
+            return _join_extracted_text((page.extract_text() or "" for page in pages),
+                                        limits.max_extracted_text_chars)
+    if extension == ".docx":
+        with io.BytesIO(raw) as handle:
+            _validate_docx_archive(handle, limits)
+            if docx is None:
+                raise _FilesystemError("dependency_unavailable")
+            return _join_extracted_text((paragraph.text for paragraph in docx.Document(handle).paragraphs),
+                                        limits.max_extracted_text_chars)
+    content = raw.decode("utf-8")
+    if len(content) > limits.max_extracted_text_chars:
+        raise _FilesystemError("resource_limit_exceeded")
+    return content
+
+
+class ReadOnlyFilesystem:
+    """Authorize operations below one root supplied by trusted application code."""
+
+    def __init__(self, root: str | Path, *, approved_documents: dict[str, str] | None = None,
+                 public_preview: bool = False, limits: ResourceLimits = DEFAULT_LIMITS):
+        self.root = Path(os.path.abspath(root))
+        self._approved_documents = None if approved_documents is None else dict(approved_documents)
+        self._public_preview = public_preview
+        self._limits = limits
+
+    def _inspect(self, requested: str | Path, *, directory: bool = False) -> tuple[Path, os.stat_result]:
+        if not isinstance(requested, (str, Path)):
+            raise _FilesystemError("invalid_argument")
+        value = str(requested)
+        if len(value) > self._limits.max_path_chars:
+            raise _FilesystemError("resource_limit_exceeded")
+        if not value.strip() or "\0" in value:
+            raise _FilesystemError("invalid_argument")
+        path = Path(requested)
+        if path.anchor and not path.is_absolute():
+            raise _FilesystemError("invalid_argument")
+        if os.name == "nt" and (
+            path.drive.startswith(("\\\\?\\", "\\\\.\\"))
+            or any(":" in part or Path(part).is_reserved() or part.rstrip(" .") != part
+                   for part in path.parts if part not in (path.anchor, ".."))
+        ):
+            raise _FilesystemError("access_denied")
+        if ".." in path.parts:
+            raise _FilesystemError("access_denied")
+
+        target = path if path.is_absolute() else self.root / path
+        try:
+            relative = target.relative_to(self.root)
+        except ValueError:
+            raise _FilesystemError("access_denied") from None
+        if self._approved_documents is not None:
+            allowed = relative == Path(".") if directory else relative.as_posix() in self._approved_documents
+            if not allowed:
+                raise _FilesystemError("access_denied")
+
+        try:
+            root_info = self.root.lstat()
+            if (_is_indirection(root_info) or not stat.S_ISDIR(root_info.st_mode)
+                    or self.root.resolve(strict=True) != self.root):
+                raise _FilesystemError("access_denied")
+        except (OSError, RuntimeError):
+            raise _FilesystemError("access_denied") from None
+
+        current = self.root
+        info = root_info
+        try:
+            for component in relative.parts:
+                current = current / component
+                info = current.lstat()
+                if _is_indirection(info) or info.st_dev != root_info.st_dev:
+                    raise _FilesystemError("access_denied")
+            if target.resolve(strict=True) != target:
+                raise _FilesystemError("access_denied")
+        except FileNotFoundError:
+            raise _FilesystemError("not_found") from None
+        except NotADirectoryError:
+            raise _FilesystemError("invalid_argument") from None
+        except (OSError, RuntimeError):
+            raise _FilesystemError("access_denied") from None
+        return target, info
+
+    def read_file(self, filepath: str | Path) -> dict:
+        result = self._read_document(filepath)
+        if self._public_preview and result["success"]:
+            result["content"] = bounded_excerpt(result["content"], 500)
+            result["filepath"] = redact_text(result["filepath"])
+            result["metadata"] = _preview_metadata(result["metadata"])
+        return result
+
+    def _read_document(self, filepath: str | Path) -> dict:
+        try:
+            path, info = self._inspect(filepath)
+            if not stat.S_ISREG(info.st_mode):
+                raise _FilesystemError("invalid_argument")
+            relative = path.relative_to(self.root).as_posix()
+            if info.st_nlink != 1:
+                raise _FilesystemError("access_denied")
+            extension = path.suffix.lower()
+            if extension not in _TEXT_EXTENSIONS and extension not in {"", ".pdf", ".docx"}:
+                raise _FilesystemError("unsupported_file_type")
+            with open(path, "rb", opener=_open_readonly) as handle:
+                opened = os.fstat(handle.fileno())
+                if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                        or not os.path.samestat(info, opened)):
+                    raise _FilesystemError("access_denied")
+                size_limit = self._limits.max_document_bytes
+                if opened.st_size > size_limit:
+                    raise _FilesystemError("resource_limit_exceeded")
+                raw = handle.read(size_limit + 1)
+                if len(raw) > size_limit:
+                    raise _FilesystemError("resource_limit_exceeded")
+                if self._approved_documents is not None:
+                    digest = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+                    if digest != self._approved_documents[relative]:
+                        raise _FilesystemError("access_denied")
+            content = _parse_document(raw, extension, self._limits)
+            metadata = _metadata(relative, path, opened)
+        except _FilesystemError as exc:
+            return _failure(exc.args[0])
+        except FileNotFoundError:
+            return _failure("not_found")
+        except (OSError, OverflowError, ValueError):
+            return _failure("io_error")
+        metadata.update(char_count=len(content), word_count=len(content.split()))
+        return {"success": True, "filepath": relative, "content": content, "metadata": metadata, "error": None}
+
+    def list_files(self, directory: str | Path = ".", extension: str | None = None) -> list:
+        if extension is not None and (
+            not isinstance(extension, str) or len(extension) > 32 or not extension.removeprefix(".").isalnum()
+        ):
+            return [_failure("invalid_argument")]
+        suffix = "." + extension.lower().removeprefix(".") if extension else None
+        entry_limit = self._limits.max_directory_entries
+        try:
+            path, info = self._inspect(directory, directory=True)
+            if not stat.S_ISDIR(info.st_mode):
+                raise _FilesystemError("invalid_argument")
+            if self._approved_documents is None:
+                # Path.iterdir() on Python 3.11 materializes the entire directory.
+                with os.scandir(path) as scan:
+                    names = [entry.name for entry in islice(scan, entry_limit + 1)]
+            else:
+                names = list(islice(self._approved_documents, entry_limit + 1))
+        except _FilesystemError as exc:
+            return [_failure(exc.args[0])]
+        except OSError:
+            return [_failure("io_error")]
+        if len(names) > entry_limit:
+            return [{**_failure("resource_limit_exceeded"), "truncated": True, "entry_limit": entry_limit}]
+
+        files = []
+        for name in sorted(names):
+            entry = path.relative_to(self.root) / name
+            if suffix and entry.suffix.lower() != suffix:
+                continue
+            if self._approved_documents is not None:
+                approved = self.read_file(entry)
+                if approved["success"]:
+                    files.append(approved["metadata"])
+                continue
+            try:
+                checked, info = self._inspect(entry)
+            except _FilesystemError:
+                continue
+            if stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
+                try:
+                    metadata = _metadata(checked.relative_to(self.root).as_posix(), checked, info)
+                except (OSError, OverflowError, ValueError):
+                    return [_failure("io_error")]
+                files.append(_preview_metadata(metadata) if self._public_preview else metadata)
+        return files
+
+    def search_in_file(self, filepath: str | Path, keyword: str, context_chars: int = 60) -> dict:
+        if type(context_chars) is not int or context_chars < 0:
+            return _failure("invalid_argument")
+        if error := search_error(keyword, self._limits):
+            return _failure(error)
+        result = self._read_document(filepath)
+        if not result["success"]:
+            return result
+
+        content = redact_text(result["content"]) if self._public_preview else result["content"]
+        context_cap = min(60, self._limits.max_search_context_chars) if self._public_preview else self._limits.max_search_context_chars
+        result_cap = min(3, self._limits.max_search_results) if self._public_preview else self._limits.max_search_results
+        matches, total = find_matches(content, keyword, min(context_chars, context_cap), max_results=result_cap)
+        return {"success": True, "filepath": redact_text(result["filepath"]) if self._public_preview else result["filepath"],
+                "keyword": redact_text(keyword) if self._public_preview else keyword,
+                "match_count": total, "matches": matches, "truncated": total > len(matches),
+                "error": None}
+
+    def dispatch(self, tool_name: str, arguments: object):
+        if tool_name == "write_file":
+            return _failure("access_denied")
+        if tool_name not in READ_TOOLS:
+            return _failure("unknown_tool")
+        if not isinstance(arguments, dict):
+            return _failure("invalid_argument")
+        try:
+            return getattr(self, tool_name)(**arguments)
+        except TypeError:
+            return _failure("invalid_argument")
+
+
+def find_matches(content: str, keyword: str, context_chars: int, *, max_results: int) -> tuple[list[dict], int]:
+    """Count literal hits and build only the first allowed number of snippets."""
+    haystack, needle = content.lower(), keyword.lower()
+    matches = []
+    start = 0
+    previous_index = 0
+    line = 1
+    for _ in range(max_results):
+        index = haystack.find(needle, start)
+        if index == -1:
+            break
+        line += content.count("\n", previous_index, index)
+        window_start = max(0, index - context_chars)
+        window_end = min(len(content), index + len(keyword) + context_chars)
+        snippet = content[window_start:window_end].replace("\n", " ").strip()
+        if window_start > 0:
+            snippet = "…" + snippet
+        if window_end < len(content):
+            snippet += "…"
+        matches.append({"line": line, "position": index, "context": snippet})
+        previous_index = index
+        start = index + len(needle)
+    return matches, haystack.count(needle)
+
+
+ASSISTANT_FILES = ReadOnlyFilesystem(RESUMES_ROOT, public_preview=True)
+read_file = ASSISTANT_FILES.read_file
+list_files = ASSISTANT_FILES.list_files
+search_in_file = ASSISTANT_FILES.search_in_file
+
+
 if __name__ == "__main__":
-    # Tiny smoke test / demo when run directly.
     import json
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    resumes = os.path.join(here, "resumes")
-    print("Files in resumes/:")
-    print(json.dumps(list_files(resumes), indent=2))
+    print(json.dumps(list_files(), indent=2))

@@ -1,0 +1,4 @@
+# Install in a dedicated scanner environment, separate from the application and unit tests.
+pip==26.3.1
+pip-audit==2.10.1
+setuptools==84.2.1

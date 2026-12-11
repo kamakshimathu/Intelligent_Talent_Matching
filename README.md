@@ -1,277 +1,969 @@
+
 # Intelligent Talent Matching
 
-Status: Active Development
+> An explainable AI-powered talent-matching system combining retrieval-augmented generation, semantic search, deterministic validation and conversational agentic workflows.
 
-An evolving AI talent-matching system for matching job descriptions against a
-synthetic resume corpus. The project combines RAG, section-aware resume parsing,
-local embeddings, ChromaDB retrieval, deterministic must-have validation,
-explainable ranking, evaluation against a golden dataset, and a LangGraph-based
-conversational workflow.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-1C3C3C)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?logo=langchain&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Database-F4A261)
+![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?logo=openai&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![RAG](https://img.shields.io/badge/Architecture-RAG-5271FF)
+![Status](https://img.shields.io/badge/Status-Active_Development-blue)
 
-The core idea is deliberately hybrid: probabilistic retrieval finds relevant
-resume evidence, while deterministic validation checks explicit requirements
-such as skills and minimum experience. Candidate scores are not delegated to a
-single LLM call.
+## Overview
+
+Matching unstructured candidate profiles against complex job requirements involves more than semantic similarity or a single LLM-generated recommendation.
+
+A reliable matching system needs to retrieve relevant evidence, identify explicit requirements, validate candidate eligibility, produce explainable rankings and support iterative refinement.
+
+Intelligent Talent Matching explores these challenges through a hybrid matching architecture that combines probabilistic semantic retrieval with deterministic business rules.
+
+The system deliberately separates retrieval, validation, scoring and conversational orchestration, ensuring that candidate rankings remain inspectable rather than being delegated entirely to a language model.
+
+## Engineering Highlights
+
+| Capability | Implementation |
+|------------|----------------|
+| Document ingestion | PDF, DOCX, TXT and Markdown |
+| Document processing | Deterministic parsing and section-aware chunking |
+| Embedding model | all-MiniLM-L6-v2 |
+| Vector database | Persistent ChromaDB index |
+| Retrieval | Semantic similarity and candidate-level aggregation |
+| Requirement validation | Deterministic skills and experience checks |
+| Ranking | Explainable weighted scoring |
+| Agent orchestration | LangGraph stateful workflows |
+| Model integration | Optional OpenAI API and function calling |
+| Evaluation | Manually curated golden dataset |
+| User interface | Streamlit and command-line interfaces |
+
+### Project at a Glance
+
+| Metric | Current Scope |
+|--------|---------------|
+| Synthetic candidate profiles | 36 |
+| Sample job descriptions | 6 |
+| Supported document formats | 4 |
+| Ranking dimensions | 3 |
+| Evaluation metrics | 5 |
+| Existing agent test methods | 9 |
+
+These figures describe the current repository scope rather than real-world hiring accuracy or production performance.
+
+## Table of Contents
+
+- [Problem Statement](#problem-statement)
+- [System Architecture](#system-architecture)
+- [Core Capabilities](#core-capabilities)
+- [Technology Stack](#technology-stack)
+- [Retrieval and Matching Pipeline](#retrieval-and-matching-pipeline)
+- [Explainable Ranking](#explainable-ranking)
+- [Agentic Workflow](#agentic-workflow)
+- [Engineering Decisions](#engineering-decisions)
+- [Evaluation Framework](#evaluation-framework)
+- [Security and Responsible AI](#security-and-responsible-ai)
+- [Getting Started](#getting-started)
+- [Example Workflows](#example-workflows)
+- [Testing](#testing)
+- [Project Structure](#project-structure)
+- [Technical Documentation](#technical-documentation)
+- [Limitations and Future Development](#limitations-and-future-development)
 
 ## Problem Statement
 
-Resume matching is easy to demo with a chatbot, but harder to make inspectable.
-A useful matching system needs to retrieve relevant evidence from unstructured
-profiles, normalize candidate-level signals, enforce hard requirements, and
-explain why one candidate ranked above another.
+Conventional resume-matching approaches often rely on keyword filtering or opaque AI-generated scores.
 
-This repository explores that shape of system on a controlled synthetic dataset.
-It is not production hiring software and should not be treated as a validated
-decision system.
+Keyword matching can miss semantically relevant experience, while purely LLM-driven ranking can introduce inconsistent reasoning, unsupported conclusions and difficulty reproducing results.
 
-## Why This Architecture Exists
+This project investigates an alternative approach:
 
-The architecture separates responsibilities that are often collapsed into one
-prompt:
+- Retrieve relevant evidence from unstructured candidate documents.
+- Preserve contextual information during document processing.
+- Validate explicit requirements independently of semantic similarity.
+- Aggregate retrieved evidence at the candidate level.
+- Produce transparent, inspectable ranking signals.
+- Support conversational refinement without sacrificing deterministic validation.
+- Measure retrieval behaviour against a controlled evaluation dataset.
 
-- File tools read and inspect resume files in multiple formats.
-- The parser extracts stable metadata and resume sections deterministically.
-- Section-aware chunks preserve resume structure before embedding.
-- ChromaDB stores local vector embeddings for semantic retrieval.
-- The matcher aggregates retrieved chunks back to candidates.
-- Deterministic rules validate must-have skills and experience.
-- Explainable scoring keeps semantic, skill, and experience signals visible.
-- The LangGraph agent adds multi-turn refinement, comparison, ranking
-  explanations, and interview-question generation without replacing the
-  deterministic matcher.
+The objective is not to automate hiring decisions, but to explore the engineering architecture behind explainable AI-assisted matching systems.
 
-This makes the system easier to test, debug, and extend than a single-step LLM
-ranking prompt.
+## System Architecture
 
-## Current Capabilities
+The system separates document ingestion, retrieval, business validation, scoring and agent orchestration into distinct components.
 
-- Reads `.txt`, `.md`, `.pdf`, and `.docx` resume files.
-- Parses candidate name, skills, estimated years of experience, education, and
-  logical resume sections.
-- Creates section-aware chunks and splits only large sections.
-- Uses `sentence-transformers/all-MiniLM-L6-v2` embeddings.
-- Persists a local ChromaDB resume index.
-- Retrieves semantically relevant resume sections for a job description.
-- Performs exact skill matching with a known skill alias list.
-- Applies must-have validation for identified skills and minimum experience.
-- Produces candidate-level rankings with matched skills, failed requirements,
-  relevant excerpts, and deterministic reasoning.
-- Evaluates matching behavior against a manually curated golden dataset.
-- Provides a LangGraph conversational agent for searching, refining
-  requirements, comparing candidates, explaining rankings, and generating
-  screening questions.
-- Includes a lightweight Streamlit chat UI.
+```mermaid
+flowchart TD
+    A[Candidate Documents]
+    B[Document Processing]
+    C[Resume Metadata Extraction]
+    D[Section-Aware Chunking]
+    E[Local Embedding Model]
+    F[(ChromaDB Vector Store)]
 
-## Architecture Overview
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
 
-```text
-Resume files
-  -> fs_tools.py
-  -> resume_parser.py
-  -> section-aware chunks
-  -> local embedding model
-  -> ChromaDB vector store
-  -> semantic retrieval
-  -> candidate aggregation
-  -> deterministic skill and experience validation
-  -> explainable candidate ranking
-  -> LangGraph conversational workflow / CLI / Streamlit UI
+    G[Job Description]
+    H[Requirement Extraction]
+    I[Semantic Retrieval]
+    J[Candidate Aggregation]
+    K[Deterministic Validation]
+    L[Explainable Ranking]
+    M[LangGraph Agent]
+    N[Streamlit UI]
+    O[CLI]
+
+    G --> H
+    H --> I
+    F --> I
+    I --> J
+    H --> K
+    J --> K
+    K --> L
+    L --> M
+    M --> N
+    M --> O
 ```
 
-The persisted vector store is a generated local artifact. Rebuild it with
-`resume_rag.py` after changing the sample resumes.
+### Architectural Responsibilities
 
-## Key Design Decisions
+| Component | Responsibility |
+|-----------|----------------|
+| Document tools | Reading, inspecting and processing supported file formats |
+| Resume parser | Deterministic metadata and section extraction |
+| Ingestion pipeline | Chunking, embedding and vector-index construction |
+| Vector store | Persistent storage and semantic retrieval |
+| Matching engine | Candidate aggregation, validation and scoring |
+| LangGraph agent | Intent routing and conversational state management |
+| Evaluation engine | Measuring retrieval quality and matching latency |
+| Presentation layer | Streamlit and command-line interaction |
 
-**Section-aware chunking**
+The matching engine remains independently executable without the conversational interface.
 
-Resumes already contain meaningful sections such as summary, skills,
-experience, projects, education, and certifications. Preserving those sections
-before splitting gives retrieval results that are easier to inspect.
+This separation makes the core ranking behaviour easier to inspect, test and evaluate.
 
-**Local embeddings**
+## Core Capabilities
 
-The RAG pipeline uses a local Sentence Transformers model. No OpenAI API key is
-required to build the resume index or run deterministic matching.
+### Multi-Format Document Processing
 
-**Candidate aggregation**
+The ingestion pipeline supports:
 
-Vector search returns chunks, but the product surface needs candidates. The
-matcher groups retrieved chunks by resume before scoring.
+- PDF documents.
+- Microsoft Word documents.
+- Plain-text files.
+- Markdown files.
 
-**Hybrid matching**
+The deterministic parser extracts candidate information including:
 
-Semantic search is useful for fuzzy relevance, but explicit technologies matter
-for role fit. The matcher combines vector retrieval with exact skill checks and
-minimum-experience validation.
+- Candidate name.
+- Technical skills.
+- Estimated years of experience.
+- Education.
+- Professional experience.
+- Projects.
+- Certifications and other recognised resume sections.
 
-**Explainable heuristic scoring**
+### Section-Aware Document Chunking
 
-The score is a readable heuristic, not a trained model:
+Rather than treating each resume as a single unstructured text block, the pipeline preserves logical document sections before generating embeddings.
+
+Recognised sections are retained as contextual units, with larger sections divided into smaller chunks where required.
+
+This improves the interpretability of retrieved evidence.
+
+### Semantic Retrieval
+
+The retrieval layer uses locally generated Sentence Transformers embeddings stored in ChromaDB.
+
+The system can retrieve relevant resume evidence based on semantic similarity between job requirements and candidate experience.
+
+Local embedding generation removes the requirement for external embedding API credentials.
+
+### Deterministic Requirement Validation
+
+Semantic relevance alone is not sufficient to establish candidate eligibility.
+
+The matching engine independently evaluates recognised requirements such as:
+
+- Explicit technical skills.
+- Minimum years of experience.
+- Must-have versus optional requirements.
+- Known skill aliases.
+
+Candidates that fail identified mandatory requirements remain visible, with their failed conditions explicitly represented.
+
+### Explainable Candidate Ranking
+
+Candidate-level ranking combines multiple inspectable signals rather than relying on a single AI-generated score.
+
+The system exposes:
+
+- Matched skills.
+- Missing mandatory requirements.
+- Relevant resume excerpts.
+- Experience-related signals.
+- Semantic similarity.
+- Deterministic ranking explanations.
+
+### Conversational Agentic Workflows
+
+The LangGraph-based agent supports:
+
+- Initial candidate searches.
+- Multi-turn requirement refinement.
+- Candidate comparisons.
+- Ranking explanations.
+- Candidate-specific interview questions.
+- Structured matching reports.
+
+Conversation state is maintained between interactions.
+
+### Optional LLM Integration
+
+OpenAI integration supports function calling within the file-assistant demonstration and optional language-model-assisted workflows.
+
+Core indexing, deterministic matching and supported fallback workflows can run without an OpenAI API key.
+
+## Technology Stack
+
+| Category | Technologies |
+|----------|--------------|
+| Language | Python |
+| Agent orchestration | LangGraph |
+| AI tooling | LangChain |
+| Model integration | OpenAI API |
+| Embedding generation | Sentence Transformers |
+| Embedding model | all-MiniLM-L6-v2 |
+| Vector database | ChromaDB |
+| Retrieval architecture | RAG and semantic search |
+| Document processing | PyPDF, python-docx |
+| User interface | Streamlit |
+| Evaluation | Python-based golden-dataset evaluation |
+| Testing | unittest, pytest-compatible tests |
+| Configuration | python-dotenv |
+
+## Retrieval and Matching Pipeline
+
+### 1. Document Ingestion
+
+Supported resume files are read and converted into structured textual representations.
+
+The parser extracts metadata and identifies logical sections before the documents enter the embedding pipeline.
+
+### 2. Section-Aware Chunking
+
+Resume sections are retained where possible to preserve meaningful boundaries.
+
+Oversized sections are split into smaller chunks.
+
+Each chunk maintains its association with the original candidate document.
+
+### 3. Embedding Generation
+
+The ingestion pipeline uses the local embedding model:
+
+```text
+sentence-transformers/all-MiniLM-L6-v2
+```
+
+Resume chunks are transformed into vector representations and persisted in ChromaDB.
+
+### 4. Requirement Extraction
+
+A job description is analysed to identify relevant matching criteria.
+
+Recognised requirements are subsequently used by the deterministic matching engine.
+
+### 5. Semantic Retrieval
+
+Relevant resume chunks are retrieved from the vector index using semantic similarity.
+
+This retrieves evidence rather than immediately assigning a final candidate ranking.
+
+### 6. Candidate Aggregation
+
+Retrieved chunks are grouped by their source resume.
+
+This converts document-level evidence into candidate-level matching signals.
+
+### 7. Eligibility Validation
+
+The engine applies deterministic checks against recognised mandatory skills and minimum experience requirements.
+
+Eligibility is tracked separately from the numerical matching score.
+
+### 8. Candidate Ranking
+
+Candidates are ranked using a weighted combination of semantic relevance, skills and experience.
+
+Eligible candidates are prioritised ahead of candidates that fail mandatory conditions.
+
+```mermaid
+flowchart LR
+    A[Job Description] --> B[Requirement Extraction]
+    B --> C[Semantic Retrieval]
+    C --> D[Relevant Resume Chunks]
+    D --> E[Candidate Aggregation]
+    E --> F[Requirement Validation]
+    F --> G[Weighted Scoring]
+    G --> H[Explainable Results]
+```
+
+## Explainable Ranking
+
+The ranking engine uses a transparent heuristic rather than a trained hiring prediction model.
+
+### Scoring Model
 
 ```text
 match_score =
-  0.50 * semantic_score
-+ 0.35 * skill_score
-+ 0.15 * experience_score
+    0.50 * semantic_score
+  + 0.35 * skill_score
+  + 0.15 * experience_score
 ```
 
-Eligibility is tracked separately from the numeric score. Candidates that fail
-must-have checks are not silently discarded, but eligible candidates rank ahead
-of ineligible candidates.
+| Ranking Signal | Weight | Purpose |
+|----------------|--------|---------|
+| Semantic similarity | 50% | Measures contextual relevance to the job description |
+| Skill alignment | 35% | Measures alignment with recognised technical requirements |
+| Experience | 15% | Represents experience-related matching signals |
 
-**LLM use is optional**
+### Eligibility Versus Relevance
 
-The `llm_file_assistant.py` demo requires an OpenAI API key for function
-calling. The RAG matcher and the deterministic fallback path in the LangGraph
-agent can run without one.
+A high semantic score does not automatically establish eligibility.
 
-## Evaluation Approach
+For example, a candidate may have substantial experience in related backend technologies while missing a mandatory programming language.
 
-`evaluation.py` runs each job description in `evaluation_data/golden_dataset.json`
-through the matcher and computes:
+The matching architecture distinguishes these two questions:
 
-- Top-1 hit rate
-- Top-3 hit rate
-- Top-5 recall
-- Top-10 recall
-- Average matching latency
+1. How relevant is the candidate's profile?
+2. Does the candidate satisfy the recognised mandatory requirements?
 
-The golden dataset is manually curated from the synthetic resumes. These metrics
-are useful regression checks for this controlled corpus, but they should not be
-interpreted as real-world hiring accuracy.
+```mermaid
+flowchart TD
+    A[Retrieved Candidate]
+    B[Semantic Relevance]
+    C[Skill Alignment]
+    D[Experience Signal]
+    E[Weighted Match Score]
+    F[Mandatory Requirement Checks]
+    G{Eligible?}
+    H[Eligible Candidate Ranking]
+    I[Ineligible Candidate Ranking]
+    J[Explainable Results]
 
-Run:
+    A --> B
+    A --> C
+    A --> D
+    B --> E
+    C --> E
+    D --> E
+    A --> F
+    F --> G
+    G -->|Yes| H
+    G -->|No| I
+    E --> H
+    E --> I
+    H --> J
+    I --> J
+```
 
-```powershell
+The numerical score is a configurable engineering heuristic, not a probability of candidate suitability or hiring success.
+
+## Agentic Workflow
+
+The conversational layer uses LangGraph to coordinate stateful candidate exploration.
+
+Rather than replacing the matching engine, the agent orchestrates interactions around deterministic retrieval and ranking.
+
+### Supported Agent Operations
+
+| Operation | Behaviour |
+|-----------|-----------|
+| Search | Execute a candidate search against current requirements |
+| Refine | Update requirements and rerun matching |
+| Compare | Compare previously retrieved candidates |
+| Explain | Describe ranking signals and eligibility results |
+| Interview questions | Generate candidate-specific screening questions |
+| Exit | Complete the conversational workflow |
+
+### Agent State Machine
+
+```mermaid
+flowchart TD
+    START([Start])
+    Intent{Identify Intent}
+    ParseJD[Parse Job Description]
+    Requirements[Extract or Update Requirements]
+    Search[Search Resume Index]
+    Rank[Rank Candidates]
+    Analyse[Analyse Results]
+    Report[Generate Report]
+    Compare[Compare Candidates]
+    Explain[Explain Rankings]
+    Questions[Generate Interview Questions]
+    Feedback[User Feedback]
+    END([End])
+
+    START --> Intent
+    Intent -->|Search| ParseJD
+    ParseJD --> Requirements
+    Intent -->|Refine| Requirements
+    Requirements --> Search
+    Search --> Rank
+    Rank --> Analyse
+    Analyse --> Report
+    Intent -->|Compare| Compare
+    Intent -->|Explain| Explain
+    Intent -->|Interview Questions| Questions
+    Compare --> Feedback
+    Explain --> Feedback
+    Questions --> Feedback
+    Report --> Feedback
+    Feedback -->|Continue| Intent
+    Feedback -->|Finish| END
+    Intent -->|Exit| END
+```
+
+The agent maintains conversation state, allowing subsequent interactions to build upon previous matching results.
+
+The implementation exposes filesystem tools for supported document operations:
+
+- list_files
+- read_file
+- write_file
+- search_in_file
+
+The optional OpenAI function-calling demonstration uses structured tool interfaces for file-related interactions.
+
+[Agent Architecture Documentation](docs/agent_architecture.md)
+
+## Engineering Decisions
+
+### 1. Hybrid Matching Instead of LLM-Only Ranking
+
+A language model can interpret natural language but may produce inconsistent or unsupported ranking decisions.
+
+This system combines:
+
+- Probabilistic semantic retrieval.
+- Deterministic skill matching.
+- Explicit eligibility validation.
+- Transparent scoring.
+
+This provides a clearer boundary between AI-assisted interpretation and application-level business rules.
+
+The current hybrid matching implementation should not be confused with hybrid vector and lexical retrieval. BM25 and reciprocal-rank fusion are potential future extensions.
+
+### 2. Section-Aware Chunking Instead of Uniform Splitting
+
+Resume documents contain structured information such as skills, experience, education and projects.
+
+Preserving these boundaries helps retain contextual meaning during retrieval.
+
+Uniform text splitting is simpler but can separate technical evidence from the surrounding professional context.
+
+The implementation uses section-aware processing before subdividing larger sections.
+
+### 3. Local Embeddings Instead of External Embedding APIs
+
+The project uses locally generated embeddings.
+
+Benefits include:
+
+- No external embedding API credentials required.
+- Reduced dependency on third-party embedding services.
+- Reusable local vector indexes.
+- Greater control over the document-ingestion pipeline.
+
+Trade-offs include model download requirements, local computational overhead and cold-start latency.
+
+### 4. Candidate Aggregation Instead of Chunk-Level Ranking
+
+Vector search retrieves individual document chunks.
+
+However, the application needs to compare candidates rather than isolated paragraphs.
+
+The matching engine aggregates retrieved evidence by candidate before calculating ranking signals.
+
+### 5. Explicit Eligibility Checks
+
+A candidate's overall relevance and mandatory requirement satisfaction represent different concepts.
+
+Separating them prevents high semantic similarity from automatically overriding recognised mandatory criteria.
+
+This also makes failed requirements visible to the user.
+
+### 6. Inspectable Scoring Instead of Black-Box Predictions
+
+The ranking model uses explicit weighted signals.
+
+This makes ranking behaviour easier to inspect and modify during experimentation.
+
+The weights are heuristic and have not been trained or validated against real hiring outcomes.
+
+### 7. Stateful Orchestration Instead of Independent Prompts
+
+Conversational refinement requires knowledge of previous searches and candidate results.
+
+LangGraph maintains workflow state and supports different interaction paths without requiring every operation to be implemented as an independent LLM prompt.
+
+### 8. Optional Language Model Dependency
+
+Core document indexing and matching functionality can execute without external language-model access.
+
+This provides a deterministic fallback path and makes the central matching behaviour more reproducible.
+
+## Evaluation Framework
+
+The project includes a manually curated golden dataset for evaluating matching behaviour against expected candidate sets.
+
+The evaluation pipeline executes representative job descriptions through the matching engine and compares retrieved candidates with the expected results.
+
+```mermaid
+flowchart LR
+    A[Golden Dataset]
+    B[Job Descriptions]
+    C[Expected Candidates]
+    D[Matching Engine]
+    E[Actual Rankings]
+    F[Evaluation Metrics]
+    G[Evaluation Report]
+
+    A --> B
+    A --> C
+    B --> D
+    D --> E
+    E --> F
+    C --> F
+    F --> G
+```
+
+### Evaluation Metrics
+
+| Metric | Description |
+|--------|-------------|
+| Top-1 hit rate | Fraction of jobs where the highest-ranked candidate is expected |
+| Top-3 hit rate | Fraction of jobs with at least one expected candidate in the top three |
+| Top-5 recall | Average proportion of expected candidates retrieved within five results |
+| Top-10 recall | Average proportion of expected candidates retrieved within ten results |
+| Average matching latency | Mean wall-clock matching execution time |
+
+### Evaluation Dataset
+
+The repository includes synthetic job descriptions across multiple engineering domains:
+
+- Full-stack engineering.
+- Python backend engineering.
+- Java backend engineering.
+- Data engineering.
+- Machine learning.
+- DevOps and platform engineering.
+
+Expected candidate sets are manually defined in:
+
+[evaluation_data/golden_dataset.json](evaluation_data/golden_dataset.json)
+
+### Running the Evaluation
+
+Build the resume index:
+
+```bash
+python resume_rag.py
+```
+
+Execute the evaluation:
+
+```bash
 python evaluation.py
 ```
 
-## Project Structure
+The evaluation script reports aggregate metrics and individual job-level matching results.
 
-```text
-Intelligent_Talent_Matching/
-  app.py                              Streamlit chat UI
-  fs_tools.py                         Structured file read/list/write/search tools
-  llm_file_assistant.py               Optional OpenAI function-calling file assistant
-  resume_parser.py                    Deterministic resume metadata and section parser
-  resume_rag.py                       Resume ingestion, chunking, embeddings, Chroma persistence
-  job_matcher.py                      Hybrid retrieval, validation, and candidate ranking
-  matching_agent.py                   LangGraph conversational matching workflow
-  evaluation.py                       Golden dataset evaluation script
-  generate_sample_docs.py             Regenerates sample PDF/DOCX resumes
-  requirements.txt                    Python dependencies
-  docs/agent_architecture.md          LangGraph state-machine documentation
-  evaluation_data/golden_dataset.json Expected strong matches for evaluation jobs
-  job_descriptions/                   Synthetic job descriptions
-  notebooks/rag_experiments.ipynb     Experiment notebook
-  resumes/                            Synthetic demo resumes
-  tests/                              Unit tests for the matching agent
+Measured evaluation values are generated by the implementation rather than hardcoded.
+
+### Evaluation Boundaries
+
+The dataset is synthetic and manually curated.
+
+These metrics are intended to support controlled regression testing and retrieval experiments.
+
+They do not establish real-world recruitment accuracy, fairness or predictive hiring performance.
+
+## Security and Responsible AI
+
+The architecture deliberately distinguishes probabilistic AI operations from deterministic application decisions.
+
+| Concern | Current Approach |
+|---------|------------------|
+| Ranking transparency | Explicit scoring weights and matching signals |
+| Unsupported recommendations | Deterministic requirement validation |
+| Evidence traceability | Relevant resume excerpts |
+| External embedding dependency | Local embedding generation |
+| API credentials | Environment-based configuration |
+| Reproducibility | Synthetic documents and golden-dataset evaluation |
+| Mandatory requirements | Independently tracked eligibility |
+| LLM availability | Optional integration and deterministic fallback |
+
+### Responsible AI Boundaries
+
+This project uses synthetic candidate documents for controlled engineering experimentation.
+
+It is not intended to serve as an autonomous recruitment decision system.
+
+The current implementation does not establish:
+
+- Real-world fairness or bias mitigation.
+- Regulatory compliance for employment decisions.
+- Production-grade personal-data protection.
+- Comprehensive prompt-injection resistance.
+- Production identity and access management.
+- Validated automated hiring decisions.
+
+Any real-world deployment would require additional security, privacy, accessibility, fairness and human-review controls.
+
+## Getting Started
+
+### Prerequisites
+
+- Git.
+- Python.
+- pip.
+- Internet access for the initial dependency and embedding-model downloads.
+
+An OpenAI API key is optional for the supported deterministic matching workflows.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/kamakshimathu/Intelligent_Talent_Matching.git
+
+cd Intelligent_Talent_Matching
 ```
 
-Generated local artifacts such as `.env`, `__pycache__/`, `.pytest_cache/`, and
-`chroma_db/` should not be committed.
+### 2. Create a Virtual Environment
 
-## Setup / Local Run
+Windows PowerShell:
 
-These commands assume Windows PowerShell from the repository directory.
+```powershell
+python -m venv .venv
 
-1. Create and activate a virtual environment:
+.\.venv\Scripts\Activate.ps1
+```
 
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
+macOS or Linux:
 
-2. Install dependencies:
+```bash
+python3 -m venv .venv
 
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
+source .venv/bin/activate
+```
 
-3. Optional: configure OpenAI credentials for the file-assistant demo:
+### 3. Install Dependencies
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+```bash
+python -m pip install -r requirements.txt
+```
 
-   Then edit `.env` locally. Do not commit it.
+### 4. Configure Optional OpenAI Integration
 
-4. Build or rebuild the resume index:
+Windows PowerShell:
 
-   ```powershell
-   python resume_rag.py
-   ```
+```powershell
+Copy-Item .env.example .env
+```
 
-5. Run a matching query:
+macOS or Linux:
 
-   ```powershell
-   python job_matcher.py "Senior backend engineer with 5+ years experience in Python, FastAPI, AWS, PostgreSQL and Kubernetes"
-   ```
+```bash
+cp .env.example .env
+```
 
-6. Run the conversational agent:
+Configure the relevant OpenAI credentials locally if using the optional model integration.
 
-   ```powershell
-   python matching_agent.py
-   ```
+Never commit API credentials or private environment configuration.
 
-   One-shot mode is also supported:
+### 5. Build the Resume Index
 
-   ```powershell
-   python matching_agent.py "Find candidates with React and 3+ years experience"
-   ```
+```bash
+python resume_rag.py
+```
 
-7. Run the Streamlit UI:
+This processes the synthetic resumes, generates embeddings and creates the local ChromaDB index.
 
-   ```powershell
-   streamlit run app.py
-   ```
+Rebuild the index after changing the underlying resume corpus.
 
-If the embedding model is already cached and you are working offline, this can
-avoid Hugging Face network retries:
+### 6. Execute a Matching Query
+
+```bash
+python job_matcher.py "Senior backend engineer with 5+ years experience in Python, FastAPI, AWS and PostgreSQL"
+```
+
+The matching engine retrieves candidate evidence, validates recognised requirements and produces ranked results.
+
+### 7. Start the Conversational Agent
+
+```bash
+python matching_agent.py
+```
+
+Alternatively, execute a one-shot query:
+
+```bash
+python matching_agent.py "Find candidates with React and 3+ years experience"
+```
+
+### 8. Launch the Streamlit Application
+
+```bash
+streamlit run app.py
+```
+
+Open the local URL provided by Streamlit.
+
+The interface supports conversational candidate exploration and access to the exposed tool demonstrations.
+
+### Optional Offline Execution
+
+After the embedding model has been downloaded and cached, Hugging Face offline mode can be enabled.
+
+Windows PowerShell:
 
 ```powershell
 $env:HF_HUB_OFFLINE = "1"
 ```
 
+macOS or Linux:
+
+```bash
+export HF_HUB_OFFLINE=1
+```
+
+Offline execution depends on the required model files already being available locally.
+
+## Example Workflows
+
+### Candidate Search
+
+Example input:
+
+```text
+Find backend engineers with Python, PostgreSQL and AWS
+experience, with a minimum of five years of experience.
+```
+
+The matching workflow retrieves relevant evidence, applies recognised requirements and produces candidate rankings.
+
+### Requirement Refinement
+
+```text
+Make AWS optional and prioritise PostgreSQL experience.
+```
+
+The agent maintains conversational state and updates the active requirements.
+
+### Candidate Comparison
+
+```text
+Compare the top three candidates.
+```
+
+The conversational workflow compares previously retrieved candidates using available matching evidence.
+
+### Ranking Explanation
+
+```text
+Explain why the highest-ranked candidate was selected.
+```
+
+The agent provides explanations based on the ranking signals and requirement checks.
+
+### Interview Question Generation
+
+```text
+Generate screening questions for the top candidate.
+```
+
+The agent supports candidate-specific interview preparation based on the available profile information.
+
+These prompts illustrate the intended interaction patterns. Actual responses depend on the indexed documents, recognised requirements and active agent configuration.
+
 ## Testing
 
-Run the unit tests:
+The repository includes automated unit tests for conversational matching behaviour.
 
-```powershell
+### Existing Test Coverage
+
+The current agent test suite covers:
+
+- Requirement extraction during search.
+- Multi-turn requirement refinement.
+- Candidate comparison.
+- Ranking explanations.
+- Candidate-specific interview questions.
+- Conversation exit behaviour.
+- Optional requirement handling.
+- Filesystem tool exposure.
+- Unknown tool dispatch handling.
+
+### Run Unit Tests
+
+```bash
 python -m unittest tests.test_matching_agent -v
 ```
 
-The same test file is pytest-compatible:
+The test module is also compatible with pytest environments:
 
-```powershell
+```bash
 pytest tests/test_matching_agent.py
 ```
 
-Run the evaluation suite after the ChromaDB index exists:
+Install pytest separately if it is not available in your environment.
 
-```powershell
+### Run Retrieval Evaluation
+
+```bash
 python resume_rag.py
+
 python evaluation.py
 ```
 
-## Current Limitations
+Unit tests and retrieval evaluation serve different purposes.
 
-- The resume and job-description data are synthetic and controlled.
-- Skill extraction uses a fixed alias list.
-- Must-have detection is deterministic and wording-dependent.
+Unit tests validate defined application behaviour, while the evaluation framework measures matching results against the controlled golden dataset.
+
+## Project Structure
+
+```text
+Intelligent_Talent_Matching/
+├── app.py
+├── fs_tools.py
+├── llm_file_assistant.py
+├── resume_parser.py
+├── resume_rag.py
+├── job_matcher.py
+├── matching_agent.py
+├── evaluation.py
+├── generate_sample_docs.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+│
+├── docs/
+│   └── agent_architecture.md
+│
+├── evaluation_data/
+│   └── golden_dataset.json
+│
+├── job_descriptions/
+│   ├── data_engineer.txt
+│   ├── devops_platform.txt
+│   ├── full_stack.txt
+│   ├── java_backend.txt
+│   ├── machine_learning.txt
+│   └── python_backend.txt
+│
+├── notebooks/
+│   └── rag_experiments.ipynb
+│
+├── resumes/
+│   └── Synthetic candidate documents
+│
+└── tests/
+    └── test_matching_agent.py
+```
+
+### Module Responsibilities
+
+| Module | Responsibility |
+|--------|----------------|
+| app.py | Streamlit conversational interface |
+| fs_tools.py | Structured filesystem tools |
+| llm_file_assistant.py | Optional OpenAI function-calling demonstration |
+| resume_parser.py | Deterministic resume metadata extraction |
+| resume_rag.py | Document ingestion, chunking, embeddings and indexing |
+| job_matcher.py | Retrieval, candidate aggregation, eligibility and ranking |
+| matching_agent.py | LangGraph conversational orchestration |
+| evaluation.py | Golden-dataset matching evaluation |
+| generate_sample_docs.py | Synthetic document generation |
+
+Generated artifacts such as local environment configuration, Python caches and the persisted vector index should remain outside version control.
+
+## Technical Documentation
+
+| Resource | Description |
+|----------|-------------|
+| [Agent Architecture](docs/agent_architecture.md) | LangGraph state machine and conversational workflow |
+| [Matching Engine](job_matcher.py) | Candidate retrieval and deterministic ranking |
+| [Ingestion Pipeline](resume_rag.py) | Document processing and vector-index construction |
+| [Resume Parser](resume_parser.py) | Metadata and section extraction |
+| [Evaluation Framework](evaluation.py) | Retrieval-quality and latency measurements |
+| [Golden Dataset](evaluation_data/golden_dataset.json) | Expected candidate sets |
+| [RAG Experiments](notebooks/rag_experiments.ipynb) | Retrieval experimentation notebook |
+| [Agent Tests](tests/test_matching_agent.py) | Automated conversational workflow tests |
+
+## Limitations and Future Development
+
+This repository is an actively evolving applied AI engineering project.
+
+### Current Limitations
+
+- The document corpus and evaluation dataset are synthetic.
+- Skill recognition depends on a defined alias list.
+- Mandatory requirement detection is wording-dependent.
 - Experience extraction is approximate.
-- There is no OCR for image-only PDFs.
-- There is no BM25, reciprocal-rank fusion, or cross-encoder reranking yet.
-- The heuristic score is not trained on hiring outcomes.
-- Local embedding model cold-start can add noticeable latency.
-- Fairness, bias, privacy, and compliance controls are not production-ready.
+- Image-only PDF documents are not processed through OCR.
+- The ranking weights are heuristic rather than learned.
+- Local embedding-model initialisation can introduce cold-start latency.
+- Lexical retrieval, reciprocal-rank fusion and cross-encoder reranking are not currently implemented.
+- The evaluation dataset does not establish real-world hiring accuracy or fairness.
+- The Streamlit interface is a lightweight demonstration rather than a production application.
+- Production security, privacy and compliance controls require further development.
 
-## What I'm Exploring Next
+### Development Roadmap
 
-- Adding lexical retrieval and reciprocal-rank fusion alongside vector search.
-- Trying cross-encoder reranking for final candidate ordering.
-- Expanding the golden dataset with harder near-miss cases.
-- Improving requirement parsing for ambiguous job descriptions.
-- Adding richer evaluation reports for failed must-have checks.
-- Separating demo data generation from core runtime dependencies.
+#### Retrieval and Ranking
+
+- [ ] Add BM25 lexical retrieval.
+- [ ] Implement vector and lexical retrieval fusion.
+- [ ] Explore reciprocal-rank fusion.
+- [ ] Evaluate cross-encoder reranking.
+- [ ] Improve ambiguous requirement extraction.
+
+#### Evaluation and Reliability
+
+- [ ] Expand the golden dataset with more challenging near-miss cases.
+- [ ] Publish reproducible baseline evaluation results.
+- [ ] Compare retrieval strategies against the same evaluation dataset.
+- [ ] Expand parser, ingestion and matching test coverage.
+- [ ] Add automated GitHub Actions workflows.
+- [ ] Improve dependency reproducibility.
+
+#### AI Safety and Observability
+
+- [ ] Strengthen filesystem tool boundaries.
+- [ ] Introduce adversarial document and prompt-injection tests.
+- [ ] Explore structured model-output validation.
+- [ ] Add workflow tracing and operational metrics.
+- [ ] Investigate fairness and bias evaluation approaches.
+
+#### Application Experience
+
+- [ ] Improve the candidate comparison interface.
+- [ ] Introduce structured score breakdowns and evidence views.
+- [ ] Containerise the application.
+- [ ] Explore a hosted demonstration using synthetic data.
+
+These items represent potential development directions rather than claims of existing functionality.
+
+## Author
+
+**Kamakshi Mathu**
+
+Senior Software Engineer specialising in full-stack development, backend architecture, applied AI and intelligent automation.
+
+[GitHub](https://github.com/kamakshimathu) · [LinkedIn](https://www.linkedin.com/in/kamakshi-mathu)

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "baseline_git_commit": "f2b7eb0c6bea56fb6df0656e273245332aef6f67",
+  "baseline_git_commit_source": "Milestone 0 audit reference, verified against HEAD before preservation. The saved run output does not contain a commit ID.",
+  "evaluation_date": null,
+  "preservation_date": "2026-12-11",
+  "historical_environment": {
+    "python_version": "3.11.9",
+    "python_version_source": "Reported with the original baseline and independently confirmed in the local audit environment.",
+    "operating_system": null,
+    "operating_system_note": "The saved output does not identify the operating system of the historical run. The audit environment was Windows.",
+    "hardware": null
+  },
+  "embedding": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_source": "Configuration in the audited baseline source.",
+    "model_revision": null,
+    "dimensions": 384,
+    "dimensions_source": "Read-only inspection of the persisted Chroma collection during Milestone 0."
+  },
+  "corpus": {
+    "synthetic": true,
+    "file_count": 36,
+    "file_formats": {
+      "txt": 34,
+      "pdf": 1,
+      "docx": 1
+    },
+    "indexed_chunk_count": 180,
+    "collection": "resume_sections",
+    "count_source": "Milestone 0 read/parse/chunk pass and read-only persisted index metadata inspection."
+  },
+  "golden_dataset": {
+    "path": "evaluation_data/golden_dataset.json",
+    "job_count": 6,
+    "label_type": "Binary positive expected-candidate names",
+    "jobs": [
+      {"id": "python_backend", "description_path": "job_descriptions/python_backend.txt", "positive_label_count": 3},
+      {"id": "java_backend", "description_path": "job_descriptions/java_backend.txt", "positive_label_count": 3},
+      {"id": "full_stack", "description_path": "job_descriptions/full_stack.txt", "positive_label_count": 4},
+      {"id": "machine_learning", "description_path": "job_descriptions/machine_learning.txt", "positive_label_count": 3},
+      {"id": "devops_platform", "description_path": "job_descriptions/devops_platform.txt", "positive_label_count": 3},
+      {"id": "data_engineer", "description_path": "job_descriptions/data_engineer.txt", "positive_label_count": 3}
+    ]
+  },
+  "evaluation_configuration": {
+    "entry_point": "evaluation.py",
+    "retrieval_depth_chunks": 50,
+    "candidate_shortlist_limit": 10,
+    "displayed_candidates_per_job": 5,
+    "configuration_source": "Baseline evaluator source and defaults. The saved output does not record invocation or overrides.",
+    "latency_method": "One perf_counter interval per job around match_job_description, in golden dataset order."
+  },
+  "evidence": {
+    "hash_algorithm": "SHA-256",
+    "evaluation_output": {
+      "original_path": "baseline-evaluation.txt",
+      "preserved_path": "docs/evidence/baseline/evaluation.txt",
+      "sha256": "3ae09fb8bc522f9405150b9de48943b7354e5ab9b06e871702c9df5eb06af846"
+    },
+    "dependency_snapshot": {
+      "original_path": "baseline-dependencies.txt",
+      "preserved_path": "docs/evidence/baseline/dependencies.txt",
+      "sha256": "d5a049fb8b28c54ae3615b8642ed0890f5120ca19797e8c17d7fda13d640896a",
+      "version_pin_count": 142
+    }
+  },
+  "known_measurement_limitations": [
+    "The six synthetic jobs and binary positive labels measure a narrow regression baseline.",
+    "The evaluator covers the direct matcher. It does not measure conversational behavior, eligibility error rates, precision, or graded ranking quality.",
+    "The saved output shows one timing per job without repeated trials, cold and warm controls, or stage timings. The first job timing includes any setup inside the matcher call.",
+    "The original run date, exact operating system, hardware, embedding model revision, cache state, and invocation are not recorded.",
+    "The dependency snapshot records package versions without package hashes or a cross-platform resolution guarantee."
+  ]
+}

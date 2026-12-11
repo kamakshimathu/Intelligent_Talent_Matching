@@ -51,14 +51,77 @@ and the names, hashes and identifiable versions of bundled wheel libraries.
 The Python dependency and Gitleaks gates run separately and block on findings
 or scan failures.
 
-Hosted execution remains pending. Native Linux verification requires a run
-of this matrix. Full Linux application verification is a separate deliverable.
+The initial PR #2 run on 12 December 2026 passed Linux engineering and both
+security jobs. Linux passed 107 tests with two expected Windows-specific skips
+in each mode. The Windows LangGraph step passed 108 tests and reported one
+error. Windows fallback and historical evidence checks were skipped after that
+failure. All executed FAISS backend cases passed. Symlink tests passed on both
+runners. The junction and alternate data stream cases passed on Windows.
+[Engineering run](https://github.com/kamakshimathu/Intelligent_Talent_Matching/actions/runs/48867124899) ·
+[Windows job](https://github.com/kamakshimathu/Intelligent_Talent_Matching/actions/runs/48867124899/job/150273362275) ·
+[Security run](https://github.com/kamakshimathu/Intelligent_Talent_Matching/actions/runs/48867125025)
+
+The Windows traceback ended at the publication snapshot's containment guard
+while copying a regular UTF-16 fixture. The fixture supplied a temporary
+root in its original spelling. The guard resolved the source and compared it
+with that unresolved root. A local reproduction using two spellings of the
+same directory produced the same exception. The hosted logs did not record
+the runner's exact temporary-path spelling.
+
+The scanner now resolves the root once and compares canonical paths. It
+rejects anchored and parent-traversal entries and still rejects symlink
+files and sources that resolve outside the root. Git file selection and
+UTF-16 decoding are preserved. These checks inspect paths before opening
+files. They depend on a trusted checkout and cannot prevent every concurrent
+path replacement or detect all platform-specific filesystem indirection.
+The corrected code is awaiting hosted verification.
+
+Full Linux application verification is a separate deliverable.
 Use a bounded Python 3.11 job with approved CPU runtime wheels, `pip check`,
 native inventory and a full installed dependency audit. That job needs neither
 model downloads nor an index rebuild. The active runtime constraints pin
 direct packages. A platform-specific full runtime lock remains open.
 
+### Hosted native inventory
+
+| Runner | Python | SQLite | FAISS | NumPy | FAISS OpenBLAS |
+| --- | --- | --- | --- | --- | --- |
+| Windows | 3.11.9 | 3.45.1 | 1.16.1 | 2.4.6 | 0.3.30 |
+| Linux | 3.11.18 | 3.46.1 | 1.16.1 | 2.4.6 | 0.3.15 |
+
+- **Linux SQLite 3.46.1** falls below upstream fixes for CVE-2025-3277 and
+  CVE-2025-29087 in `concat_ws()` (3.49.1), CVE-2025-6965 involving
+  arbitrary SQL (3.50.2), and CVE-2026-119373 and CVE-2026-119375 involving
+  FTS5 and a crafted database and WAL (3.54.0). Ubuntu documents fixes
+  backported to packages that still report 3.46.1. The runner inventory
+  does not establish which fixes its binary carries. This application
+  supplies fixed SQL, uses no `concat_ws()` or FTS queries, and opens only
+  its own immutable index generations. No reachable application path was
+  established. [SQLite vendor advisory list](https://www.sqlite.org/cves.html) ·
+  [Ubuntu backport record](https://ubuntu.com/security/CVE-2025-6965)
+- **Linux FAISS OpenBLAS 0.3.15** is within the upstream affected range
+  for CVE-2021-4048, an out-of-bounds read in LAPACK's `?LARRV` routines.
+  Upstream identifies 0.3.18 as the first fixed release. No backport was
+  verified in the wheel. The exercised `IndexFlatL2` path uses vector
+  distance calculations. It does not request a LAPACK eigensolver. The
+  presence of the affected version is confirmed. Application reachability
+  remains unestablished. [OpenBLAS security policy](https://github.com/OpenMathLib/OpenBLAS/security) ·
+  [CVE-2021-4048 affected versions](https://osv.dev/vulnerability/CVE-2021-4048) ·
+  [FAISS distance search implementation](https://github.com/facebookresearch/faiss/wiki/Implementation-notes)
+
+Neither native finding independently blocks source publication for the
+reviewed synthetic demo. Full Linux deployment still requires verification
+of supported native builds or applicable backports. Untrusted uploads also
+require parser isolation and resource limits.
+
 ## Local evidence
+
+The corrective Windows run passed all nine scanner tests and all twelve FAISS
+and SQLite tests. LangGraph and fallback each passed 111 tests with one
+platform-dependent symlink skip. Blocking Ruff, syntax, historical evidence
+verification and `git diff --check` passed. The updated scanner reported
+zero dependency advisories or skips across all four inventories and zero
+suspected secrets in the working tree and reachable Git history.
 
 Windows LangGraph and fallback each passed 108 of 109 tests. Both skipped
 the symlink test because link creation was unavailable. The 12 real backend

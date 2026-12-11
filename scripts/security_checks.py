@@ -97,10 +97,14 @@ def _copy_publication_tree(target: Path) -> int:
     process = _run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"])
     process.check_returncode()
     paths = set(process.stdout.decode("utf-8", errors="surrogateescape").split("\0")) - {""}
+    root = ROOT.resolve()
     copied = 0
-    for relative in sorted(paths):
-        source = ROOT / relative
-        if source.is_symlink() or not source.resolve().is_relative_to(ROOT):
+    for name in sorted(paths):
+        relative = Path(name)
+        if relative.anchor or ".." in relative.parts:
+            raise ValueError("unexpected publication path")
+        source = root / relative
+        if source.is_symlink() or not source.resolve().is_relative_to(root):
             raise ValueError("unexpected linked publication path")
         if not source.exists():
             continue  # A working-tree deletion is still checked in Git history.

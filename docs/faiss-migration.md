@@ -72,8 +72,10 @@ bundled OpenBLAS 0.3.30 and Microsoft C++ and OpenMP runtime libraries.
 SQLite publishes fixes newer than this build, including for cases that
 require arbitrary SQL or a crafted database. The backend executes fixed
 queries against application-generated databases and does not use full-text
-search or load SQLite extensions. Native Linux execution and the native
-inventory of its wheel and Python build remain to be verified.
+search or load SQLite extensions. The initial hosted Linux run verified
+native backend execution with Python 3.11.18, SQLite 3.46.1 and FAISS 1.16.1.
+The Linux FAISS wheel reported OpenBLAS 0.3.15. The release review details
+the associated advisories and the remaining deployment verification.
 [FAISS wheel metadata](https://pypi.org/project/faiss-cpu/1.16.1/) ·
 [OpenBLAS releases](https://github.com/OpenMathLib/OpenBLAS/releases) ·
 [Final security release review](security-release-review.md)

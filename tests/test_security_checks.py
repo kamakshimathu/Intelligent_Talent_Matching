@@ -80,3 +80,56 @@ class SecurityCheckReportingTests(unittest.TestCase):
             run.assert_called_once_with(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"])
             self.assertEqual((target / "archive.txt").read_text(encoding="utf-8"), "synthetic evidence")
             self.assertFalse((target / ".env").exists())
+
+    def test_publication_snapshot_canonicalizes_the_root(self):
+        with TemporaryDirectory() as directory:
+            parent = Path(directory).resolve()
+            source = parent / "source"
+            source.mkdir()
+            (source / "evidence.txt").write_bytes(b"synthetic")
+            root_alias = source / ".." / source.name
+            target = parent / "target"
+            paths = subprocess.CompletedProcess([], 0, b"evidence.txt\0")
+            with patch.object(checks, "ROOT", root_alias), patch.object(checks, "_run", return_value=paths):
+                self.assertEqual(checks._copy_publication_tree(target), 1)
+            self.assertEqual((target / "evidence.txt").read_bytes(), b"synthetic")
+
+    def test_publication_snapshot_rejects_traversal_and_absolute_paths(self):
+        with TemporaryDirectory() as directory:
+            parent = Path(directory).resolve()
+            source = parent / "source"
+            outside = parent / "source-backup"
+            source.mkdir()
+            outside.mkdir()
+            outside_file = outside / "evidence.txt"
+            outside_file.write_bytes(b"synthetic")
+            target = parent / "target"
+            for name in ("../source-backup/evidence.txt", str(outside_file)):
+                with self.subTest(name=name):
+                    paths = subprocess.CompletedProcess([], 0, name.encode("utf-8") + b"\0")
+                    with patch.object(checks, "ROOT", source), patch.object(checks, "_run", return_value=paths):
+                        with self.assertRaisesRegex(ValueError, "unexpected publication path"):
+                            checks._copy_publication_tree(target)
+                    self.assertFalse(target.exists())
+
+    def test_publication_snapshot_rejects_indirection_to_a_prefix_sibling(self):
+        with TemporaryDirectory() as directory:
+            parent = Path(directory).resolve()
+            source = parent / "source"
+            file = source / "evidence.txt"
+            sibling_file = parent / "source-backup" / file.name
+            target = parent / "target"
+            paths = subprocess.CompletedProcess([], 0, b"evidence.txt\0")
+            # Simulate an indirect resolution without requiring link creation privileges.
+            resolve = Path.resolve
+            def resolve_path(path):
+                return sibling_file if path == file else resolve(path)
+
+            with (
+                patch.object(checks, "ROOT", source),
+                patch.object(checks, "_run", return_value=paths),
+                patch.object(Path, "resolve", resolve_path),
+            ):
+                with self.assertRaisesRegex(ValueError, "unexpected linked publication path"):
+                    checks._copy_publication_tree(target)
+            self.assertFalse(target.exists())

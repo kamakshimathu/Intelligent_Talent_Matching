@@ -1,0 +1,3 @@
+# Preserve the exact bytes of historical evaluation evidence.
+docs/evidence/baseline/evaluation.txt -text
+docs/evidence/baseline/dependencies.txt -text

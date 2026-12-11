@@ -631,7 +631,7 @@ Any real-world deployment would require additional security, privacy, accessibil
 ### Prerequisites
 
 - Git.
-- Python.
+- Python 3.11.
 - pip.
 - Internet access for the initial dependency and embedding-model downloads.
 
@@ -666,7 +666,7 @@ source .venv/bin/activate
 ### 3. Install Dependencies
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt -c constraints-runtime.txt
 ```
 
 ### 4. Configure Optional OpenAI Integration
@@ -816,6 +816,8 @@ The current agent test suite covers:
 python -m unittest tests.test_matching_agent -v
 ```
 
+The existing suite uses a mocked matcher. For the pinned quality-check environment, Linux and Windows CI configuration, and commands that exercise LangGraph and fallback separately, see [Engineering checks](docs/engineering-checks.md).
+
 The test module is also compatible with pytest environments:
 
 ```bash
@@ -940,7 +942,7 @@ This repository is an actively evolving applied AI engineering project.
 - [ ] Publish reproducible baseline evaluation results.
 - [ ] Compare retrieval strategies against the same evaluation dataset.
 - [ ] Expand parser, ingestion and matching test coverage.
-- [ ] Add automated GitHub Actions workflows.
+- [ ] Verify the GitHub Actions workflow on hosted Linux and Windows runners.
 - [ ] Improve dependency reproducibility.
 
 #### AI Safety and Observability

@@ -1,0 +1,64 @@
+name: Engineering checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.py'
+      - 'requirements*.txt'
+      - 'constraints-runtime.txt'
+      - 'ruff.toml'
+      - 'docs/evidence/baseline/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - '**/*.py'
+      - 'requirements*.txt'
+      - 'constraints-runtime.txt'
+      - 'ruff.toml'
+      - 'docs/evidence/baseline/**'
+      - '.github/workflows/ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ['3.11']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install pinned CI dependencies
+        run: >-
+          python -m pip install --no-deps --only-binary=:all: -r requirements-ci.txt
+      - name: Check installed dependencies
+        run: python -m pip check
+      - name: Validate Python syntax
+        run: python -B scripts/quality.py syntax
+      - name: Run blocking Ruff checks
+        run: python -m ruff check .
+      - name: Report advisory import order and modernization diagnostics
+        run: python -m ruff check . --select I,UP --exit-zero
+      - name: Run unit tests with LangGraph
+        run: python -B scripts/quality.py test graph
+      - name: Run unit tests with deterministic fallback
+        run: python -B scripts/quality.py test fallback
+      - name: Check historical evidence hashes
+        run: python -B scripts/quality.py evidence

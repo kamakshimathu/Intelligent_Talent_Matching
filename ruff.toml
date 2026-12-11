@@ -1,0 +1,6 @@
+target-version = "py311"
+extend-exclude = ["*.ipynb"]
+
+[lint]
+# Syntax, Pyflakes, bug-risk, and security diagnostics are blocking.
+select = ["E4", "E7", "E9", "F", "B", "S"]

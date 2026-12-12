@@ -111,6 +111,40 @@ class RequirementsModelTests(unittest.TestCase):
         self.assertEqual((react.source, react.original_text), ("job_description", "React required"))
         self.assertEqual((aws.source, aws.original_text), ("refinement", "Make AWS mandatory"))
 
+    def test_scope_correction_retains_explicit_preference_and_refinement_provenance(self):
+        original = "Experience with Python and AWS, 3 years preferred. Docker optional."
+        pending = parse_requirements(original)
+        self.assertEqual(pending.clarification_labels(), ["Overall experience"])
+        feedback = "Change to 36 months of overall experience."
+        revised = refine_requirements(Requirements.from_payload(pending.redacted().to_payload()), feedback)
+        self.assertEqual(revised.clarification_labels(), [])
+        self.assertEqual(revised.original_text, original)
+        self.assertEqual([item for item in revised.items if item.skill], [item for item in pending.items if item.skill])
+        duration, = [item for item in revised.active_items if item.kind == "overall_experience"]
+        self.assertEqual((duration.priority, duration.minimum_months, duration.source), ("optional", 36, "refinement"))
+        self.assertTrue(duration.explicit_priority)
+        self.assertEqual(feedback[slice(*duration.span)], "36 months")
+
+    def test_scope_correction_keeps_priority_pending_when_unspecified_or_conflicting(self):
+        for original in (
+            "Experience with Python and AWS, 3 years.",
+            "Experience with Python and AWS, 3 years mandatory optional.",
+            "Experience with Python and AWS, 2 to 3 years preferred.",
+            "Experience with Python and AWS, 3 years preferred. Experience with SQL, 4 years required.",
+        ):
+            with self.subTest(original=original):
+                revised = refine_requirements(parse_requirements(original), "Change to 36 months of overall experience.")
+                duration = next(item for item in revised.clarification_items if item.kind == "overall_experience")
+                self.assertEqual(duration.priority, "clarification")
+                self.assertEqual(duration.minimum_months, 36)
+
+    def test_scope_correction_leaves_unrelated_ambiguity_and_provenance_unchanged(self):
+        pending = parse_requirements("Java required. Java optional. Experience with Python and AWS, 3 years preferred.")
+        revised = refine_requirements(pending, "Change to 36 months of overall experience.")
+        self.assertEqual(set(pending.clarification_labels()), {"Java", "Overall experience"})
+        self.assertEqual(revised.clarification_labels(), ["Java"])
+        self.assertEqual([item for item in revised.items if item.skill], [item for item in pending.items if item.skill])
+
     def test_unqualified_duplicate_or_refinement_cannot_promote_optional_skill(self):
         original = parse_requirements("AWS optional. AWS.")
         self.assertEqual(original.optional_skills, ["AWS"])

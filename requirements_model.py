@@ -285,6 +285,7 @@ _DURATION = re.compile(r"(?<![\w.+\-–—−])(\d{1,4})\+?\s*-?\s*(years?|yrs?|
 _RANGE_PREFIX = re.compile(r"\b\d+(?:\s*[-–—]\s*|\s+(?:to|through)\s+)\s*$", re.I)
 _EXPLICIT_OVERALL = re.compile(r"^\s*(?:of\s+)?(?:overall|total|professional|work|industry)\b", re.I)
 _OVERALL_PREFIX = re.compile(r"\b(?:overall|total)(?:\s+experience)?\s*:?\s*$", re.I)
+_OVERALL_SUFFIX = re.compile(r"\s*(?:of\s+)?(?:overall|total)\b", re.I)
 _GENERAL_EXPERIENCE = re.compile(r"^['’]?\s*(?:of\s+)?experience\b", re.I)
 _MINIMUM = re.compile(r"\b(?:minimum(?:\s+of)?|at\s+least)\s*$", re.I)
 _BEFORE_DURATION = re.compile(r"\s*:?\s*(?:(?:requires?|minimum|at least)\s+)?", re.I)
@@ -497,6 +498,8 @@ def clarification_details(item: Requirement) -> dict:
     if item.kind in ("activity", "capability"):
         return {"wording": wording, "explanation": "Confirm the requested activity or capability and its priority."}
     if item.kind != "skill":
+        if item.kind == "overall_experience" and _has_explicit_overall_scope(item.original_text):
+            return {"wording": wording, "explanation": "Confirm the overall duration threshold and whether it is mandatory or optional."}
         return {"wording": wording, "explanation": "Specify whether the duration applies overall, to a named activity, or to each alternative."}
     mentions = skill_mentions(item.original_text)
     connectors = [item.original_text[a.end:b.start].strip().lower() for a, b in pairwise(mentions)]
@@ -533,6 +536,11 @@ def _duration_targets(text: str, match: re.Match, mentions: list[SkillMention]) 
     return candidates[0] if len(candidates) == 1 else []
 
 
+def _has_explicit_overall_scope(text: str) -> bool:
+    return any(_OVERALL_PREFIX.search(text[:match.start()]) or _OVERALL_SUFFIX.match(text[match.end():])
+               for match in _DURATION.finditer(text))
+
+
 def _duration_items(
     text: str, part: _Part, match: re.Match, mentions: list[SkillMention],
     priorities: dict[SkillMention, Priority], relationships: dict[SkillMention, tuple[str, ...]],
@@ -547,7 +555,7 @@ def _duration_items(
         priority = "clarification"
     span = match.span()
     phrase = text[part.start:part.end].strip()
-    explicitly_total = bool(_OVERALL_PREFIX.search(prefix) or re.match(r"\s*(?:of\s+)?(?:overall|total)\b", suffix, re.I))
+    explicitly_total = bool(_OVERALL_PREFIX.search(prefix) or _OVERALL_SUFFIX.match(suffix))
     targets = [] if explicitly_total else _duration_targets(text, match, mentions)
     overall = explicitly_total or bool(_EXPLICIT_OVERALL.match(suffix) and not targets)
     if targets:
@@ -633,6 +641,20 @@ def parse_requirements(text: str, *, source: Source = "job_description") -> Requ
     return Requirements(text, role.group(1).strip() if role else "", tuple(items))
 
 
+def _scope_clarification_priority(item: Requirement) -> Priority | None:
+    """Recover a single stated priority from the original ambiguous duration phrase."""
+    if item.kind != "overall_experience" or item.priority != "clarification" or item.source == "structured":
+        return None
+    text = item.original_text
+    durations = list(_DURATION.finditer(text))
+    if (len(durations) != 1 or _has_explicit_overall_scope(text)
+            or _RANGE_PREFIX.search(text[:durations[0].start()])
+            or any(match.group().casefold() in _ALTERNATIVE for match in _JOIN.finditer(text))):
+        return None
+    priority = _cue_priority(list(_QUALIFIER.finditer(text)))
+    return priority if priority in ("mandatory", "optional") else None
+
+
 def refine_requirements(current: Requirements, feedback: str) -> Requirements:
     """Replace addressed criteria while retaining unresolved or optional priorities on a bare mention."""
     parsed = parse_requirements(feedback, source="refinement")
@@ -644,7 +666,10 @@ def refine_requirements(current: Requirements, feedback: str) -> Requirements:
             # A new duration without a priority cue inherits the existing priority or conflict.
             old = groups[key]
             priority = "clarification" if current._conflict(old) else old[0].priority
-            items = [replace(item, priority=priority) for item in items]
+            recovered = None
+            if len(old) == len(items) == 1 and _has_explicit_overall_scope(items[0].original_text):
+                recovered = _scope_clarification_priority(old[0])
+            items = [replace(item, priority=recovered or priority, explicit_priority=recovered is not None) for item in items]
         groups[key] = items
     return Requirements(current.original_text, current.role or parsed.role,
                         tuple(item for group in groups.values() for item in group))

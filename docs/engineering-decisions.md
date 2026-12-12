@@ -125,10 +125,12 @@ The engineering owner accepted these policies on 11 December 2026. Implementatio
 
 ## ADR-012 — Assess evidence before scoring requirement alignment
 
-- **Status** Proposed. Evaluation and owner acceptance are pending.
+- **Status** Accepted on 13 December 2026 for the synthetic portfolio application under the engineering owner's delegated authority.
 - **Context** Legacy keyword, metadata, and agent-side checks could credit negated skills, related technologies, and undocumented experience. Duplicate chunks could increase the semantic component.
-- **Proposed decision** Use one matcher-owned [scoring policy](scoring-policy.md) with independent mandatory evidence review and initial weights of 50% mandatory skills, 15% optional skills, 20% experience, and 15% semantic relevance. Redistribute weights over applicable components.
+- **Decision** Keep the matcher-owned evidence-first [scoring policy](scoring-policy.md) and the existing weights of 50% mandatory skills, 15% optional skills, 20% experience, and 15% semantic relevance. Redistribute weights over applicable components. Mandatory evidence-review grouping is independent of semantic relevance.
 - **Rationale** Source-linked assessments allow reviewers to trace requirement gaps, inspect qualifications, and interpret component contributions.
-- **Architectural implications** The agent, existing Streamlit report, and evaluator consume matcher output. The score represents heuristic alignment and final hiring authority stays with a human reviewer.
-- **Relevant milestones** M3D, M3E, and M3F.
-- **Future verification** Evaluate the proposed policy on expanded controlled fixtures, review scope and duration error cases, measure score and rank changes, and record owner acceptance or revision.
+- **Architectural implications** The agent, existing Streamlit report, and evaluator consume matcher output. Scores represent heuristic textual alignment. Human reviewers retain every hiring decision. This acceptance authorizes the synthetic demonstration only. Real candidate processing and production deployment remain outside the approved scope.
+- **Evaluation evidence** M6 used small machine-authored synthetic panels without independent human annotations. The original held-out run identified a duration-clarification defect. M6C restored the saved explicit priority when an explicit scope correction resolved the ambiguity, verified the corrected turn after discovery, and preserved the original held-out result. The frozen controls remained at 0/41 false mandatory support, 0/44 supported-group contamination, and 5/5 clarification checks. [Original held-out result](evidence/m6b-held-out.json) · [Post-discovery verification](evidence/m6c-post-correction.json)
+- **Remaining limitations** Free-text vocabulary and duration interpretation remain limited. Initial discovery, lookahead, and single-gap expansion bound evidence availability. Historical supported recall stays at 9.72% on the six-job panel. Independent hiring-quality validation and production-scale performance estimates remain open.
+- **Relevant milestones** M3D–M3F and M6.
+- **Future verification** Require independent annotations and broader retrieval, interpretation, and ranking validation for any future proposal beyond the synthetic application.

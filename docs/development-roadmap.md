@@ -13,7 +13,7 @@ This roadmap follows the Milestone 0 audit of commit `f2b7eb0`. Finding IDs reta
 | M4 | AG-01, AG-02, AG-03, AG-04, AG-06, AG-07, AG-08, REL-02 | Candidate references, explanations, interview coverage, and failed turns |
 | M5 | R-03, PERF-01, REL-01 | Retrieval coverage, runtime reuse, and index publication |
 | M6 | EV-01, EV-02 | Labeled cases, metrics, provenance, and regression gates |
-| M7 | No new audit finding | Conditional experiments based on M5 and M6 evidence |
+| M7 | No new audit finding | Deferred to V3 after portfolio release |
 | M8 | UX-01 | Structured results, evidence inspection, error feedback, and accessibility |
 | M9 | DOC-01 | Documentation accuracy and final release verification |
 
@@ -153,7 +153,31 @@ index lifecycle probes use temporary roots.
 - **Required test evidence** Metric unit tests, dataset validation, baseline and candidate run artifacts, and a check that the gate detects a seeded regression.
 - **Documentation deliverables** Labeling guide, metric definitions, benchmark methodology, and provenance-backed synthetic evaluation reports.
 
+M6A establishes the [frozen synthetic evaluation extension and layered metrics](evaluation-methodology.md).
+The extension separates development and held-out families and checks dataset
+integrity, hand-calculated metrics, and deterministic oracle observations.
+M6B records application observations and release gates in the
+[evaluation methodology](evaluation-methodology.md#m6b-application-evaluation).
+M6C completes EV-01 and EV-02 within the synthetic demonstration scope. It
+corrects the confirmed scope-clarification defect, preserves the original
+held-out result, and verifies the correction with the frozen dataset under a
+post-discovery protocol. ADR-012 is accepted for the synthetic portfolio
+application after the local correctness gates passed. The remaining limits
+include machine-authored judgments without independent human labels, small
+synthetic panels, limited requirements and duration interpretation, bounded
+discovery and lookahead, single-gap expansion, and low historical supported
+recall. Production-scale performance and hiring quality remain unestablished.
+M8 is the next implementation milestone. M9 remains the portfolio release
+milestone and proceeds without the deferred M7 experiments.
+
 ## M7 — Advanced retrieval and optional validated LLM integration
+
+**Deferred to V3 after the portfolio release.** Advanced lexical retrieval,
+fusion, reranking, and optional validated LLM experiments are future work.
+Measured evaluation gaps must justify each experiment. Deterministic matching
+retains authority for eligibility, scoring, and ranking under ADR-010 and
+the portfolio-scoped ADR-012 policy. The deferral does not block M8 or the M9
+release.
 
 - **Objective** Test targeted improvements when a measured gap justifies their complexity and cost.
 - **Audit findings** No new finding. Experiments may address residual gaps evidenced by R-03, EV-01, and EV-02.
@@ -168,7 +192,7 @@ index lifecycle probes use temporary roots.
 
 - **Objective** Make shortlist results, evidence, comparisons, and errors usable in Streamlit.
 - **Audit findings** UX-01.
-- **Dependencies** M2 privacy rules and M3/M4 structured contracts. M7 is optional.
+- **Dependencies** M2 privacy rules, M3/M4 structured contracts, and M6 closure.
 - **In scope** Consistent session rendering, structured scores and eligibility, a separate evidence-review section under ADR-007, source-linked skill evidence under ADR-006, comparisons, actionable error feedback, and a redacted execution trace for synthetic data.
 - **Out of scope** Production hiring workflows, real candidate uploads, and ranking-rule changes.
 - **Acceptance criteria** Current and historical responses render consistently across reruns. Users can inspect evidence and compare selected candidates by keyboard. Narrow layouts remain readable. Independent sessions preserve their own state, and dependency failures present recoverable error feedback.
@@ -179,7 +203,7 @@ index lifecycle probes use temporary roots.
 
 - **Objective** Verify the portfolio release from a clean checkout and align all public claims with observed behavior.
 - **Audit findings** DOC-01. Verify closure or explicitly record deferral of all milestone work before release.
-- **Dependencies** M1–M6 and M8 release criteria. M7 has an adoption or deferral record. Publishing, hosting, and any external service use require explicit authorization.
+- **Dependencies** M1–M6 and M8 release criteria. The recorded M7 deferral satisfies the milestone disposition for M9. Publishing, hosting, and any external service use require explicit authorization.
 - **In scope** Clean Windows and Linux verification, release packaging and a synthetic-only container smoke check where approved, reconciliation of architecture diagrams and prompts, and review of published artifacts and traces.
 - **Out of scope** Real candidate data, autonomous hiring, and new feature development.
 - **Acceptance criteria** Documented commands and prompts work from a clean environment. CI and synthetic evaluation meet the agreed gates. Release artifacts pass privacy and secret review. Claims about retrieval, ranking, and latency link to the corresponding evidence.

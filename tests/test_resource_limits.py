@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import fs_tools
 import job_matcher
-from matching_agent import MatchingAgent, _candidate_ids_from_query, _resolve_candidate
+from matching_agent import MatchingAgent
 from resource_limits import DEFAULT_LIMITS, ResourceLimits
 from resume_parser import parse_resume
 from resume_rag import discover_resume_files
@@ -285,11 +285,18 @@ class InteractiveResourceTests(unittest.TestCase):
                 demo.RequestLimits(**values)
 
     def test_numeric_comparisons_are_bounded_by_shortlist_length(self):
-        shortlist = [{"candidate_name": "Synthetic One"}, {"candidate_name": "Synthetic Two"}]
         huge_number = "9" * 5000
-        self.assertEqual(_candidate_ids_from_query("Compare top " + huge_number,
-                                                   {"candidate_shortlist": shortlist}), ["1", "2"])
-        self.assertIsNone(_resolve_candidate(huge_number, shortlist))
+        agent = MatchingAgent()
+        state = agent.initial_state()
+        state["candidate_shortlist"] = [
+            {"candidate_name": "Synthetic One", "rank": 1}, {"candidate_name": "Synthetic Two", "rank": 2}
+        ]
+        for reference in ("top " + huge_number, "candidate " + huge_number + " and candidate 1"):
+            with self.subTest(reference_type=reference.split()[0]):
+                result = agent.invoke("Compare " + reference, state)
+                self.assertFalse(result["comparison"]["success"])
+                self.assertIn("outside the current shortlist", result["report"])
+                self.assertNotIn(huge_number, result["report"])
 
     def test_parser_rejects_invalid_direct_input_and_text_over_the_budget(self):
         for invalid in (" \t", None, 17):

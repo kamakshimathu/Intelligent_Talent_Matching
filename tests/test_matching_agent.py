@@ -115,7 +115,9 @@ class MatchingAgentTests(unittest.TestCase):
             "Generate interview questions for the top candidate", state
         )
 
-        self.assertGreaterEqual(len(questions["interview_questions"]), 5)
+        self.assertGreaterEqual(len(questions["interview_questions"]), 1)
+        self.assertLessEqual(len(questions["interview_questions"]), 5)
+        self.assertIn("skill:react", questions["interview_plan"]["covered_mandatory"])
         self.assertTrue(
             any("React" in question for question in questions["interview_questions"])
         )

@@ -22,6 +22,7 @@ from candidate_ranking import (
     aggregate_candidates,
     rank_candidates,
 )
+from evidence_expansion import LOOKAHEAD, MAX_SUPPLEMENTAL, select_supplements
 from privacy import bounded_excerpt, redact_text, source_reference
 from requirements_model import Requirements, clarification_details, parse_requirements
 from resource_limits import (
@@ -39,7 +40,8 @@ from scoring_policy import (
     build_scoring_plan,
     score_candidate,
 )
-from vector_store import IndexUnavailableError, load_embeddings, open_vector_store
+from vector_store import IndexUnavailableError, open_vector_store
+from vector_store import load_query_embeddings as load_embeddings
 
 DEFAULT_TOP_K_CANDIDATES = 10
 DEFAULT_RETRIEVAL_K = 40
@@ -53,6 +55,7 @@ def match_job_description(
     *,
     limits: ResourceLimits = DEFAULT_LIMITS,
     requirements: Requirements | None = None,
+    expand_evidence: bool = True,
 ) -> dict:
     """Rank the retrieved candidate pool, returning up to top-k rows per group."""
     if error := query_error(job_description, limits):
@@ -91,9 +94,10 @@ def match_job_description(
     if not plan.criteria:
         return result
 
+    lookahead = min(LOOKAHEAD, limits.max_retrieval_chunks - retrieval_k) if expand_evidence and not plan.clarification else 0
     try:
         vector_store = _load_vector_store(persist_dir)
-        retrieved_chunks = _retrieve_chunks(vector_store, job_description, retrieval_k)
+        ranked_chunks = _retrieve_chunks(vector_store, job_description, retrieval_k + lookahead)
     except IndexUnavailableError:
         # Retain the historical error code for callers.
         return {**result, **_error("missing_chroma_database", "The resume index is unavailable.")}
@@ -103,6 +107,7 @@ def match_job_description(
             "Resume evidence could not be retrieved.",
         )}
 
+    retrieved_chunks = ranked_chunks[:retrieval_k] if lookahead else ranked_chunks
     candidates = aggregate_candidates(retrieved_chunks)
     if not candidates:
         message = ("Retrieved chunks did not contain candidate metadata." if retrieved_chunks
@@ -117,6 +122,21 @@ def match_job_description(
         evidence = assess_candidate_evidence(candidate.chunks, job_requirements, reference_date=reference_date)
         assessment = score_candidate(plan, evidence, candidate.chunks)
         scored_candidates.append(AssessedCandidate(candidate, assessment, evidence))
+
+    if expand_evidence:
+        tail = ranked_chunks[retrieval_k:retrieval_k + lookahead]
+        supplemental, diagnostics = select_supplements(scored_candidates, tail, capacity=lookahead)
+        result["evidence_expansion"] = {**diagnostics, "lookahead_limit": LOOKAHEAD,
+                                        "requested_lookahead_chunks": lookahead, "received_lookahead_chunks": len(tail),
+                                        "lookahead_limited_by_resource_budget": not plan.clarification and lookahead < LOOKAHEAD,
+                                        "max_evidence_chunks": min(limits.max_retrieval_chunks, retrieval_k + MAX_SUPPLEMENTAL),
+                                        "skipped_for_clarification": bool(plan.clarification)}
+        for index, row in enumerate(scored_candidates):
+            if extra := supplemental.get(row.candidate.candidate_id):
+                evidence = assess_candidate_evidence(row.candidate.chunks + extra, job_requirements,
+                                                     reference_date=reference_date)
+                score = score_candidate(plan, evidence, row.candidate.chunks)
+                scored_candidates[index] = AssessedCandidate(row.candidate, score, evidence)
 
     ranking = _ranking_payload(
         rank_candidates(scored_candidates), status="clarification_required" if plan.clarification else "ranked",

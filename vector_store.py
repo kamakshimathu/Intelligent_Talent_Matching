@@ -9,7 +9,9 @@ import re
 import sqlite3
 import tempfile
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from threading import Lock
 from uuid import uuid4
 
 HISTORICAL_INDEX = Path(__file__).resolve().with_name("chroma_db")
@@ -295,17 +297,76 @@ def build_generation(
     return activate_generation(root, generation)
 
 
-def load_embeddings(revision: str | None = None):
-    """Load the exact cached local model and return its revision with the embedder."""
+@dataclass(frozen=True)
+class _EmbeddingConfig:
+    model: str
+    revision: str | None
+    device: str = "cpu"
+    normalize_embeddings: bool = False
+
+
+def _construct_embeddings(config: _EmbeddingConfig):
     from huggingface_hub import snapshot_download
     from langchain_huggingface import HuggingFaceEmbeddings
 
-    snapshot = Path(snapshot_download(MODEL, revision=revision, local_files_only=True))
+    snapshot = Path(snapshot_download(config.model, revision=config.revision, local_files_only=True))
     resolved_revision = snapshot.name
     if not _REVISION.fullmatch(resolved_revision):
         raise ValueError("Unknown embedding model revision")
     embedding = HuggingFaceEmbeddings(
-        model_name=str(snapshot), model_kwargs={"device": "cpu", "local_files_only": True},
-        encode_kwargs={"normalize_embeddings": False},
+        model_name=str(snapshot), model_kwargs={"device": config.device, "local_files_only": True},
+        encode_kwargs={"normalize_embeddings": config.normalize_embeddings},
     )
     return embedding, resolved_revision
+
+
+def load_embeddings(revision: str | None = None):
+    """Construct an independent local encoder, including for corpus ingestion."""
+    return _construct_embeddings(_EmbeddingConfig(MODEL, revision))
+
+
+class _QueryEncoder:
+    def __init__(self, encoder, cache):
+        self._encoder = encoder
+        self._cache = cache
+
+    def embed_query(self, text: str):
+        return self._cache.embed(self, text)
+
+
+class _QueryEncoderCache:
+    """Own one pinned query encoder per process and serialize its runtime use."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self._entry = None
+
+    def get(self, config: _EmbeddingConfig, construct):
+        with self._lock:
+            if self._entry is not None and self._entry[0] == config:
+                return self._entry[1]
+            encoder, revision = construct(config)
+            if config.revision is not None and revision != config.revision:
+                raise ValueError("Query encoder revision differs from the active generation")
+            resource = (_QueryEncoder(encoder, self), revision)
+            # Unpinned legacy manifests continue resolving the local default on each search.
+            if config.revision is not None:
+                self._entry = (config, resource)
+            return resource
+
+    def embed(self, resource: _QueryEncoder, text: str):
+        with self._lock:
+            try:
+                return resource._encoder.embed_query(text)
+            except Exception:
+                if self._entry is not None and self._entry[1][0] is resource:
+                    self._entry = None
+                raise
+
+
+_QUERY_ENCODERS = _QueryEncoderCache()
+
+
+def load_query_embeddings(revision: str | None = None):
+    """Acquire a local query encoder for the active generation's exact model revision."""
+    return _QUERY_ENCODERS.get(_EmbeddingConfig(MODEL, revision), _construct_embeddings)

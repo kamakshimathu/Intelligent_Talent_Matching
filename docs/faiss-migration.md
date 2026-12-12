@@ -57,6 +57,23 @@ assumes local filesystem rename semantics and trusted operator access to the
 generation directory. Artifact checksums detect accidental corruption and are
 not an authentication mechanism.
 
+### Retention and cleanup
+
+A successful publication updates the active corpus snapshot. A document
+removed from the new generation can still exist in retained generations,
+and rolling back can make that older record visible again.
+
+For cleanup, stop application readers and serialize or stop all builds and
+activations. Use the authorized index root, resolve it, and record the
+current generation ID and the generations required for rollback. Inspect a
+dry-run list of direct child generation directories. Exclude `CURRENT`,
+the active generation, the selected rollback generations, linked paths,
+and any directory with an unexpected ID or mismatching manifest. Before
+removing a retired directory, recheck the active pointer and the resolved
+path. Resume readers after verifying that the active generation opens
+successfully. Cleanup is operator-driven. Ordinary filesystem deletion
+does not guarantee secure erasure of records or backups.
+
 ## Native dependency boundaries
 
 The Python advisory scans cover package names and versions. Independently check

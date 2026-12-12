@@ -300,7 +300,12 @@ class RankingIntegrationTests(unittest.TestCase):
         with (patch.object(job_matcher, "_load_vector_store"),
               patch.object(job_matcher, "_retrieve_chunks", return_value=[chunk("one.txt")]) as retrieve):
             result = job_matcher.match_job_description("Python required")
-        self.assertEqual(retrieve.call_args.args[-1], 40)
+            baseline = job_matcher.match_job_description("Python required", expand_evidence=False)
+        self.assertEqual(result["ranking"]["retrieval_depth"], 40)
+        self.assertEqual(retrieve.call_args_list[0].args[-1],
+                         40 + result["evidence_expansion"]["requested_lookahead_chunks"])
+        self.assertEqual(retrieve.call_args_list[1].args[-1], 40)
+        self.assertEqual(baseline["ranking"], result["ranking"])
         self.assertEqual(result["top_matches"][0]["score_assessment"]["configured_weights"],
                          {"mandatory_skills": 0.5, "optional_skills": 0.15, "experience": 0.2, "semantic": 0.15})
 

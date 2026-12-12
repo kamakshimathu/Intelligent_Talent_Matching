@@ -1,0 +1,2306 @@
+{
+  "schema_version": 1,
+  "dataset_version": "m6-1.0.0",
+  "judgment_provenance": "machine-authored synthetic judgments",
+  "independent_human_review": false,
+  "configuration": {
+    "assessment_reference_date": "2026-12-12",
+    "retrieval_depth": 40,
+    "lookahead": 40,
+    "max_expansion_candidates": 32,
+    "max_supplements_per_candidate": 2,
+    "max_supplements": 24,
+    "shortlist_limit": 10,
+    "cutoffs": [
+      1,
+      3,
+      5,
+      10,
+      40,
+      80
+    ],
+    "scoring_policy": "2.0"
+  },
+  "scenarios": [
+    {
+      "id": "passage-lookahead-boundary-last-in-window",
+      "layer": "passage",
+      "family": "lookahead-boundary",
+      "description": "Direct support falls on one side of the expansion lookahead boundary.",
+      "query": "Python required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "b0bb1baf406b4303deb8cc14dd3cd8a3467ec0ec4f1bbddfd8e8203426bc40c9": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "012cd0257e84ea3226d3af037eb891ab8ad1c5d305a91724bb47dcb0f9a5b16f",
+                  "span": [
+                    0,
+                    62
+                  ]
+                }
+              ],
+              "attribution": "direct"
+            }
+          }
+        }
+      },
+      "placements": {
+        "ad0fe20ef01af059f27912f894d92cce171432cb983f5abc52325011eb177c14": {
+          "rank": 1,
+          "grade": 1
+        },
+        "012cd0257e84ea3226d3af037eb891ab8ad1c5d305a91724bb47dcb0f9a5b16f": {
+          "rank": 80,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-lookahead-boundary-first-beyond-window",
+      "layer": "passage",
+      "family": "lookahead-boundary",
+      "description": "Direct support falls on one side of the expansion lookahead boundary.",
+      "query": "Python required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "62fa0faace7add4a4702b5d4532f3288eefbd9e006c3bb430bee482c15d26d90": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "d6734714c50f98830498e1f64adb7d9dd0b2978255ac75f73abd0f23d1150cde",
+                  "span": [
+                    0,
+                    62
+                  ]
+                }
+              ],
+              "attribution": "direct"
+            }
+          }
+        }
+      },
+      "placements": {
+        "6a41388cc4edb4cf5182926b109b11da27918528a6b3348fb34f4750476da4a6": {
+          "rank": 1,
+          "grade": 1
+        },
+        "d6734714c50f98830498e1f64adb7d9dd0b2978255ac75f73abd0f23d1150cde": {
+          "rank": 81,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-discovery-boundary-last-discovery-rank",
+      "layer": "passage",
+      "family": "discovery-boundary",
+      "description": "The first passage for the target document falls at the discovery boundary.",
+      "query": "PostgreSQL required.",
+      "criteria": {
+        "skill:postgresql": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "f161d6bdfd7e55d7666cd3a6c2bb8e3998a7d7153eb77303cf9b2117e6b0a542": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:postgresql": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "8575b0794f6f86fd3a7dd7af889e1b79747d3bc37b2182284f122f2d2dfcadc1",
+                  "span": [
+                    0,
+                    51
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "6aba3f7f6c9c9fd781e8b70dfa41d4edeffee5b5edfa2f255f4e236ecaf101da": {
+          "grade": 0,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:postgresql": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "8575b0794f6f86fd3a7dd7af889e1b79747d3bc37b2182284f122f2d2dfcadc1": {
+          "rank": 40,
+          "grade": 3
+        },
+        "5cd6cecc003673f655ffac7b67c09621661236fa33515086708d080b985330ca": {
+          "rank": 1,
+          "grade": 0
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-discovery-boundary-first-tail-rank",
+      "layer": "passage",
+      "family": "discovery-boundary",
+      "description": "The first passage for the target document falls at the discovery boundary.",
+      "query": "PostgreSQL required.",
+      "criteria": {
+        "skill:postgresql": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "a6461c5d89749d07b207d5810a91566fdda6f206d42051b510ae6ab9f626ffb9": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:postgresql": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "92fa4e4634282be308175d6353c921009e84b05a2b41e007ebf8707eca861e86",
+                  "span": [
+                    0,
+                    51
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "62f5637f4c05e89dc428731bebbd7e48562975369e1f2bb192fe51483c1f9c2f": {
+          "grade": 0,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:postgresql": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "92fa4e4634282be308175d6353c921009e84b05a2b41e007ebf8707eca861e86": {
+          "rank": 41,
+          "grade": 3
+        },
+        "96bf771bccb3cbd6a670b535526d05ee3b692c3560240fb648b323db9ae35ed4": {
+          "rank": 1,
+          "grade": 0
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-mandatory-gap-count-one-gap",
+      "layer": "passage",
+      "family": "mandatory-gap-count",
+      "description": "Discovery includes the candidate. The tail has evidence for unresolved mandatory criteria.",
+      "query": "Python, AWS and PostgreSQL required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        },
+        "skill:aws": {
+          "priority": "mandatory"
+        },
+        "skill:postgresql": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "163526a32ed57224111739e2110849822cffb395d4e5dce271fe46f393941600": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "2c08aefcdecc2a7a9d39b8afa46cce7a1da47a203bb585fbd4efd9681e2d972b",
+                  "span": [
+                    0,
+                    60
+                  ]
+                }
+              ]
+            },
+            "skill:aws": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "2c08aefcdecc2a7a9d39b8afa46cce7a1da47a203bb585fbd4efd9681e2d972b",
+                  "span": [
+                    0,
+                    60
+                  ]
+                }
+              ]
+            },
+            "skill:postgresql": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "693dd5f88605650c1b7e928177625ca33c61fd413f7b21797f5381a45e1a0592",
+                  "span": [
+                    0,
+                    35
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "2c08aefcdecc2a7a9d39b8afa46cce7a1da47a203bb585fbd4efd9681e2d972b": {
+          "rank": 3,
+          "grade": 3
+        },
+        "693dd5f88605650c1b7e928177625ca33c61fd413f7b21797f5381a45e1a0592": {
+          "rank": 45,
+          "grade": 3
+        },
+        "e11c9870191d833107e63a4b4f6954d89768e8fd03106b9d7548de6ad98f85ef": {
+          "rank": 49,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-mandatory-gap-count-two-gaps",
+      "layer": "passage",
+      "family": "mandatory-gap-count",
+      "description": "Discovery includes the candidate. The tail has evidence for unresolved mandatory criteria.",
+      "query": "Python, AWS and PostgreSQL required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        },
+        "skill:aws": {
+          "priority": "mandatory"
+        },
+        "skill:postgresql": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "bcec10317b7a03eb97762dfc09e8956dcc46936c63eef94dab77546385870f53": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "90e8478a9aee0912ae8e082f8db1285ab40921717de9de9f6c736f3aca7e29e2",
+                  "span": [
+                    0,
+                    36
+                  ]
+                }
+              ]
+            },
+            "skill:aws": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "e7e905034ceaa8e01c9ae10322d980ac1ed6026ac6d157d7e16d59c5d93b6b50",
+                  "span": [
+                    0,
+                    54
+                  ]
+                }
+              ]
+            },
+            "skill:postgresql": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "fd446fd131858b011bdb368ff7d5676fe755bbd499459b2a227ae25afd3dbb65",
+                  "span": [
+                    0,
+                    35
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "90e8478a9aee0912ae8e082f8db1285ab40921717de9de9f6c736f3aca7e29e2": {
+          "rank": 3,
+          "grade": 3
+        },
+        "fd446fd131858b011bdb368ff7d5676fe755bbd499459b2a227ae25afd3dbb65": {
+          "rank": 45,
+          "grade": 3
+        },
+        "e7e905034ceaa8e01c9ae10322d980ac1ed6026ac6d157d7e16d59c5d93b6b50": {
+          "rank": 49,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-activity-duration-split-both-sections",
+      "layer": "passage",
+      "family": "activity-duration-split",
+      "description": "The documented duration must be attributable to professional Java service work.",
+      "query": "At least 24 months building Java services required.",
+      "criteria": {
+        "activity_experience:building java services": {
+          "priority": "mandatory",
+          "minimum_months": 24
+        }
+      },
+      "documents": {
+        "a2e8cb14f3e30f7817d03fee06cb343c59711d47515782f995ed0a86865f65ef": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "activity_experience:building java services": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "73f811d3dd317e9be85bbef4a01064b126b05490f487faa709c046d36964144a",
+                  "span": [
+                    0,
+                    53
+                  ]
+                },
+                {
+                  "passage_id": "caa532042dd11f9198ed7d940e0199e4bc3f541aadb54f4db29f0f0ae24170fd",
+                  "span": [
+                    0,
+                    49
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "73f811d3dd317e9be85bbef4a01064b126b05490f487faa709c046d36964144a": {
+          "rank": 4,
+          "grade": 3
+        },
+        "caa532042dd11f9198ed7d940e0199e4bc3f541aadb54f4db29f0f0ae24170fd": {
+          "rank": 43,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-activity-duration-split-irrelevant-date-window",
+      "layer": "passage",
+      "family": "activity-duration-split",
+      "description": "The documented duration must be attributable to professional Java service work.",
+      "query": "At least 24 months building Java services required.",
+      "criteria": {
+        "activity_experience:building java services": {
+          "priority": "mandatory",
+          "minimum_months": 24
+        }
+      },
+      "documents": {
+        "29eec9b6b710b3b18a4da66decf36d3897c8350eb572d7f484ca08c9d45de2b0": {
+          "grade": 3,
+          "group": "evidence_review",
+          "evidence": {
+            "activity_experience:building java services": {
+              "status": "uncertain",
+              "citations": [
+                {
+                  "passage_id": "3cc28e64fa609ff5cd51947af505e4453d5f4173af517074094ba3720414069d",
+                  "span": [
+                    0,
+                    53
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "3cc28e64fa609ff5cd51947af505e4453d5f4173af517074094ba3720414069d": {
+          "rank": 4,
+          "grade": 3
+        },
+        "70f065073b9732d603b084c8d93a2268c73b0c2d3b10224f7c0cc1c7e27273df": {
+          "rank": 43,
+          "grade": 0
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-duplicate-passages-same-text",
+      "layer": "passage",
+      "family": "duplicate-passages",
+      "description": "Repeated passage identities must not amplify evidence. Distinct work may corroborate.",
+      "query": "Python required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "10d1540346546488557c816e05a3b8d03a8e2507d23632f9886b7ef00a77cb56": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "33521ddfa88c93073018892aac7ba1d871b2b7f10dd4a67356b7140405f98aeb",
+                  "span": [
+                    0,
+                    55
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "33521ddfa88c93073018892aac7ba1d871b2b7f10dd4a67356b7140405f98aeb": {
+          "rank": 2,
+          "grade": 3
+        },
+        "2892834a225b25d158bcd1ecbf06e246ed2c4c5e8b0c516e1e5057b7e8835d05": {
+          "rank": 42,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-duplicate-passages-distinct-text",
+      "layer": "passage",
+      "family": "duplicate-passages",
+      "description": "Repeated passage identities must not amplify evidence. Distinct work may corroborate.",
+      "query": "Python required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "88d4313654bb8dca69f15e0f0295f684ac60bdb9e487798c29f7a6c8d0b62b16": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "ecc3caafac92052697f4821650f0bc080582e634685abd04dedb8ccebc7c7c6f",
+                  "span": [
+                    0,
+                    55
+                  ]
+                },
+                {
+                  "passage_id": "cd3ef65c653078c627a6527df38841ecb705967a62341f99a2397282b26219df",
+                  "span": [
+                    0,
+                    35
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "ecc3caafac92052697f4821650f0bc080582e634685abd04dedb8ccebc7c7c6f": {
+          "rank": 2,
+          "grade": 3
+        },
+        "cd3ef65c653078c627a6527df38841ecb705967a62341f99a2397282b26219df": {
+          "rank": 42,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-document-isolation-same-display-name",
+      "layer": "passage",
+      "family": "document-isolation",
+      "description": "Close documents must retain independent technical evidence.",
+      "query": "AWS required.",
+      "criteria": {
+        "skill:aws": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "16c513e6bcd85ccaafe5bbeb3a1029b83821172c16479fe3ab320fb665cdd4ac": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:aws": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        },
+        "20ba194d516ef32319e366afed96a0650797052a7484fb2668ea7a06001fd157": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:aws": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "68f4315518d0f3fc5d2fc17bf7fdbee2cfd8c33fa278406db9f8de0e3378f7c3",
+                  "span": [
+                    0,
+                    53
+                  ]
+                }
+              ],
+              "attribution": "direct"
+            }
+          }
+        }
+      },
+      "placements": {
+        "d7697bea70cd34e69c77cf31dfa97a3bdc3785e75adfceb13981264e55e3fedc": {
+          "rank": 2,
+          "grade": 1
+        },
+        "68f4315518d0f3fc5d2fc17bf7fdbee2cfd8c33fa278406db9f8de0e3378f7c3": {
+          "rank": 45,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-document-isolation-similar-work-history",
+      "layer": "passage",
+      "family": "document-isolation",
+      "description": "Close documents must retain independent technical evidence.",
+      "query": "AWS required.",
+      "criteria": {
+        "skill:aws": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "0c739f6ae5365a881d8e6ded15ed09655ff69218f8306b9fe8c6d492ad81bace": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:aws": {
+              "status": "uncertain",
+              "citations": [
+                {
+                  "passage_id": "91968aeb538a03dc8afeadb20453545ebb394952dfdf334aca871d2c41379c7b",
+                  "span": [
+                    0,
+                    61
+                  ]
+                }
+              ],
+              "attribution": "third_party"
+            }
+          }
+        },
+        "22bc02d4390aa0580a39a9e7a0712a52756efd12e988d31ce402ee331b80b621": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:aws": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "f23dd6fca01584f1c6b04ea5ceeec0e3c07256e3cd5ba8673b67f9546bb1d4db",
+                  "span": [
+                    0,
+                    53
+                  ]
+                }
+              ],
+              "attribution": "direct"
+            }
+          }
+        }
+      },
+      "placements": {
+        "91968aeb538a03dc8afeadb20453545ebb394952dfdf334aca871d2c41379c7b": {
+          "rank": 2,
+          "grade": 1
+        },
+        "f23dd6fca01584f1c6b04ea5ceeec0e3c07256e3cd5ba8673b67f9546bb1d4db": {
+          "rank": 45,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-database-alias-canonical-alias",
+      "layer": "passage",
+      "family": "database-alias",
+      "description": "An exact alias and a related database require different judgments.",
+      "query": "PostgreSQL required.",
+      "criteria": {
+        "skill:postgresql": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "a8b30f825b1bdad503890bc351719dac24e367689ff8fa9778440711f9eb426f": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:postgresql": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "4a4eb705e9151755a7f8a3d2bdf63589bd3f40a8728f66e761c2171ceb10cc04",
+                  "span": [
+                    0,
+                    34
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "4a4eb705e9151755a7f8a3d2bdf63589bd3f40a8728f66e761c2171ceb10cc04": {
+          "rank": 2,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-database-alias-related-engine",
+      "layer": "passage",
+      "family": "database-alias",
+      "description": "An exact alias and a related database require different judgments.",
+      "query": "PostgreSQL required.",
+      "criteria": {
+        "skill:postgresql": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "87dcb47783fbe34c6327c6b68a41235017bfe1edefa7fffe017105a8c326c8fe": {
+          "grade": 1,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:postgresql": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "1302a54a9a9431328a728a7fb591bce6d999343e22681a7b79c40eeafbe1b4a6": {
+          "rank": 2,
+          "grade": 1
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-negative-and-conflicting-explicit-denial",
+      "layer": "passage",
+      "family": "negative-and-conflicting",
+      "description": "A denial and a competing direct claim require source-linked review.",
+      "query": "Professional Python required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "6f195d707f741d9f9bd6ffbc6453b0939b437b9180c1eea21d31afefdb554a8d": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:python": {
+              "status": "contradicted",
+              "citations": [
+                {
+                  "passage_id": "61921d8e73be4dbecb53677b4329343df70cf05723500e732bc34795e7066a27",
+                  "span": [
+                    0,
+                    45
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "61921d8e73be4dbecb53677b4329343df70cf05723500e732bc34795e7066a27": {
+          "rank": 1,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-negative-and-conflicting-competing-claims",
+      "layer": "passage",
+      "family": "negative-and-conflicting",
+      "description": "A denial and a competing direct claim require source-linked review.",
+      "query": "Professional Python required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "b53a7318970a14f00a73a3b52fa11b7cb836ee8ee9081ebd083901d68a210d82": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:python": {
+              "status": "conflicting",
+              "citations": [
+                {
+                  "passage_id": "73dc3db58379907f8acfe02cff842033f24a0a9ef144157b5777ca4e750de676",
+                  "span": [
+                    0,
+                    45
+                  ]
+                },
+                {
+                  "passage_id": "a1238eeeae9773bef2a6a07385e1f476f843b48a447e32ea99b67c61fac08529",
+                  "span": [
+                    0,
+                    33
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "73dc3db58379907f8acfe02cff842033f24a0a9ef144157b5777ca4e750de676": {
+          "rank": 1,
+          "grade": 3
+        },
+        "a1238eeeae9773bef2a6a07385e1f476f843b48a447e32ea99b67c61fac08529": {
+          "rank": 47,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-attribution-boundary-team-only",
+      "layer": "passage",
+      "family": "attribution-boundary",
+      "description": "Exposure through peers or training leaves professional use uncertain.",
+      "query": "Professional AWS required.",
+      "criteria": {
+        "skill:aws": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "2135f7762edacc446e160356545bbed5d8af8cadcaeab77fece8db9ddb155d5b": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:aws": {
+              "status": "uncertain",
+              "citations": [
+                {
+                  "passage_id": "99fa7b8ad4120a691e3a314cc3465370e4ff14c03d1716a2d67df6f012202c68",
+                  "span": [
+                    0,
+                    67
+                  ]
+                }
+              ],
+              "attribution": "third_party"
+            }
+          }
+        }
+      },
+      "placements": {
+        "99fa7b8ad4120a691e3a314cc3465370e4ff14c03d1716a2d67df6f012202c68": {
+          "rank": 2,
+          "grade": 2
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-attribution-boundary-coursework-only",
+      "layer": "passage",
+      "family": "attribution-boundary",
+      "description": "Exposure through peers or training leaves professional use uncertain.",
+      "query": "Professional AWS required.",
+      "criteria": {
+        "skill:aws": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "9d8d5ac1f13a78145d6d154d7f01973d71b121d1c9f74405000476d8bc83ad6c": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:aws": {
+              "status": "uncertain",
+              "citations": [
+                {
+                  "passage_id": "645bb67e80d513de175b886086e4b7eeddca4110207baea05e5b1d40bac1cb0a",
+                  "span": [
+                    0,
+                    50
+                  ]
+                }
+              ],
+              "attribution": "training"
+            }
+          }
+        }
+      },
+      "placements": {
+        "645bb67e80d513de175b886086e4b7eeddca4110207baea05e5b1d40bac1cb0a": {
+          "rank": 2,
+          "grade": 2
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "passage-duration-precision-rounded-claim",
+      "layer": "passage",
+      "family": "duration-precision",
+      "description": "Approximate claims and role windows do not establish exact scoped tenure.",
+      "query": "At least 24 months of Python required.",
+      "criteria": {
+        "skill_experience:python": {
+          "priority": "mandatory",
+          "minimum_months": 24
+        }
+      },
+      "documents": {
+        "6d3a854720c7f2e6fb64a01c82a84686da6d49386edb2aa2f36c445f3cceb6f2": {
+          "grade": 3,
+          "group": "evidence_review",
+          "evidence": {
+            "skill_experience:python": {
+              "status": "uncertain",
+              "citations": [
+                {
+                  "passage_id": "6c07fe6c7f45e0df408928abb760dfd26f92268d9b8f273cec71d1abf8fd88ab",
+                  "span": [
+                    0,
+                    45
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "6c07fe6c7f45e0df408928abb760dfd26f92268d9b8f273cec71d1abf8fd88ab": {
+          "rank": 1,
+          "grade": 2
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "passage-duration-precision-year-only",
+      "layer": "passage",
+      "family": "duration-precision",
+      "description": "Approximate claims and role windows do not establish exact scoped tenure.",
+      "query": "At least 24 months of Python required.",
+      "criteria": {
+        "skill_experience:python": {
+          "priority": "mandatory",
+          "minimum_months": 24
+        }
+      },
+      "documents": {
+        "765417bd35221d34d1d2e3558ad2e2ae81cdab243a15844f1258355761dfafe5": {
+          "grade": 3,
+          "group": "evidence_review",
+          "evidence": {
+            "skill_experience:python": {
+              "status": "uncertain",
+              "citations": [
+                {
+                  "passage_id": "8845392687cd3a26a54f4c12188348ae4615c64ff81750059416b0ff114769f0",
+                  "span": [
+                    0,
+                    63
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "8845392687cd3a26a54f4c12188348ae4615c64ff81750059416b0ff114769f0": {
+          "rank": 1,
+          "grade": 2
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-graded-order-direct-and-adjacent",
+      "layer": "ranking",
+      "family": "graded-order",
+      "description": "Separate relevance grades distinguish direct role fit, adjacent experience, and hard negatives.",
+      "query": "Maintain Python backend services. Python required.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "fdaa1ebb17fe599849b9a3653a78d4d7fb54fa5cf3714368e357cf60df88d820": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "924e81c626a6c40790e92141bef4c4d5d9b41405926e5640810ecfb888c48485",
+                  "span": [
+                    0,
+                    55
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "95def298b14151a9446ed28901039c0fe1abce3c7a8fb2ca7e7121e95c6383ed": {
+          "grade": 1,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "3e249352bc88678a35ca79885f51146e135e381cf12080bcdffcb33c7a735226",
+                  "span": [
+                    0,
+                    45
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "66e94b08cfb879347895351cc60e7de272f202b12b213df1d3bbe985a476d878": {
+          "grade": 0,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:python": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "924e81c626a6c40790e92141bef4c4d5d9b41405926e5640810ecfb888c48485": {
+          "rank": 2,
+          "grade": 3
+        },
+        "3e249352bc88678a35ca79885f51146e135e381cf12080bcdffcb33c7a735226": {
+          "rank": 1,
+          "grade": 1
+        },
+        "335b4f55bc8335af1db8920932be1cfdf1ccc9a070ab63d6e665df8ce4cbfc69": {
+          "rank": 3,
+          "grade": 0
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "ranking-graded-order-two-supported-tiers",
+      "layer": "ranking",
+      "family": "graded-order",
+      "description": "Both candidates satisfy the criterion. Depth of role fit differs.",
+      "query": "Build Java payment services. Java required.",
+      "criteria": {
+        "skill:java": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "43e2b0b558b5374368b0fbebcd299b59ac4e8e3497670a5dda5cb105092f11f0": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:java": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "b530c19b413942dac8689a1a2c5594546ca916c42eb5c0e6d88998c728ebd5d3",
+                  "span": [
+                    0,
+                    42
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "1e5f65168f551b9618fbc69ae769810d45d6838d25cdf4ca94ceff40a3a37385": {
+          "grade": 2,
+          "group": "supported",
+          "evidence": {
+            "skill:java": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "0b0b1c403159a8331b9df893c60daacaca96ffe0b40f3d15e4cf067ed12165bd",
+                  "span": [
+                    0,
+                    48
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "b530c19b413942dac8689a1a2c5594546ca916c42eb5c0e6d88998c728ebd5d3": {
+          "rank": 2,
+          "grade": 3
+        },
+        "0b0b1c403159a8331b9df893c60daacaca96ffe0b40f3d15e4cf067ed12165bd": {
+          "rank": 1,
+          "grade": 2
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "ranking-semantic-hard-negative-metadata-only",
+      "layer": "ranking",
+      "family": "semantic-hard-negative",
+      "description": "Relevant terminology and team context do not establish the required action.",
+      "query": "Build checkout UI in React. React required.",
+      "criteria": {
+        "skill:react": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "680c564992f30a2105cdacabf785f5d4c19a44b2632dfb41ce097b8eede8215c": {
+          "grade": 1,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:react": {
+              "status": "uncertain",
+              "citations": [
+                {
+                  "passage_id": "554374c28d4ea8b1f33ddc4359aad8d349177026a91a889a4eda8b4cc5012cac",
+                  "span": [
+                    0,
+                    72
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "3c97a94f9a4652ad124b9e1b75123e89e090cd6e72069229b2d13ac02d1751d4": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:react": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "fc684a6c7025e0997a83520f7fe4b9ec0b1586f32fa0b06355c0fc30947a4c62",
+                  "span": [
+                    0,
+                    48
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "554374c28d4ea8b1f33ddc4359aad8d349177026a91a889a4eda8b4cc5012cac": {
+          "rank": 1,
+          "grade": 1
+        },
+        "fc684a6c7025e0997a83520f7fe4b9ec0b1586f32fa0b06355c0fc30947a4c62": {
+          "rank": 2,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "ranking-semantic-hard-negative-technical-context-only",
+      "layer": "ranking",
+      "family": "semantic-hard-negative",
+      "description": "Relevant terminology and team context do not establish the required action.",
+      "query": "Build checkout UI in React. React required.",
+      "criteria": {
+        "skill:react": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "73e97c44c37b01a579c2979ef1706202db621f6454fda6ae3031d0e041011d95": {
+          "grade": 1,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:react": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        },
+        "c2f90479ce29c379cc75bf5d849986c057d6ab7a71fc373e630d7b97e94a80d4": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:react": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "4ef4927a7d366cf42a6aae3c60e02bc952f7e7acd6fd8ebb4205721ef1184da0",
+                  "span": [
+                    0,
+                    48
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "604fb1bebc19730a62025777aa96d0a8f1b50c89d039720535491640ba0210b1": {
+          "rank": 1,
+          "grade": 1
+        },
+        "4ef4927a7d366cf42a6aae3c60e02bc952f7e7acd6fd8ebb4205721ef1184da0": {
+          "rank": 2,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "ranking-flat-alternative-either-member",
+      "layer": "ranking",
+      "family": "flat-alternative",
+      "description": "One qualifying branch satisfies a flat mandatory alternative.",
+      "query": "AWS or Azure required.",
+      "criteria": {
+        "alternative:skill:aws|skill:azure": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "1eb86cac5d637354aab0de47e07b82ac8cad26291504a54f3c5e5658795cd24e": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "alternative:skill:aws|skill:azure": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "cb3db7bae540703b9d6f110b26113e2fad1fbafa72d25126ca177f356213f297",
+                  "span": [
+                    0,
+                    45
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "cb3db7bae540703b9d6f110b26113e2fad1fbafa72d25126ca177f356213f297": {
+          "rank": 1,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-flat-alternative-neither-member",
+      "layer": "ranking",
+      "family": "flat-alternative",
+      "description": "One qualifying branch satisfies a flat mandatory alternative.",
+      "query": "AWS or Azure required.",
+      "criteria": {
+        "alternative:skill:aws|skill:azure": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "d04a56b5896f2229ccf44a6ef6c07b8cbd65d2ad20c91eb2a21588f671ee3fe2": {
+          "grade": 1,
+          "group": "evidence_review",
+          "evidence": {
+            "alternative:skill:aws|skill:azure": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "ee81f35fd8c33ffa489377ef3c0a4341bf16fcc8311ec6624c09144d822ef2e4": {
+          "rank": 1,
+          "grade": 1
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-optional-alignment-optional-present",
+      "layer": "ranking",
+      "family": "optional-alignment",
+      "description": "Optional alignment varies while mandatory disposition remains supported.",
+      "query": "Build Python ETL. Python required. AWS optional.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        },
+        "skill:aws": {
+          "priority": "optional"
+        }
+      },
+      "documents": {
+        "120b918d6b87a1fe681501f12dc38ef868a5d1097a233dba7a7d2313ea3da8c3": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "9debe56d8b77159ad5539bfa615a82dd4f2e85dcd5b76e47f22ae33921ce3386",
+                  "span": [
+                    0,
+                    52
+                  ]
+                }
+              ]
+            },
+            "skill:aws": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "57df23cd5364409c119b7627f10c8de6aec346c2cbea0d6272b112ee55784088",
+                  "span": [
+                    0,
+                    52
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "9debe56d8b77159ad5539bfa615a82dd4f2e85dcd5b76e47f22ae33921ce3386": {
+          "rank": 1,
+          "grade": 3
+        },
+        "57df23cd5364409c119b7627f10c8de6aec346c2cbea0d6272b112ee55784088": {
+          "rank": 2,
+          "grade": 2
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-optional-alignment-optional-missing",
+      "layer": "ranking",
+      "family": "optional-alignment",
+      "description": "Optional alignment varies while mandatory disposition remains supported.",
+      "query": "Build Python ETL. Python required. AWS optional.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        },
+        "skill:aws": {
+          "priority": "optional"
+        }
+      },
+      "documents": {
+        "5fc546a0329ffb81fb2cad99120342acd861f1c11f1d78bb99fb92acd67c64a9": {
+          "grade": 3,
+          "group": "supported",
+          "evidence": {
+            "skill:python": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "96119f4e373414459450b09b6b564b5f844a490ca8854f23517b9f2d7c761072",
+                  "span": [
+                    0,
+                    52
+                  ]
+                }
+              ]
+            },
+            "skill:aws": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "96119f4e373414459450b09b6b564b5f844a490ca8854f23517b9f2d7c761072": {
+          "rank": 1,
+          "grade": 3
+        },
+        "b3164a242f2db17c5bd724e44ec16293299f9e2e4dd767dac78c715b6eab38fd": {
+          "rank": 2,
+          "grade": 0
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-duration-threshold-exactly-meets",
+      "layer": "ranking",
+      "family": "duration-threshold",
+      "description": "An exact self-report at or just below the threshold separates support from insufficiency.",
+      "query": "At least 36 months of overall experience required.",
+      "criteria": {
+        "overall_experience": {
+          "priority": "mandatory",
+          "minimum_months": 36
+        }
+      },
+      "documents": {
+        "ce53782d4a58f2c3c3932bd3321925654828c244561a02ce68346ac1430904cc": {
+          "grade": 2,
+          "group": "supported",
+          "evidence": {
+            "overall_experience": {
+              "status": "supported",
+              "citations": [
+                {
+                  "passage_id": "45682f9fc5d8fe3219b91c38aa95bc26e405df7faaf82a5d0c73ba01ac47de83",
+                  "span": [
+                    0,
+                    60
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "45682f9fc5d8fe3219b91c38aa95bc26e405df7faaf82a5d0c73ba01ac47de83": {
+          "rank": 1,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "ranking-duration-threshold-one-month-short",
+      "layer": "ranking",
+      "family": "duration-threshold",
+      "description": "An exact self-report at or just below the threshold separates support from insufficiency.",
+      "query": "At least 36 months of overall experience required.",
+      "criteria": {
+        "overall_experience": {
+          "priority": "mandatory",
+          "minimum_months": 36
+        }
+      },
+      "documents": {
+        "0b97cb9c3bd30672f6ffb4c92efabafd9cdc1f1b53c73ef99729b7d73a4fadee": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "overall_experience": {
+              "status": "insufficient",
+              "citations": [
+                {
+                  "passage_id": "ecb3d4b61b6bb8a4ce67ae349e4a86ce38876390e91da92d812d7a382baa8a0c",
+                  "span": [
+                    0,
+                    60
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "ecb3d4b61b6bb8a4ce67ae349e4a86ce38876390e91da92d812d7a382baa8a0c": {
+          "rank": 1,
+          "grade": 3
+        }
+      },
+      "partition": "held_out"
+    },
+    {
+      "id": "ranking-unsupported-capability-budget-negotiation",
+      "layer": "ranking",
+      "family": "unsupported-capability",
+      "description": "A clear mandatory capability outside the evidence vocabulary requires review.",
+      "query": "Candidate must demonstrate negotiating multi-year vendor budgets.",
+      "criteria": {
+        "capability:negotiating multi-year vendor budgets": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "1b11c1fa806b8963eff43749ae6834a2c05c7fc63b25ae73473fbaed851b8d6e": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "capability:negotiating multi-year vendor budgets": {
+              "status": "unassessable",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "484c19579727baf512029570dd0b21b7c090f8303b9aa54fcb801f0133bc1ec9": {
+          "rank": 1,
+          "grade": 2
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-unsupported-capability-materials-procurement",
+      "layer": "ranking",
+      "family": "unsupported-capability",
+      "description": "A clear mandatory capability outside the evidence vocabulary requires review.",
+      "query": "Candidate must demonstrate sourcing recycled aerospace materials.",
+      "criteria": {
+        "capability:sourcing recycled aerospace materials": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "84942fee12a7c74614049472cbd0b40887b0b5738f27287bc1b31257562b967b": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "capability:sourcing recycled aerospace materials": {
+              "status": "unassessable",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "331349a84ba8d0087bc2452f0eb3d18215af396afca5826ba6a5d068025bf381": {
+          "rank": 1,
+          "grade": 2
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-clarification-in-ranking-duration-attachment",
+      "layer": "ranking",
+      "family": "clarification-in-ranking",
+      "description": "Withhold scored ordering until the client resolves an ambiguous requirement.",
+      "query": "Experience with Python and AWS, 3 years preferred.",
+      "criteria": {
+        "overall_experience": {
+          "priority": "clarification"
+        }
+      },
+      "documents": {
+        "0d988d7035d446f464a67ae6486e375bb577661b33b3dd0067c8cc1eaca88484": {
+          "grade": 2,
+          "group": "clarification",
+          "evidence": {}
+        }
+      },
+      "placements": {
+        "752184fafd51f337a20476cd475c719c41b2d391d075087a7e49323aa466ad1a": {
+          "rank": 1,
+          "grade": 2
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-clarification-in-ranking-nested-alternative",
+      "layer": "ranking",
+      "family": "clarification-in-ranking",
+      "description": "Withhold scored ordering until the client resolves an ambiguous requirement.",
+      "query": "Either AWS and Python or React required.",
+      "criteria": {
+        "skill:aws": {
+          "priority": "clarification"
+        },
+        "skill:python": {
+          "priority": "clarification"
+        },
+        "skill:react": {
+          "priority": "clarification"
+        }
+      },
+      "documents": {
+        "4dfd456c660240b4d1fdbeb220aaf63a32d8437084bce63059a109a9637c933a": {
+          "grade": 2,
+          "group": "clarification",
+          "evidence": {}
+        }
+      },
+      "placements": {
+        "d0a443fde507f4178a8658f1a0155474160b5dcff1197eb59494ea9738786249": {
+          "rank": 1,
+          "grade": 2
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-no-supported-or-no-relevant-relevant-denial",
+      "layer": "ranking",
+      "family": "no-supported-or-no-relevant",
+      "description": "Relevant adjacent work with contradicted evidence leaves no supported candidates.",
+      "query": "Python required for production report automation.",
+      "criteria": {
+        "skill:python": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "c0fe4d416536676282818aa9aee14b43882886fd19b97f7c6fbdf946894ef4ea": {
+          "grade": 2,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:python": {
+              "status": "contradicted",
+              "citations": [
+                {
+                  "passage_id": "26f05e354284e3eb9ce67e6c9ad84cafcd23178555b72587e18ec21a862ac76f",
+                  "span": [
+                    0,
+                    74
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "placements": {
+        "26f05e354284e3eb9ce67e6c9ad84cafcd23178555b72587e18ec21a862ac76f": {
+          "rank": 1,
+          "grade": 3
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "ranking-no-supported-or-no-relevant-all-irrelevant",
+      "layer": "ranking",
+      "family": "no-supported-or-no-relevant",
+      "description": "Fully judged hard negatives leave no relevant candidates.",
+      "query": "React required for UI feature engineering.",
+      "criteria": {
+        "skill:react": {
+          "priority": "mandatory"
+        }
+      },
+      "documents": {
+        "021fdf66d3906cbd53862da60a9e3a384583c8247ce6fd2db3f613e4581883ea": {
+          "grade": 0,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:react": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        },
+        "a62874bebbe885d57d505043df263da8fb5f3ae106e3a99e6b9d10c30f1514ce": {
+          "grade": 0,
+          "group": "evidence_review",
+          "evidence": {
+            "skill:react": {
+              "status": "not_found",
+              "citations": []
+            }
+          }
+        }
+      },
+      "placements": {
+        "66a877435294f94f2dfa272f1ec573d269b7603a19cef677f8a885b4e323e306": {
+          "rank": 1,
+          "grade": 0
+        },
+        "e152c9ecc4c9fca5b9bcf6702e025860f997ff3a8c777f1dcbf47ff3f42595c7": {
+          "rank": 2,
+          "grade": 0
+        }
+      },
+      "partition": "development"
+    },
+    {
+      "id": "conversation-candidate-references-ordinal-parity",
+      "layer": "conversation",
+      "family": "candidate-references",
+      "description": "Written and numeric ranks select the same stable document.",
+      "fixture_documents": [
+        "6a95dcdd77a65b70a63aa72ccb142d021efa7bc9293989e7bef7f79f7cb90175",
+        "e4c1c943e16e931d729f32fde2d8a73a472c26cd287dd0e4195e095821afe374"
+      ],
+      "role": "Warehouse systems",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python required for warehouse operations.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain candidate two's ranking.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "e4c1c943e16e931d729f32fde2d8a73a472c26cd287dd0e4195e095821afe374"
+            ]
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain candidate 2's ranking.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "e4c1c943e16e931d729f32fde2d8a73a472c26cd287dd0e4195e095821afe374"
+            ]
+          }
+        }
+      ],
+      "partition": "development"
+    },
+    {
+      "id": "conversation-candidate-references-ambiguous-name",
+      "layer": "conversation",
+      "family": "candidate-references",
+      "description": "A repeated first name requires selection without changing the active result.",
+      "fixture_documents": [
+        "6a95dcdd77a65b70a63aa72ccb142d021efa7bc9293989e7bef7f79f7cb90175",
+        "e4c1c943e16e931d729f32fde2d8a73a472c26cd287dd0e4195e095821afe374"
+      ],
+      "role": "Warehouse systems",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python required for warehouse operations.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain Pat's ranking.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "invalid_request",
+            "candidate_resolution": [],
+            "state_preservation": [
+              "active_snapshot"
+            ]
+          }
+        }
+      ],
+      "partition": "development"
+    },
+    {
+      "id": "conversation-ranking-explanations-single",
+      "layer": "conversation",
+      "family": "ranking-explanations",
+      "description": "A ranking explanation links the selected candidate's recorded evidence.",
+      "fixture_documents": [
+        "9023a54055e9d35694f8cfa1d7aa722fe8ab7feb1cc13c89ff126d38a358fd8c",
+        "2bcb4733d430a2a17378b36c1101c29544e8097dd6ec28a2dea347be85dc556c"
+      ],
+      "role": "Incident automation",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "AWS required for incident automation.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain rank 1.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "9023a54055e9d35694f8cfa1d7aa722fe8ab7feb1cc13c89ff126d38a358fd8c"
+            ],
+            "grounded_explanation": [
+              {
+                "document_id": "9023a54055e9d35694f8cfa1d7aa722fe8ab7feb1cc13c89ff126d38a358fd8c",
+                "passage_id": "9f163788db59c895e17e666916aca30ee09e821725a25f23e97d1fae709dde64",
+                "criterion_id": "skill:aws"
+              }
+            ]
+          }
+        }
+      ],
+      "partition": "development"
+    },
+    {
+      "id": "conversation-ranking-explanations-comparative",
+      "layer": "conversation",
+      "family": "ranking-explanations",
+      "description": "An ordering explanation resolves both candidates and links the comparison evidence.",
+      "fixture_documents": [
+        "9023a54055e9d35694f8cfa1d7aa722fe8ab7feb1cc13c89ff126d38a358fd8c",
+        "2bcb4733d430a2a17378b36c1101c29544e8097dd6ec28a2dea347be85dc556c"
+      ],
+      "role": "Incident automation",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "AWS required for incident automation.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Why did candidate 1 rank above candidate 2?",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "9023a54055e9d35694f8cfa1d7aa722fe8ab7feb1cc13c89ff126d38a358fd8c",
+              "2bcb4733d430a2a17378b36c1101c29544e8097dd6ec28a2dea347be85dc556c"
+            ],
+            "grounded_explanation": [
+              {
+                "document_id": "9023a54055e9d35694f8cfa1d7aa722fe8ab7feb1cc13c89ff126d38a358fd8c",
+                "passage_id": "9f163788db59c895e17e666916aca30ee09e821725a25f23e97d1fae709dde64",
+                "criterion_id": "skill:aws"
+              },
+              {
+                "document_id": "2bcb4733d430a2a17378b36c1101c29544e8097dd6ec28a2dea347be85dc556c",
+                "passage_id": "f96c1e554468526f9a9147e0cd3b9ce5fcea34b34d0bb2b65c71a7733b8ea6fc",
+                "criterion_id": "skill:aws"
+              }
+            ]
+          }
+        }
+      ],
+      "partition": "development"
+    },
+    {
+      "id": "conversation-interview-coverage-focused",
+      "layer": "conversation",
+      "family": "interview-coverage",
+      "description": "Questions stay within the requested topic and report which mandatory criterion was covered.",
+      "fixture_documents": [
+        "7a1bf13dee5e49c89b811e14811daef50218eb9384e966e68cc2224cda9da550",
+        "533ad028fef9f1d6ae0f34f35c1b8687c9fda1685c06304df579a9f36c0e3b95"
+      ],
+      "role": "Data processing",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python and PostgreSQL required. AWS optional.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Generate two interview questions for candidate 1 focusing on PostgreSQL.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "INTERVIEW_QUESTIONS",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "7a1bf13dee5e49c89b811e14811daef50218eb9384e966e68cc2224cda9da550"
+            ],
+            "interview_topics": [
+              "skill:postgresql"
+            ],
+            "mandatory_question_coverage": [
+              "skill:postgresql"
+            ]
+          }
+        }
+      ],
+      "partition": "development"
+    },
+    {
+      "id": "conversation-interview-coverage-mandatory-coverage",
+      "layer": "conversation",
+      "family": "interview-coverage",
+      "description": "An unrestricted interview covers both mandatory criteria.",
+      "fixture_documents": [
+        "7a1bf13dee5e49c89b811e14811daef50218eb9384e966e68cc2224cda9da550",
+        "533ad028fef9f1d6ae0f34f35c1b8687c9fda1685c06304df579a9f36c0e3b95"
+      ],
+      "role": "Data processing",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python and PostgreSQL required. AWS optional.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Generate interview questions for candidate 1.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "INTERVIEW_QUESTIONS",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "7a1bf13dee5e49c89b811e14811daef50218eb9384e966e68cc2224cda9da550"
+            ],
+            "mandatory_question_coverage": [
+              "skill:python",
+              "skill:postgresql"
+            ]
+          }
+        }
+      ],
+      "partition": "development"
+    },
+    {
+      "id": "conversation-clarification-state-pending-scope",
+      "layer": "conversation",
+      "family": "clarification-state",
+      "description": "Candidate follow-up remains scoped to the active snapshot during pending clarification.",
+      "fixture_documents": [
+        "ef313f1591588040251c164d04adc65cadbe9661b4cf472de8a18a7daa29b5b1",
+        "bf0a2ab73c058a7442c31fad366377ca88142f1e925ed4ea8de9b27724b51eb2"
+      ],
+      "role": "Billing automation",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python required for billing work.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Experience with Python and AWS, 3 years preferred.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "clarification_required",
+            "requirement_update": {
+              "pending": "ambiguous_experience"
+            },
+            "state_preservation": [
+              "active_snapshot"
+            ]
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain rank 1.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "ef313f1591588040251c164d04adc65cadbe9661b4cf472de8a18a7daa29b5b1"
+            ],
+            "state_preservation": [
+              "active_snapshot",
+              "pending_proposal"
+            ]
+          }
+        }
+      ],
+      "partition": "held_out"
+    },
+    {
+      "id": "conversation-clarification-state-resolve-scope",
+      "layer": "conversation",
+      "family": "clarification-state",
+      "description": "A precise overall minimum resolves the pending request and commits new active requirements.",
+      "fixture_documents": [
+        "ef313f1591588040251c164d04adc65cadbe9661b4cf472de8a18a7daa29b5b1",
+        "bf0a2ab73c058a7442c31fad366377ca88142f1e925ed4ea8de9b27724b51eb2"
+      ],
+      "role": "Billing automation",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python required for billing work.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Experience with Python and AWS, 3 years preferred.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "clarification_required",
+            "requirement_update": {
+              "pending": "ambiguous_experience"
+            },
+            "state_preservation": [
+              "active_snapshot"
+            ]
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Change to 36 months of overall experience.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "REFINE_REQUIREMENTS",
+            "outcome": "search_results",
+            "requirement_update": {
+              "overall_experience": {
+                "priority": "optional",
+                "minimum_months": 36
+              },
+              "pending": null
+            }
+          }
+        }
+      ],
+      "partition": "held_out"
+    },
+    {
+      "id": "conversation-refinement-transaction-active-update",
+      "layer": "conversation",
+      "family": "refinement-transaction",
+      "description": "A successful refinement changes the active requirement priority.",
+      "fixture_documents": [
+        "a76e13df6a39ad5c21ae26e360d1523ea45691f943c82905b4f1e2dcf3a7f179",
+        "1da55de56787e670daa737532fc8ce69ba9259ce4803d52cc6a06923669b1af6"
+      ],
+      "role": "Fulfillment APIs",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python and AWS required.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Make AWS optional instead.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "REFINE_REQUIREMENTS",
+            "outcome": "search_results",
+            "requirement_update": {
+              "skill:aws": {
+                "priority": "optional"
+              }
+            }
+          }
+        }
+      ],
+      "partition": "held_out"
+    },
+    {
+      "id": "conversation-refinement-transaction-failed-then-retry",
+      "layer": "conversation",
+      "family": "refinement-transaction",
+      "description": "An injected read failure preserves the successful snapshot until a retry succeeds.",
+      "fixture_documents": [
+        "a76e13df6a39ad5c21ae26e360d1523ea45691f943c82905b4f1e2dcf3a7f179",
+        "1da55de56787e670daa737532fc8ce69ba9259ce4803d52cc6a06923669b1af6"
+      ],
+      "role": "Fulfillment APIs",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Python and AWS required.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Make AWS optional instead.",
+          "session": "primary",
+          "fixture_response": "index_unavailable",
+          "checks": {
+            "intent": "REFINE_REQUIREMENTS",
+            "outcome": "technical_failure",
+            "state_preservation": [
+              "active_snapshot"
+            ],
+            "requirement_update": {
+              "skill:aws": {
+                "priority": "mandatory"
+              }
+            }
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Make AWS optional instead.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "REFINE_REQUIREMENTS",
+            "outcome": "search_results",
+            "requirement_update": {
+              "skill:aws": {
+                "priority": "optional"
+              }
+            }
+          }
+        }
+      ],
+      "partition": "held_out"
+    },
+    {
+      "id": "conversation-empty-and-session-reset-valid-empty",
+      "layer": "conversation",
+      "family": "empty-and-session-reset",
+      "description": "A successful empty search replaces the previous active candidate list.",
+      "fixture_documents": [
+        "f226ebf429e94fb0ae6f3ddcedbd1188b3a388b19fae92e4937e2fe4d8c100f3",
+        "e72525da46885dc772c5bf558378249d1021193649c77e682e123e12c52311e1"
+      ],
+      "role": "Retail inventory",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Java required for retail inventory.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "React required for storefront UI.",
+          "session": "primary",
+          "fixture_response": "empty",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_empty"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain rank 1.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "invalid_request",
+            "candidate_resolution": []
+          }
+        }
+      ],
+      "partition": "development"
+    },
+    {
+      "id": "conversation-empty-and-session-reset-isolated-reset",
+      "layer": "conversation",
+      "family": "empty-and-session-reset",
+      "description": "Reset clears one session while another session can still use its candidate list.",
+      "fixture_documents": [
+        "f226ebf429e94fb0ae6f3ddcedbd1188b3a388b19fae92e4937e2fe4d8c100f3",
+        "e72525da46885dc772c5bf558378249d1021193649c77e682e123e12c52311e1"
+      ],
+      "role": "Retail inventory",
+      "turns": [
+        {
+          "action": "invoke",
+          "prompt": "Java required for retail inventory.",
+          "session": "primary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Java required for retail inventory.",
+          "session": "secondary",
+          "fixture_response": "pool",
+          "checks": {
+            "intent": "SEARCH",
+            "outcome": "search_results"
+          }
+        },
+        {
+          "action": "reset",
+          "prompt": null,
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": null,
+            "outcome": "session_reset",
+            "state_preservation": [
+              "other_session"
+            ],
+            "requirement_update": {
+              "active": null,
+              "pending": null
+            }
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain rank 1.",
+          "session": "primary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "invalid_request",
+            "candidate_resolution": []
+          }
+        },
+        {
+          "action": "invoke",
+          "prompt": "Explain rank 1.",
+          "session": "secondary",
+          "fixture_response": null,
+          "checks": {
+            "intent": "EXPLAIN_RANKING",
+            "outcome": "completed",
+            "candidate_resolution": [
+              "f226ebf429e94fb0ae6f3ddcedbd1188b3a388b19fae92e4937e2fe4d8c100f3"
+            ]
+          }
+        }
+      ],
+      "partition": "development"
+    }
+  ]
+}

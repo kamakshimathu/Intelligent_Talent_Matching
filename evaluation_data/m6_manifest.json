@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "dataset_version": "m6-1.0.0",
+  "hash_convention": "SHA-256 UTF-8 LF bytes",
+  "dataset_sha256_lf": "406823254b152c131a80e8269a027c0733350affe8f6ee9c5a0f6cbc5ea95da6",
+  "fixtures_sha256_lf": "6f7ca9b1eb3cf4b5fb28878a291e539b3f2505def8fbb0836e067a1b0262f6d3",
+  "partitions_sha256": "2457503596b447d8295675b62a87a39f2a75da754100d6472d6cb854ca39d9d9"
+}

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from matching_agent import MatchingAgent
 from requirements_model import Requirements
+from scripts.m6_dataset import load_dataset
 
 
 def chunk(name, text, relevance=0.8):
@@ -135,6 +136,45 @@ class ConversationStateTests(unittest.TestCase):
         self.assertFalse(corrected["unresolved_requirements"])
         self.assertEqual(corrected["previous_candidate_shortlist"], active["candidate_shortlist"])
         self.assertTrue(any("Java" in line and "Python" in line for line in corrected["ranking_changes"]))
+
+    def test_frozen_scope_correction_preserves_active_search_until_retry_succeeds(self):
+        dataset, _, _ = load_dataset()
+        case, = [row for row in dataset["scenarios"] if row["id"] == "conversation-clarification-state-resolve-scope"]
+        initial, proposal, correction = (turn["prompt"] for turn in case["turns"])
+        active = self.search(initial)
+        pending = self.search(proposal, active)
+        self.assertEqual(pending["turn_outcome"], "clarification_required")
+        self.assert_active_unchanged(active, pending)
+        failed = self.fail(correction, pending)
+        self.assertEqual(failed["turn_outcome"], "technical_failure")
+        self.assert_active_unchanged(active, failed)
+        self.assertEqual(failed["pending_requirements"], pending["pending_requirements"])
+        corrected = self.search(correction, failed)
+        self.assertEqual(corrected["turn_outcome"], "search_results")
+        self.assertFalse(corrected["pending_requirements"])
+        self.assertEqual(corrected["previous_candidate_shortlist"], active["candidate_shortlist"])
+        contract = Requirements.from_payload(corrected["requirements"])
+        duration, = [item for item in contract.active_items if item.kind == "overall_experience"]
+        self.assertEqual((duration.priority, duration.minimum_months), ("optional", 36))
+
+    def test_scope_correction_variant_retains_mandatory_duration(self):
+        active = self.search("Python required.")
+        pending = self.search("Familiarity with Go and Docker, 18 months required.", active)
+        self.assertEqual(pending["turn_outcome"], "clarification_required")
+        corrected = self.search("Change to 24 months of total experience.", pending)
+        self.assertEqual(corrected["turn_outcome"], "search_results")
+        self.assertFalse(corrected["pending_requirements"])
+        duration = Requirements.from_payload(corrected["requirements"]).overall_minimum
+        self.assertEqual((duration.priority, duration.minimum_months), ("mandatory", 24))
+
+    def test_scope_correction_without_priority_asks_for_priority_and_keeps_active_search(self):
+        active = self.search("Python required.")
+        pending = self.search("Experience with Python and AWS, 3 years.", active)
+        self.assertEqual(pending["turn_outcome"], "clarification_required")
+        unresolved = self.search("Change to 36 months of overall experience.", pending)
+        self.assertEqual(unresolved["turn_outcome"], "clarification_required")
+        self.assertIn("whether it is mandatory or optional", unresolved["report"])
+        self.assert_active_unchanged(active, unresolved)
 
     def test_technical_failure_while_considering_ambiguous_text_is_not_clarification(self):
         active = self.search()

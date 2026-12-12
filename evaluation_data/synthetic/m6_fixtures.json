@@ -1,0 +1,709 @@
+{
+  "schema_version": 1,
+  "provenance": "machine-authored synthetic fixture passages",
+  "documents": {
+    "b0bb1baf406b4303deb8cc14dd3cd8a3467ec0ec4f1bbddfd8e8203426bc40c9": {
+      "source": "m6/lookahead-boundary/last-in-window-1.txt",
+      "candidate_name": "Synthetic Lookahead Boundary 1",
+      "passages": [
+        {
+          "id": "ad0fe20ef01af059f27912f894d92cce171432cb983f5abc52325011eb177c14",
+          "section": "experience",
+          "text": "Currently learning Python."
+        },
+        {
+          "id": "012cd0257e84ea3226d3af037eb891ab8ad1c5d305a91724bb47dcb0f9a5b16f",
+          "section": "experience",
+          "text": "Implemented a Python client that reconciled shipment statuses."
+        }
+      ]
+    },
+    "62fa0faace7add4a4702b5d4532f3288eefbd9e006c3bb430bee482c15d26d90": {
+      "source": "m6/lookahead-boundary/first-beyond-window-1.txt",
+      "candidate_name": "Synthetic Lookahead Boundary 1",
+      "passages": [
+        {
+          "id": "6a41388cc4edb4cf5182926b109b11da27918528a6b3348fb34f4750476da4a6",
+          "section": "experience",
+          "text": "Currently learning Python."
+        },
+        {
+          "id": "d6734714c50f98830498e1f64adb7d9dd0b2978255ac75f73abd0f23d1150cde",
+          "section": "experience",
+          "text": "Implemented a Python client that reconciled shipment statuses."
+        }
+      ]
+    },
+    "f161d6bdfd7e55d7666cd3a6c2bb8e3998a7d7153eb77303cf9b2117e6b0a542": {
+      "source": "m6/discovery-boundary/last-discovery-rank-1.txt",
+      "candidate_name": "Synthetic Discovery Boundary 1",
+      "passages": [
+        {
+          "id": "8575b0794f6f86fd3a7dd7af889e1b79747d3bc37b2182284f122f2d2dfcadc1",
+          "section": "experience",
+          "text": "Built PostgreSQL queries to validate ledger totals."
+        }
+      ]
+    },
+    "6aba3f7f6c9c9fd781e8b70dfa41d4edeffee5b5edfa2f255f4e236ecaf101da": {
+      "source": "m6/discovery-boundary/last-discovery-rank-2.txt",
+      "candidate_name": "Synthetic Discovery Boundary 2",
+      "passages": [
+        {
+          "id": "5cd6cecc003673f655ffac7b67c09621661236fa33515086708d080b985330ca",
+          "section": "experience",
+          "text": "Scheduled delivery appointments."
+        }
+      ]
+    },
+    "a6461c5d89749d07b207d5810a91566fdda6f206d42051b510ae6ab9f626ffb9": {
+      "source": "m6/discovery-boundary/first-tail-rank-1.txt",
+      "candidate_name": "Synthetic Discovery Boundary 1",
+      "passages": [
+        {
+          "id": "92fa4e4634282be308175d6353c921009e84b05a2b41e007ebf8707eca861e86",
+          "section": "experience",
+          "text": "Built PostgreSQL queries to validate ledger totals."
+        }
+      ]
+    },
+    "62f5637f4c05e89dc428731bebbd7e48562975369e1f2bb192fe51483c1f9c2f": {
+      "source": "m6/discovery-boundary/first-tail-rank-2.txt",
+      "candidate_name": "Synthetic Discovery Boundary 2",
+      "passages": [
+        {
+          "id": "96bf771bccb3cbd6a670b535526d05ee3b692c3560240fb648b323db9ae35ed4",
+          "section": "experience",
+          "text": "Scheduled delivery appointments."
+        }
+      ]
+    },
+    "163526a32ed57224111739e2110849822cffb395d4e5dce271fe46f393941600": {
+      "source": "m6/mandatory-gap-count/one-gap-1.txt",
+      "candidate_name": "Synthetic Mandatory Gap Count 1",
+      "passages": [
+        {
+          "id": "2c08aefcdecc2a7a9d39b8afa46cce7a1da47a203bb585fbd4efd9681e2d972b",
+          "section": "experience",
+          "text": "Built Python reconciliation scripts. Deployed AWS resources."
+        },
+        {
+          "id": "693dd5f88605650c1b7e928177625ca33c61fd413f7b21797f5381a45e1a0592",
+          "section": "experience",
+          "text": "Built PostgreSQL migration scripts."
+        },
+        {
+          "id": "e11c9870191d833107e63a4b4f6954d89768e8fd03106b9d7548de6ad98f85ef",
+          "section": "experience",
+          "text": "Deployed AWS resources for the reconciliation service."
+        }
+      ]
+    },
+    "bcec10317b7a03eb97762dfc09e8956dcc46936c63eef94dab77546385870f53": {
+      "source": "m6/mandatory-gap-count/two-gaps-1.txt",
+      "candidate_name": "Synthetic Mandatory Gap Count 1",
+      "passages": [
+        {
+          "id": "90e8478a9aee0912ae8e082f8db1285ab40921717de9de9f6c736f3aca7e29e2",
+          "section": "experience",
+          "text": "Built Python reconciliation scripts."
+        },
+        {
+          "id": "fd446fd131858b011bdb368ff7d5676fe755bbd499459b2a227ae25afd3dbb65",
+          "section": "experience",
+          "text": "Built PostgreSQL migration scripts."
+        },
+        {
+          "id": "e7e905034ceaa8e01c9ae10322d980ac1ed6026ac6d157d7e16d59c5d93b6b50",
+          "section": "experience",
+          "text": "Deployed AWS resources for the reconciliation service."
+        }
+      ]
+    },
+    "a2e8cb14f3e30f7817d03fee06cb343c59711d47515782f995ed0a86865f65ef": {
+      "source": "m6/activity-duration-split/both-sections-1.txt",
+      "candidate_name": "Synthetic Activity Duration Split 1",
+      "passages": [
+        {
+          "id": "73f811d3dd317e9be85bbef4a01064b126b05490f487faa709c046d36964144a",
+          "section": "experience",
+          "text": "Built Java services that reconciled payment messages."
+        },
+        {
+          "id": "caa532042dd11f9198ed7d940e0199e4bc3f541aadb54f4db29f0f0ae24170fd",
+          "section": "experience",
+          "text": "I spent exactly 30 months building Java services."
+        }
+      ]
+    },
+    "29eec9b6b710b3b18a4da66decf36d3897c8350eb572d7f484ca08c9d45de2b0": {
+      "source": "m6/activity-duration-split/irrelevant-date-window-1.txt",
+      "candidate_name": "Synthetic Activity Duration Split 1",
+      "passages": [
+        {
+          "id": "3cc28e64fa609ff5cd51947af505e4453d5f4173af517074094ba3720414069d",
+          "section": "experience",
+          "text": "Built Java services that reconciled payment messages."
+        },
+        {
+          "id": "70f065073b9732d603b084c8d93a2268c73b0c2d3b10224f7c0cc1c7e27273df",
+          "section": "experience",
+          "text": "Managed procurement from January 2020 to August 2023."
+        }
+      ]
+    },
+    "10d1540346546488557c816e05a3b8d03a8e2507d23632f9886b7ef00a77cb56": {
+      "source": "m6/duplicate-passages/same-text-1.txt",
+      "candidate_name": "Synthetic Duplicate Passages 1",
+      "passages": [
+        {
+          "id": "33521ddfa88c93073018892aac7ba1d871b2b7f10dd4a67356b7140405f98aeb",
+          "section": "experience",
+          "text": "Implemented Python health checks for warehouse systems."
+        },
+        {
+          "id": "2892834a225b25d158bcd1ecbf06e246ed2c4c5e8b0c516e1e5057b7e8835d05",
+          "section": "experience",
+          "text": "Implemented Python health checks for warehouse systems."
+        }
+      ]
+    },
+    "88d4313654bb8dca69f15e0f0295f684ac60bdb9e487798c29f7a6c8d0b62b16": {
+      "source": "m6/duplicate-passages/distinct-text-1.txt",
+      "candidate_name": "Synthetic Duplicate Passages 1",
+      "passages": [
+        {
+          "id": "ecc3caafac92052697f4821650f0bc080582e634685abd04dedb8ccebc7c7c6f",
+          "section": "experience",
+          "text": "Implemented Python health checks for warehouse systems."
+        },
+        {
+          "id": "cd3ef65c653078c627a6527df38841ecb705967a62341f99a2397282b26219df",
+          "section": "experience",
+          "text": "Maintained Python alerting scripts."
+        }
+      ]
+    },
+    "16c513e6bcd85ccaafe5bbeb3a1029b83821172c16479fe3ab320fb665cdd4ac": {
+      "source": "m6/document-isolation/same-display-name-1.txt",
+      "candidate_name": "Synthetic Robin Queue",
+      "passages": [
+        {
+          "id": "d7697bea70cd34e69c77cf31dfa97a3bdc3785e75adfceb13981264e55e3fedc",
+          "section": "experience",
+          "text": "Documented incident-response procedures."
+        }
+      ]
+    },
+    "20ba194d516ef32319e366afed96a0650797052a7484fb2668ea7a06001fd157": {
+      "source": "m6/document-isolation/same-display-name-2.txt",
+      "candidate_name": "Synthetic Robin Queue",
+      "passages": [
+        {
+          "id": "68f4315518d0f3fc5d2fc17bf7fdbee2cfd8c33fa278406db9f8de0e3378f7c3",
+          "section": "experience",
+          "text": "Deployed AWS resources and configured service alarms."
+        }
+      ]
+    },
+    "0c739f6ae5365a881d8e6ded15ed09655ff69218f8306b9fe8c6d492ad81bace": {
+      "source": "m6/document-isolation/similar-work-history-1.txt",
+      "candidate_name": "Synthetic Document Isolation 1",
+      "passages": [
+        {
+          "id": "91968aeb538a03dc8afeadb20453545ebb394952dfdf334aca871d2c41379c7b",
+          "section": "experience",
+          "text": "Documented AWS incident-response procedures written by peers."
+        }
+      ]
+    },
+    "22bc02d4390aa0580a39a9e7a0712a52756efd12e988d31ce402ee331b80b621": {
+      "source": "m6/document-isolation/similar-work-history-2.txt",
+      "candidate_name": "Synthetic Document Isolation 2",
+      "passages": [
+        {
+          "id": "f23dd6fca01584f1c6b04ea5ceeec0e3c07256e3cd5ba8673b67f9546bb1d4db",
+          "section": "experience",
+          "text": "Deployed AWS resources and configured service alarms."
+        }
+      ]
+    },
+    "a8b30f825b1bdad503890bc351719dac24e367689ff8fa9778440711f9eb426f": {
+      "source": "m6/database-alias/canonical-alias-1.txt",
+      "candidate_name": "Synthetic Database Alias 1",
+      "passages": [
+        {
+          "id": "4a4eb705e9151755a7f8a3d2bdf63589bd3f40a8728f66e761c2171ceb10cc04",
+          "section": "experience",
+          "text": "Built Postgres replication checks."
+        }
+      ]
+    },
+    "87dcb47783fbe34c6327c6b68a41235017bfe1edefa7fffe017105a8c326c8fe": {
+      "source": "m6/database-alias/related-engine-1.txt",
+      "candidate_name": "Synthetic Database Alias 1",
+      "passages": [
+        {
+          "id": "1302a54a9a9431328a728a7fb591bce6d999343e22681a7b79c40eeafbe1b4a6",
+          "section": "experience",
+          "text": "Built MySQL replication checks."
+        }
+      ]
+    },
+    "6f195d707f741d9f9bd6ffbc6453b0939b437b9180c1eea21d31afefdb554a8d": {
+      "source": "m6/negative-and-conflicting/explicit-denial-1.txt",
+      "candidate_name": "Synthetic Negative And Conflicting 1",
+      "passages": [
+        {
+          "id": "61921d8e73be4dbecb53677b4329343df70cf05723500e732bc34795e7066a27",
+          "section": "experience",
+          "text": "I never used Python for software development."
+        }
+      ]
+    },
+    "b53a7318970a14f00a73a3b52fa11b7cb836ee8ee9081ebd083901d68a210d82": {
+      "source": "m6/negative-and-conflicting/competing-claims-1.txt",
+      "candidate_name": "Synthetic Negative And Conflicting 1",
+      "passages": [
+        {
+          "id": "73dc3db58379907f8acfe02cff842033f24a0a9ef144157b5777ca4e750de676",
+          "section": "experience",
+          "text": "I never used Python for software development."
+        },
+        {
+          "id": "a1238eeeae9773bef2a6a07385e1f476f843b48a447e32ea99b67c61fac08529",
+          "section": "experience",
+          "text": "Built Python scheduling services."
+        }
+      ]
+    },
+    "2135f7762edacc446e160356545bbed5d8af8cadcaeab77fece8db9ddb155d5b": {
+      "source": "m6/attribution-boundary/team-only-1.txt",
+      "candidate_name": "Synthetic Attribution Boundary 1",
+      "passages": [
+        {
+          "id": "99fa7b8ad4120a691e3a314cc3465370e4ff14c03d1716a2d67df6f012202c68",
+          "section": "experience",
+          "text": "Other developers deployed AWS resources. I wrote the release notes."
+        }
+      ]
+    },
+    "9d8d5ac1f13a78145d6d154d7f01973d71b121d1c9f74405000476d8bc83ad6c": {
+      "source": "m6/attribution-boundary/coursework-only-1.txt",
+      "candidate_name": "Synthetic Attribution Boundary 1",
+      "passages": [
+        {
+          "id": "645bb67e80d513de175b886086e4b7eeddca4110207baea05e5b1d40bac1cb0a",
+          "section": "education",
+          "text": "Completed AWS classroom labs led by an instructor."
+        }
+      ]
+    },
+    "6d3a854720c7f2e6fb64a01c82a84686da6d49386edb2aa2f36c445f3cceb6f2": {
+      "source": "m6/duration-precision/rounded-claim-1.txt",
+      "candidate_name": "Synthetic Duration Precision 1",
+      "passages": [
+        {
+          "id": "6c07fe6c7f45e0df408928abb760dfd26f92268d9b8f273cec71d1abf8fd88ab",
+          "section": "experience",
+          "text": "Used Python professionally for about 2 years."
+        }
+      ]
+    },
+    "765417bd35221d34d1d2e3558ad2e2ae81cdab243a15844f1258355761dfafe5": {
+      "source": "m6/duration-precision/year-only-1.txt",
+      "candidate_name": "Synthetic Duration Precision 1",
+      "passages": [
+        {
+          "id": "8845392687cd3a26a54f4c12188348ae4615c64ff81750059416b0ff114769f0",
+          "section": "experience",
+          "text": "2021?2024: Built Python telemetry tools for the equipment team."
+        }
+      ]
+    },
+    "fdaa1ebb17fe599849b9a3653a78d4d7fb54fa5cf3714368e357cf60df88d820": {
+      "source": "m6/graded-order/direct-and-adjacent-1.txt",
+      "candidate_name": "Synthetic Graded Order 1",
+      "passages": [
+        {
+          "id": "924e81c626a6c40790e92141bef4c4d5d9b41405926e5640810ecfb888c48485",
+          "section": "experience",
+          "text": "Built Python backend services serving inventory events."
+        }
+      ]
+    },
+    "95def298b14151a9446ed28901039c0fe1abce3c7a8fb2ca7e7121e95c6383ed": {
+      "source": "m6/graded-order/direct-and-adjacent-2.txt",
+      "candidate_name": "Synthetic Graded Order 2",
+      "passages": [
+        {
+          "id": "3e249352bc88678a35ca79885f51146e135e381cf12080bcdffcb33c7a735226",
+          "section": "experience",
+          "text": "Used Python for personal spreadsheet cleanup."
+        }
+      ]
+    },
+    "66e94b08cfb879347895351cc60e7de272f202b12b213df1d3bbe985a476d878": {
+      "source": "m6/graded-order/direct-and-adjacent-3.txt",
+      "candidate_name": "Synthetic Graded Order 3",
+      "passages": [
+        {
+          "id": "335b4f55bc8335af1db8920932be1cfdf1ccc9a070ab63d6e665df8ce4cbfc69",
+          "section": "experience",
+          "text": "Maintained paper inventory records."
+        }
+      ]
+    },
+    "43e2b0b558b5374368b0fbebcd299b59ac4e8e3497670a5dda5cb105092f11f0": {
+      "source": "m6/graded-order/two-supported-tiers-1.txt",
+      "candidate_name": "Synthetic Graded Order 1",
+      "passages": [
+        {
+          "id": "b530c19b413942dac8689a1a2c5594546ca916c42eb5c0e6d88998c728ebd5d3",
+          "section": "experience",
+          "text": "Built Java services that settled payments."
+        }
+      ]
+    },
+    "1e5f65168f551b9618fbc69ae769810d45d6838d25cdf4ca94ceff40a3a37385": {
+      "source": "m6/graded-order/two-supported-tiers-2.txt",
+      "candidate_name": "Synthetic Graded Order 2",
+      "passages": [
+        {
+          "id": "0b0b1c403159a8331b9df893c60daacaca96ffe0b40f3d15e4cf067ed12165bd",
+          "section": "experience",
+          "text": "Built Java backend services for parcel tracking."
+        }
+      ]
+    },
+    "680c564992f30a2105cdacabf785f5d4c19a44b2632dfb41ce097b8eede8215c": {
+      "source": "m6/semantic-hard-negative/metadata-only-1.txt",
+      "candidate_name": "Synthetic Semantic Hard Negative 1",
+      "passages": [
+        {
+          "id": "554374c28d4ea8b1f33ddc4359aad8d349177026a91a889a4eda8b4cc5012cac",
+          "section": "skills",
+          "text": "Skills: React. Redesigned release checklists and usability test scripts."
+        }
+      ]
+    },
+    "3c97a94f9a4652ad124b9e1b75123e89e090cd6e72069229b2d13ac02d1751d4": {
+      "source": "m6/semantic-hard-negative/metadata-only-2.txt",
+      "candidate_name": "Synthetic Semantic Hard Negative 2",
+      "passages": [
+        {
+          "id": "fc684a6c7025e0997a83520f7fe4b9ec0b1586f32fa0b06355c0fc30947a4c62",
+          "section": "experience",
+          "text": "Built React checkout pages and shipping options."
+        }
+      ]
+    },
+    "73e97c44c37b01a579c2979ef1706202db621f6454fda6ae3031d0e041011d95": {
+      "source": "m6/semantic-hard-negative/technical-context-only-1.txt",
+      "candidate_name": "Synthetic Semantic Hard Negative 1",
+      "passages": [
+        {
+          "id": "604fb1bebc19730a62025777aa96d0a8f1b50c89d039720535491640ba0210b1",
+          "section": "experience",
+          "text": "Reviewed web release reliability and frontend ergonomics for React-based products; provided no implementation."
+        }
+      ]
+    },
+    "c2f90479ce29c379cc75bf5d849986c057d6ab7a71fc373e630d7b97e94a80d4": {
+      "source": "m6/semantic-hard-negative/technical-context-only-2.txt",
+      "candidate_name": "Synthetic Semantic Hard Negative 2",
+      "passages": [
+        {
+          "id": "4ef4927a7d366cf42a6aae3c60e02bc952f7e7acd6fd8ebb4205721ef1184da0",
+          "section": "experience",
+          "text": "Built React checkout pages and shipping options."
+        }
+      ]
+    },
+    "1eb86cac5d637354aab0de47e07b82ac8cad26291504a54f3c5e5658795cd24e": {
+      "source": "m6/flat-alternative/either-member-1.txt",
+      "candidate_name": "Synthetic Flat Alternative 1",
+      "passages": [
+        {
+          "id": "cb3db7bae540703b9d6f110b26113e2fad1fbafa72d25126ca177f356213f297",
+          "section": "experience",
+          "text": "Deployed Azure resources for batch ingestion."
+        }
+      ]
+    },
+    "d04a56b5896f2229ccf44a6ef6c07b8cbd65d2ad20c91eb2a21588f671ee3fe2": {
+      "source": "m6/flat-alternative/neither-member-1.txt",
+      "candidate_name": "Synthetic Flat Alternative 1",
+      "passages": [
+        {
+          "id": "ee81f35fd8c33ffa489377ef3c0a4341bf16fcc8311ec6624c09144d822ef2e4",
+          "section": "experience",
+          "text": "Operated local virtual machines for batch ingestion."
+        }
+      ]
+    },
+    "120b918d6b87a1fe681501f12dc38ef868a5d1097a233dba7a7d2313ea3da8c3": {
+      "source": "m6/optional-alignment/optional-present-1.txt",
+      "candidate_name": "Synthetic Optional Alignment 1",
+      "passages": [
+        {
+          "id": "9debe56d8b77159ad5539bfa615a82dd4f2e85dcd5b76e47f22ae33921ce3386",
+          "section": "experience",
+          "text": "Built Python ETL pipelines for daily ledger exports."
+        },
+        {
+          "id": "57df23cd5364409c119b7627f10c8de6aec346c2cbea0d6272b112ee55784088",
+          "section": "experience",
+          "text": "Deployed AWS workloads supporting the data pipeline."
+        }
+      ]
+    },
+    "5fc546a0329ffb81fb2cad99120342acd861f1c11f1d78bb99fb92acd67c64a9": {
+      "source": "m6/optional-alignment/optional-missing-1.txt",
+      "candidate_name": "Synthetic Optional Alignment 1",
+      "passages": [
+        {
+          "id": "96119f4e373414459450b09b6b564b5f844a490ca8854f23517b9f2d7c761072",
+          "section": "experience",
+          "text": "Built Python ETL pipelines for daily ledger exports."
+        },
+        {
+          "id": "b3164a242f2db17c5bd724e44ec16293299f9e2e4dd767dac78c715b6eab38fd",
+          "section": "experience",
+          "text": "Maintained local scheduling notes."
+        }
+      ]
+    },
+    "ce53782d4a58f2c3c3932bd3321925654828c244561a02ce68346ac1430904cc": {
+      "source": "m6/duration-threshold/exactly-meets-1.txt",
+      "candidate_name": "Synthetic Duration Threshold 1",
+      "passages": [
+        {
+          "id": "45682f9fc5d8fe3219b91c38aa95bc26e405df7faaf82a5d0c73ba01ac47de83",
+          "section": "experience",
+          "text": "I have exactly 36 months of overall professional experience."
+        }
+      ]
+    },
+    "0b97cb9c3bd30672f6ffb4c92efabafd9cdc1f1b53c73ef99729b7d73a4fadee": {
+      "source": "m6/duration-threshold/one-month-short-1.txt",
+      "candidate_name": "Synthetic Duration Threshold 1",
+      "passages": [
+        {
+          "id": "ecb3d4b61b6bb8a4ce67ae349e4a86ce38876390e91da92d812d7a382baa8a0c",
+          "section": "experience",
+          "text": "I have exactly 35 months of overall professional experience."
+        }
+      ]
+    },
+    "1b11c1fa806b8963eff43749ae6834a2c05c7fc63b25ae73473fbaed851b8d6e": {
+      "source": "m6/unsupported-capability/budget-negotiation-1.txt",
+      "candidate_name": "Synthetic Unsupported Capability 1",
+      "passages": [
+        {
+          "id": "484c19579727baf512029570dd0b21b7c090f8303b9aa54fcb801f0133bc1ec9",
+          "section": "experience",
+          "text": "Coordinated scheduling at a program involving negotiating multi-year vendor budgets."
+        }
+      ]
+    },
+    "84942fee12a7c74614049472cbd0b40887b0b5738f27287bc1b31257562b967b": {
+      "source": "m6/unsupported-capability/materials-procurement-1.txt",
+      "candidate_name": "Synthetic Unsupported Capability 1",
+      "passages": [
+        {
+          "id": "331349a84ba8d0087bc2452f0eb3d18215af396afca5826ba6a5d068025bf381",
+          "section": "experience",
+          "text": "Coordinated scheduling at a program involving sourcing recycled aerospace materials."
+        }
+      ]
+    },
+    "0d988d7035d446f464a67ae6486e375bb577661b33b3dd0067c8cc1eaca88484": {
+      "source": "m6/clarification-in-ranking/duration-attachment-1.txt",
+      "candidate_name": "Synthetic Clarification In Ranking 1",
+      "passages": [
+        {
+          "id": "752184fafd51f337a20476cd475c719c41b2d391d075087a7e49323aa466ad1a",
+          "section": "experience",
+          "text": "Built Python and React integrations and deployed AWS resources."
+        }
+      ]
+    },
+    "4dfd456c660240b4d1fdbeb220aaf63a32d8437084bce63059a109a9637c933a": {
+      "source": "m6/clarification-in-ranking/nested-alternative-1.txt",
+      "candidate_name": "Synthetic Clarification In Ranking 1",
+      "passages": [
+        {
+          "id": "d0a443fde507f4178a8658f1a0155474160b5dcff1197eb59494ea9738786249",
+          "section": "experience",
+          "text": "Built Python and React integrations and deployed AWS resources."
+        }
+      ]
+    },
+    "c0fe4d416536676282818aa9aee14b43882886fd19b97f7c6fbdf946894ef4ea": {
+      "source": "m6/no-supported-or-no-relevant/relevant-denial-1.txt",
+      "candidate_name": "Synthetic No Supported Or No Relevant 1",
+      "passages": [
+        {
+          "id": "26f05e354284e3eb9ce67e6c9ad84cafcd23178555b72587e18ec21a862ac76f",
+          "section": "experience",
+          "text": "Automated production reports using a shell tool. I have never used Python."
+        }
+      ]
+    },
+    "021fdf66d3906cbd53862da60a9e3a384583c8247ce6fd2db3f613e4581883ea": {
+      "source": "m6/no-supported-or-no-relevant/all-irrelevant-1.txt",
+      "candidate_name": "Synthetic No Supported Or No Relevant 1",
+      "passages": [
+        {
+          "id": "66a877435294f94f2dfa272f1ec573d269b7603a19cef677f8a885b4e323e306",
+          "section": "experience",
+          "text": "Scheduled bicycle repair appointments."
+        }
+      ]
+    },
+    "a62874bebbe885d57d505043df263da8fb5f3ae106e3a99e6b9d10c30f1514ce": {
+      "source": "m6/no-supported-or-no-relevant/all-irrelevant-2.txt",
+      "candidate_name": "Synthetic No Supported Or No Relevant 2",
+      "passages": [
+        {
+          "id": "e152c9ecc4c9fca5b9bcf6702e025860f997ff3a8c777f1dcbf47ff3f42595c7",
+          "section": "experience",
+          "text": "Managed desk reservations."
+        }
+      ]
+    },
+    "6a95dcdd77a65b70a63aa72ccb142d021efa7bc9293989e7bef7f79f7cb90175": {
+      "source": "m6/candidate-references/conversation-1.txt",
+      "candidate_name": "Synthetic Pat North",
+      "passages": [
+        {
+          "id": "001f4ec2a76246bd0f639ffe74a3417c235e5b2a27e8871dae973346df93d7b3",
+          "section": "experience",
+          "text": "Built Python inventory checks."
+        }
+      ]
+    },
+    "e4c1c943e16e931d729f32fde2d8a73a472c26cd287dd0e4195e095821afe374": {
+      "source": "m6/candidate-references/conversation-2.txt",
+      "candidate_name": "Synthetic Pat South",
+      "passages": [
+        {
+          "id": "c7e4643a9f9b924219e70fa266623a9ddf57ee5f67ba07387338f79bb96161cf",
+          "section": "experience",
+          "text": "Built Python stock reports."
+        }
+      ]
+    },
+    "9023a54055e9d35694f8cfa1d7aa722fe8ab7feb1cc13c89ff126d38a358fd8c": {
+      "source": "m6/ranking-explanations/conversation-1.txt",
+      "candidate_name": "Synthetic Incident Lead",
+      "passages": [
+        {
+          "id": "9f163788db59c895e17e666916aca30ee09e821725a25f23e97d1fae709dde64",
+          "section": "experience",
+          "text": "Deployed AWS incident alert workloads."
+        }
+      ]
+    },
+    "2bcb4733d430a2a17378b36c1101c29544e8097dd6ec28a2dea347be85dc556c": {
+      "source": "m6/ranking-explanations/conversation-2.txt",
+      "candidate_name": "Synthetic Incident Writer",
+      "passages": [
+        {
+          "id": "f96c1e554468526f9a9147e0cd3b9ce5fcea34b34d0bb2b65c71a7733b8ea6fc",
+          "section": "experience",
+          "text": "Our team used AWS; I documented escalation rules."
+        }
+      ]
+    },
+    "7a1bf13dee5e49c89b811e14811daef50218eb9384e966e68cc2224cda9da550": {
+      "source": "m6/interview-coverage/conversation-1.txt",
+      "candidate_name": "Synthetic Pipeline Developer",
+      "passages": [
+        {
+          "id": "8d4afb7c547a0f49cde1d265d236a01cc1a8873e0b96075b609d7d5203b2c4aa",
+          "section": "experience",
+          "text": "Built Python loaders and set up PostgreSQL tables."
+        }
+      ]
+    },
+    "533ad028fef9f1d6ae0f34f35c1b8687c9fda1685c06304df579a9f36c0e3b95": {
+      "source": "m6/interview-coverage/conversation-2.txt",
+      "candidate_name": "Synthetic Export Developer",
+      "passages": [
+        {
+          "id": "6bdde807c3ef912f188411457da6afbb287ead32c389d7e14387c70e3c163d7e",
+          "section": "experience",
+          "text": "Built Python export tools. I am learning PostgreSQL."
+        }
+      ]
+    },
+    "ef313f1591588040251c164d04adc65cadbe9661b4cf472de8a18a7daa29b5b1": {
+      "source": "m6/clarification-state/conversation-1.txt",
+      "candidate_name": "Synthetic Billing Developer",
+      "passages": [
+        {
+          "id": "9d6671b10deb86eb345ee35d7c67a759cb4aad3fe822d4c87f86b2bdaf5f7145",
+          "section": "experience",
+          "text": "Built Python invoicing workflows. I have 48 months of overall experience."
+        }
+      ]
+    },
+    "bf0a2ab73c058a7442c31fad366377ca88142f1e925ed4ea8de9b27724b51eb2": {
+      "source": "m6/clarification-state/conversation-2.txt",
+      "candidate_name": "Synthetic Usage Developer",
+      "passages": [
+        {
+          "id": "618eb26c9ea8e149f75d206ca1bbbc5be196cb19a63e997d29dd8c570bbebbac",
+          "section": "experience",
+          "text": "Built Python usage exporters."
+        }
+      ]
+    },
+    "a76e13df6a39ad5c21ae26e360d1523ea45691f943c82905b4f1e2dcf3a7f179": {
+      "source": "m6/refinement-transaction/conversation-1.txt",
+      "candidate_name": "Synthetic Fulfillment Developer",
+      "passages": [
+        {
+          "id": "cbf78919e0d6c416639125554f2e9a182ae6486c5f6228885eb22c41b49fc1f6",
+          "section": "experience",
+          "text": "Built Python fulfillment APIs and deployed AWS services."
+        }
+      ]
+    },
+    "1da55de56787e670daa737532fc8ce69ba9259ce4803d52cc6a06923669b1af6": {
+      "source": "m6/refinement-transaction/conversation-2.txt",
+      "candidate_name": "Synthetic Tracking Developer",
+      "passages": [
+        {
+          "id": "021d0508fece290f3930a37246e9d65a420c19c5e40134fa79dc71e4ef940cd7",
+          "section": "experience",
+          "text": "Built Python order tracking tools."
+        }
+      ]
+    },
+    "f226ebf429e94fb0ae6f3ddcedbd1188b3a388b19fae92e4937e2fe4d8c100f3": {
+      "source": "m6/empty-and-session-reset/conversation-1.txt",
+      "candidate_name": "Synthetic Retail Developer",
+      "passages": [
+        {
+          "id": "c5319003a68b784c29afb062f9607021d9141272197f44ab5912ab9d4b92a1fb",
+          "section": "experience",
+          "text": "Built Java retail inventory services."
+        }
+      ]
+    },
+    "e72525da46885dc772c5bf558378249d1021193649c77e682e123e12c52311e1": {
+      "source": "m6/empty-and-session-reset/conversation-2.txt",
+      "candidate_name": "Synthetic Stock Developer",
+      "passages": [
+        {
+          "id": "bd588702078e145f0537553923ba13722baa27636e04bb4b18677fbfd7b48b23",
+          "section": "experience",
+          "text": "Maintained Java stock ingestion modules."
+        }
+      ]
+    }
+  }
+}

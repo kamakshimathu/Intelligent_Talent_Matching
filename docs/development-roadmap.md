@@ -112,6 +112,17 @@ M6 covers broader evaluation design, reviewed labels, and performance measuremen
 - **Required test evidence** Regression cases for each owned conversation finding in LangGraph and fallback mode, plus invalid-input, dependency-failure, and retry cases.
 - **Documentation deliverables** Supported interaction examples, ambiguity handling, and the contract for explanations and failed turns.
 
+M4A adds [shared command parsing and candidate resolution](conversation.md)
+for LangGraph and fallback. It selects from M3's returned groups by stable ID,
+name, displayed rank, ordinal or bounded top count. M4B explains matcher-owned
+ordering through recorded mandatory groups, scores, contributions and citations.
+Refinement reports observed differences between returned snapshots and the
+limits of attributing movement. M4C generates bounded interview questions from
+recorded criterion assessments, honors recognized topic restrictions, and
+reports mandatory coverage. M4D stages search and refinement updates atomically,
+keeps clarification separate, and preserves the active result on failed turns.
+Valid zero-result searches replace the active shortlist.
+
 ## M5 — Retrieval performance and index reliability
 
 - **Objective** Make retrieval measurable and keep a working index available during rebuilds and failures.

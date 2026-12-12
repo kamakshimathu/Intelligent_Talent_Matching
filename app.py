@@ -6,7 +6,7 @@ import streamlit as st
 
 from matching_agent import MatchingAgent, available_agent_tools, call_filesystem_tool
 from privacy import redact_text
-from resource_limits import DEFAULT_LIMITS, QUERY_ERRORS, query_error
+from resource_limits import DEFAULT_LIMITS, query_error
 
 
 st.set_page_config(page_title="AI Resume Matching Agent", layout="wide")
@@ -50,8 +50,10 @@ for message in st.session_state["agent_state"]["messages"]:
 
 prompt = st.chat_input("Find candidates with React and 3+ years experience",
                        max_chars=DEFAULT_LIMITS.max_interactive_query_chars)
-if prompt is not None and (error := query_error(prompt)):
-    st.error(QUERY_ERRORS[error])
+if prompt is not None and query_error(prompt):
+    state = agent.invoke(prompt, st.session_state["agent_state"])
+    st.session_state["agent_state"] = state
+    st.error(state["report"])
 elif prompt:
     with st.chat_message("user"):
         st.text(redact_text(prompt))

@@ -6,16 +6,30 @@ resume evidence for human review.
 
 from __future__ import annotations
 
-import re
 from typing import Any, Literal, TypedDict
 
 import fs_tools
 from candidate_ranking import GROUPS
+from conversation_requests import (
+    ConversationRequest,
+    Intent,
+    SelectionError,
+    parse_request,
+    select_candidates,
+)
+from interview_questions import build_interview, format_interview
 from job_matcher import (
     DEFAULT_TOP_K_CANDIDATES,
     match_job_description,
 )
-from privacy import redact_text
+from privacy import bounded_excerpt, redact_text, source_reference
+from ranking_explanations import (
+    candidate_details,
+    describe_rank,
+    explain_order,
+    ranking_changes,
+    search_snapshot,
+)
 from requirements_model import Requirements, parse_requirements, refine_requirements
 from resource_limits import (
     DEFAULT_LIMITS,
@@ -43,14 +57,8 @@ except ImportError:  # pragma: no cover - keeps deterministic tests runnable
     LANGGRAPH_AVAILABLE = False
 
 
-Intent = Literal[
-    "SEARCH",
-    "REFINE_REQUIREMENTS",
-    "COMPARE",
-    "EXPLAIN_RANKING",
-    "INTERVIEW_QUESTIONS",
-    "EXIT",
-]
+TurnOutcome = Literal["search_results", "search_empty", "clarification_required", "invalid_request",
+                      "technical_failure", "completed"]
 
 
 class AgentState(TypedDict, total=False):
@@ -58,6 +66,7 @@ class AgentState(TypedDict, total=False):
     raw_query: str
     job_description: str
     requirements: dict[str, Any]
+    pending_requirements: dict[str, Any]
     requirements_for_clarification: list[str]
     unresolved_requirements: list[dict]
     candidate_ranking: dict[str, Any]
@@ -67,9 +76,13 @@ class AgentState(TypedDict, total=False):
     report: str
     human_feedback: str
     ranking_changes: list[str]
-    current_intent: Intent
+    last_successful_search: dict[str, Any]
+    current_intent: Intent | None
+    turn_outcome: TurnOutcome | None
+    request: ConversationRequest
     comparison: dict[str, Any]
     interview_questions: list[str]
+    interview_plan: dict[str, Any]
     ranking_explanation: str
     error: str | None
 
@@ -81,19 +94,16 @@ def extract_requirements(jd: str) -> dict[str, Any]:
 
 def compare_candidates(candidate_ids: list[str], state: AgentState | None = None) -> dict[str, Any]:
     """Compare selected candidates from the current shortlist."""
-    shortlist = _returned_candidates(state or {})
-    if not shortlist:
-        return {"success": False, "message": "Run a search before comparing candidates."}
+    try:
+        selected = select_candidates(_returned_candidates(state or {}), tuple(candidate_ids))
+    except SelectionError as exc:
+        return {"success": False, "message": str(exc)}
+    return _compare_selected(selected)
 
-    selected = _resolve_candidates(candidate_ids, shortlist)
-    if not selected:
-        return {
-            "success": False,
-            "message": "No requested candidates were found in the current shortlist.",
-        }
 
+def _compare_selected(selected: list[dict]) -> dict:
     comparison_rows = [_comparison_row(candidate) for candidate in selected]
-    explanation = _compare_explanation(selected)
+    explanation = explain_order(selected) if len(selected) > 1 else "Only one candidate was selected."
     return {"success": True, "candidates": comparison_rows, "explanation": explanation}
 
 
@@ -101,42 +111,14 @@ def generate_interview_questions(
     candidate_id: str, state: AgentState | None = None
 ) -> list[str]:
     """Generate candidate-specific screening questions from actual evidence."""
-    shortlist = _returned_candidates(state or {})
-    candidate = _resolve_candidate(candidate_id, shortlist)
-    if not candidate:
-        return ["Run a search first, or choose a candidate from the current shortlist."]
-
-    questions = []
-    for skill in candidate.get("matched_must_haves", [])[:3]:
-        questions.append(
-            f"Describe a recent project where you used {skill}. What was your specific contribution?"
-        )
-    for skill in candidate.get("missing_must_haves", [])[:3]:
-        questions.append(
-            f"The resume has limited evidence for {skill}. What hands-on experience do you have with it?"
-        )
-    if candidate.get("experience_years"):
-        questions.append(
-            "Walk through the dates and responsibilities of the roles cited as experience."
-        )
-    for skill in candidate.get("matched_nice_to_haves", [])[:2]:
-        questions.append(
-            f"How have you applied {skill}, and what tradeoffs did you handle?"
-        )
-
-    fallback_questions = [
-        "Which resume project best demonstrates your fit for this role, and what measurable outcome did you deliver?",
-        "Describe a technical decision from your recent work that you would make differently now.",
-        "What part of the role requirements would require the most ramp-up for you?",
-        "How do you validate quality when shipping changes in a production system?",
-        "Tell me about a cross-functional collaboration where you clarified ambiguous requirements.",
-    ]
-    for question in fallback_questions:
-        if len(questions) >= 5:
-            break
-        if question not in questions:
-            questions.append(question)
-    return questions[:7]
+    state = state or {}
+    try:
+        selected = select_candidates(_returned_candidates(state), (candidate_id,) if candidate_id else (),
+                                     default_count=1)
+    except SelectionError as exc:
+        return [str(exc)]
+    plan = build_interview(selected[0], _state_requirements(state))
+    return [entry["text"] for entry in plan["questions"]]
 
 
 AGENT_TOOLS = {
@@ -167,45 +149,63 @@ class MatchingAgent:
     def initial_state(self) -> AgentState:
         return {
             "messages": [],
-            "raw_query": "",
             "job_description": "",
             "requirements": Requirements().to_payload(),
-            "requirements_for_clarification": [],
-            "unresolved_requirements": [],
+            "pending_requirements": {},
             "candidate_ranking": {},
             "candidate_shortlist": [],
             "previous_candidate_shortlist": [],
             "deep_analysis": [],
-            "report": "",
-            "human_feedback": "",
-            "ranking_changes": [],
-            "current_intent": "SEARCH",
-            "error": None,
+            "last_successful_search": {},
+            **_turn_fields(),
         }
 
     def invoke(self, user_input: str, state: AgentState | None = None) -> AgentState:
-        state = state or self.initial_state()
-        state = {**state}
+        turn: AgentState = {**(state or self.initial_state()), **_turn_fields()}
+        turn.pop("request", None)
         if error := query_error(user_input, self._limits):
-            message = QUERY_ERRORS[error]
-            return {**state, "error": message, "report": message}
-        state["raw_query"] = user_input
-        state["human_feedback"] = user_input
-        state["messages"] = state.get("messages", []) + [
-            {"role": "user", "content": redact_text(user_input)}
-        ]
-        if self.graph is None:
-            state = _run_without_langgraph(state)
-        else:
-            state = self.graph.invoke(state)
+            return _turn_failure(turn, QUERY_ERRORS[error], "invalid_request")
+        turn["raw_query"] = user_input
+        turn["human_feedback"] = user_input
+        turn["messages"] = turn.get("messages", []) + [{"role": "user", "content": redact_text(user_input)}]
+        try:
+            response = _run_without_langgraph({**turn}) if self.graph is None else self.graph.invoke({**turn})
+        except Exception:
+            response = _turn_failure(turn, "The conversation could not be completed.", "technical_failure")
+        response.pop("request", None)
         for field in ("raw_query", "human_feedback", "job_description", "report"):
-            if field in state:
-                state[field] = redact_text(state[field])
-        state["requirements"] = _state_requirements(state).redacted().to_payload()
-        state["messages"] = state.get("messages", []) + [
-            {"role": "assistant", "content": state.get("report", "")}
-        ]
-        return state
+            if field in response:
+                response[field] = redact_text(response[field])
+        response["messages"] = response.get("messages", []) + [
+            {"role": "assistant", "content": response["report"]}]
+        return response
+
+
+def _turn_fields() -> AgentState:
+    return {
+        "raw_query": "", "human_feedback": "", "current_intent": None, "turn_outcome": None,
+        "report": "", "error": None, "comparison": {}, "ranking_explanation": "",
+        "interview_questions": [], "interview_plan": {}, "ranking_changes": [],
+        "requirements_for_clarification": [], "unresolved_requirements": [],
+    }
+
+
+def _has_active_search(state: AgentState) -> bool:
+    return bool(state.get("last_successful_search") or state.get("candidate_shortlist")
+                or state.get("candidate_ranking", {}).get("status") in {"ranked", "empty"})
+
+
+def _active_notice(state: AgentState) -> str:
+    return "\nThe previous successful search results remain active." if _has_active_search(state) else ""
+
+
+def _turn_failure(state: AgentState, message: str, outcome: TurnOutcome) -> AgentState:
+    return {**state, "turn_outcome": outcome, "error": message, "report": message + _active_notice(state)}
+
+
+def _selection_scope(state: AgentState) -> str:
+    return ("\nThis uses the last successful search. The pending requirements still need clarification."
+            if state.get("pending_requirements") else "")
 
 
 def _build_graph():
@@ -214,15 +214,11 @@ def _build_graph():
 
     graph = StateGraph(AgentState)
     graph.add_node("intent", _intent_node)
-    graph.add_node("parse_jd", _parse_jd_node)
-    graph.add_node("extract_requirements", _extract_requirements_node)
-    graph.add_node("search_resumes", _search_resumes_node)
-    graph.add_node("deep_analysis", _deep_analysis_node)
-    graph.add_node("generate_report", _generate_report_node)
-    graph.add_node("human_feedback", _human_feedback_node)
+    graph.add_node("search_turn", _search_turn_node)
     graph.add_node("compare_candidates", _compare_node)
     graph.add_node("explain_ranking", _explain_ranking_node)
     graph.add_node("interview_questions", _interview_questions_node)
+    graph.add_node("clarify_request", _clarify_request_node)
     graph.add_node("exit", _exit_node)
 
     graph.add_edge(START, "intent")
@@ -230,27 +226,19 @@ def _build_graph():
         "intent",
         _route_from_intent,
         {
-            "search": "parse_jd",
-            "refine": "extract_requirements",
+            "search": "search_turn",
             "compare": "compare_candidates",
             "explain": "explain_ranking",
             "interview": "interview_questions",
+            "clarify": "clarify_request",
             "end": "exit",
         },
     )
-    graph.add_edge("parse_jd", "extract_requirements")
-    graph.add_edge("extract_requirements", "search_resumes")
-    graph.add_edge("search_resumes", "deep_analysis")
-    graph.add_edge("deep_analysis", "generate_report")
-    graph.add_edge("generate_report", "human_feedback")
-    graph.add_conditional_edges(
-        "human_feedback",
-        lambda state: "end" if state.get("current_intent") == "EXIT" else "end",
-        {"end": END},
-    )
+    graph.add_edge("search_turn", END)
     graph.add_edge("compare_candidates", END)
     graph.add_edge("explain_ranking", END)
     graph.add_edge("interview_questions", END)
+    graph.add_edge("clarify_request", END)
     graph.add_edge("exit", END)
     return graph.compile()
 
@@ -258,62 +246,41 @@ def _build_graph():
 def _run_without_langgraph(state: AgentState) -> AgentState:
     state = _intent_node(state)
     route = _route_from_intent(state)
-    if route in {"search", "refine"}:
-        if route == "search":
-            state = _parse_jd_node(state)
-        state = _extract_requirements_node(state)
-        state = _search_resumes_node(state)
-        state = _deep_analysis_node(state)
-        state = _generate_report_node(state)
-        return _human_feedback_node(state)
+    if route == "search":
+        return _search_turn_node(state)
     if route == "compare":
         return _compare_node(state)
     if route == "explain":
         return _explain_ranking_node(state)
     if route == "interview":
         return _interview_questions_node(state)
-    state["report"] = "Goodbye."
-    return state
+    if route == "clarify":
+        return _clarify_request_node(state)
+    return _exit_node(state)
 
 
 def _intent_node(state: AgentState) -> AgentState:
-    query = state.get("raw_query", "")
-    state["current_intent"] = detect_intent(query)
+    request = parse_request(state.get("raw_query", ""))
+    state["request"] = request
+    state["current_intent"] = request.intent
     return state
 
 
 def detect_intent(query: str) -> Intent:
-    text = (query or "").strip().lower()
-    if text in {"exit", "quit", "done", "accept"}:
-        return "EXIT"
-    if re.search(r"\b(compare|side by side)\b", text):
-        return "COMPARE"
-    if re.search(r"\b(interview|screening question|questions)\b", text):
-        return "INTERVIEW_QUESTIONS"
-    if re.search(r"\bwhy\b.*\brank(?:ed)?\b|\brank higher\b", text):
-        return "EXPLAIN_RANKING"
-    if re.search(
-        r"\b(mandatory|required|must have|optional|nice to have|preferred|actually|make|should be)\b",
-        text,
-    ) and not re.search(r"\b(find|search|candidates|looking for)\b", text):
-        return "REFINE_REQUIREMENTS"
-    return "SEARCH"
+    return parse_request(query).intent
 
 
 def _route_from_intent(state: AgentState) -> str:
+    if state["request"].issue:
+        return "clarify"
     return {
         "SEARCH": "search",
-        "REFINE_REQUIREMENTS": "refine",
+        "REFINE_REQUIREMENTS": "search",
         "COMPARE": "compare",
         "EXPLAIN_RANKING": "explain",
         "INTERVIEW_QUESTIONS": "interview",
         "EXIT": "end",
     }[state.get("current_intent", "SEARCH")]
-
-
-def _parse_jd_node(state: AgentState) -> AgentState:
-    state["job_description"] = state.get("raw_query", "")
-    return state
 
 
 def _state_requirements(state: AgentState) -> Requirements:
@@ -324,57 +291,86 @@ def _state_requirements(state: AgentState) -> Requirements:
     return parse_requirements(state.get("job_description", ""))
 
 
-def _extract_requirements_node(state: AgentState) -> AgentState:
-    intent = state.get("current_intent", "SEARCH")
-    query = state.get("raw_query", "")
-    if intent == "REFINE_REQUIREMENTS":
-        current = _state_requirements(state)
-        requirements = refine_requirements(current, query) if current.original_text else parse_requirements(
-            query, source="refinement"
-        )
+def _search_turn_node(state: AgentState) -> AgentState:
+    """Stage the proposed search and commit only a complete, valid outcome."""
+    try:
+        return _stage_search(state)
+    except Exception:
+        return _turn_failure(state, "The search could not be completed.", "technical_failure")
+
+
+def _stage_search(state: AgentState) -> AgentState:
+    raw = state["raw_query"]
+    refining = state["current_intent"] == "REFINE_REQUIREMENTS"
+    if refining:
+        pending = state.get("pending_requirements")
+        current = Requirements.from_payload(pending) if pending else _state_requirements(state)
+        requirements = (refine_requirements(current, raw) if current.items or current.original_text
+                        else parse_requirements(raw, source="refinement"))
     else:
-        requirements = parse_requirements(state.get("job_description", query))
-    state["requirements"] = requirements.to_payload()
-    state["job_description"] = _requirements_to_query(requirements)
-    if not state["job_description"]:
-        state["job_description"] = query
-    return state
+        requirements = parse_requirements(raw)
+    query = (_requirements_to_query(requirements) or raw).strip()
+    result = match_job_description(query, top_k_candidates=DEFAULT_TOP_K_CANDIDATES, retrieval_k=40,
+                                   requirements=requirements)
+    ranking = result.get("ranking", {})
+    status = ranking.get("status")
+    error = (result.get("error") or {}).get("code")
+    # The matcher uses the same legacy error code for zero hits and unusable hits.
+    empty = (error == "no_matching_candidates" and ranking.get("retrieved_chunks") == 0
+             and status in {"empty", "clarification_required"})
+    if (result.get("success") is not True or error) and not empty:
+        if error in {"invalid_input", "empty_job_description", "resource_limit_exceeded"}:
+            return _turn_failure(state, "The proposed search is invalid or exceeds the configured limits.", "invalid_request")
+        message = {
+            "missing_chroma_database": "The resume index is unavailable.",
+            "retrieval_failure": "Resume evidence could not be retrieved.",
+        }.get(error, "The search could not be completed.")
+        return _turn_failure(state, message, "technical_failure")
+
+    safe_requirements = requirements.redacted()
+    labels = result.get("requirements_for_clarification", [])
+    if status == "clarification_required" or labels:
+        return _pending_search(state, safe_requirements, labels, result.get("unresolved_requirements", []))
+    if status not in (None, "ranked", "empty"):
+        return _turn_failure(state, "The search did not return a complete assessment.", "technical_failure")
+    return _commit_search(state, safe_requirements, redact_text(query), ranking, result.get("top_matches", []))
 
 
-def _search_resumes_node(state: AgentState) -> AgentState:
-    query = state.get("job_description", "").strip()
-    state["previous_candidate_shortlist"] = state.get("candidate_shortlist", [])
-    state["requirements_for_clarification"] = []
-    state["unresolved_requirements"] = []
-    state["candidate_ranking"] = {}
-    state["ranking_changes"] = []
-    if not query:
-        state["error"] = "Enter a job description or refinement before searching."
-        state["candidate_shortlist"] = []
-        return state
+def _pending_search(state: AgentState, requirements: Requirements, labels: list[str], unresolved: list[dict]) -> AgentState:
+    payload = requirements.to_payload()
+    labels = [bounded_excerpt(label, 160) for label in labels]
+    details = [{
+        **{key: bounded_excerpt(row[key], 400) for key in ("identifier", "label", "status", "wording", "explanation")
+           if isinstance(row.get(key), str)},
+        "interpretations": [bounded_excerpt(text, 240) for text in row.get("interpretations", ())],
+    } for row in unresolved]
+    preview = format_report({"requirements": payload, "requirements_for_clarification": labels,
+                             "unresolved_requirements": details}) if labels else "Clarify the proposed requirements before scoring."
+    heading = "Pending requirements. These criteria have no active assessment."
+    return {**state, "pending_requirements": payload, "requirements_for_clarification": labels,
+            "unresolved_requirements": details, "turn_outcome": "clarification_required",
+            "report": heading + "\n" + preview + _active_notice(state)}
 
-    requirements = _state_requirements(state)
-    result = match_job_description(
-        query,
-        top_k_candidates=DEFAULT_TOP_K_CANDIDATES,
-        retrieval_k=40,
-        requirements=requirements,
-    )
-    state["candidate_ranking"] = result.get("ranking", {})
-    state["requirements_for_clarification"] = result.get("requirements_for_clarification", [])
-    state["unresolved_requirements"] = result.get("unresolved_requirements", [])
-    if not result.get("success"):
-        state["error"] = result.get("message") or "Resume search failed."
-        state["candidate_shortlist"] = []
-        return state
 
-    state["candidate_shortlist"] = [
-        _enrich_candidate(candidate, index)
-        for index, candidate in enumerate(result.get("top_matches", []), start=1)
-    ]
-    state["ranking_changes"] = _ranking_changes(state["previous_candidate_shortlist"], state["candidate_shortlist"])
-    state["error"] = None
-    return state
+def _commit_search(state: AgentState, requirements: Requirements, query: str, ranking: dict, matches: list[dict]) -> AgentState:
+    shortlist = [_enrich_candidate(row, index) for index, row in enumerate(matches, start=1)]
+    next_state: AgentState = {
+        **state, "job_description": query, "requirements": requirements.to_payload(), "pending_requirements": {},
+        "candidate_ranking": ranking, "candidate_shortlist": shortlist,
+        "previous_candidate_shortlist": state.get("candidate_shortlist", []),
+        "deep_analysis": [_deep_analysis(row) for row in shortlist],
+    }
+    rows = _returned_candidates(next_state)
+    status = ranking.get("status")
+    if (status == "ranked" and (not rows or not shortlist)) or (status == "empty" and (rows or shortlist)):
+        raise ValueError("Inconsistent search ranking and results.")
+    snapshot = search_snapshot(rows, requirements)
+    if (previous := state.get("last_successful_search")) and state["current_intent"] == "REFINE_REQUIREMENTS":
+        next_state["ranking_changes"] = ranking_changes(previous, snapshot)
+    next_state["last_successful_search"] = snapshot
+    next_state["turn_outcome"] = "search_results" if rows else "search_empty"
+    next_state["report"] = format_report(next_state)
+    return next_state
 
 
 def _returned_candidates(state: AgentState) -> list[dict[str, Any]]:
@@ -384,51 +380,65 @@ def _returned_candidates(state: AgentState) -> list[dict[str, Any]]:
     return state.get("candidate_shortlist", [])
 
 
-def _deep_analysis_node(state: AgentState) -> AgentState:
-    state["deep_analysis"] = [
-        _deep_analysis(candidate) for candidate in state.get("candidate_shortlist", [])
-    ]
-    return state
-
-
-def _generate_report_node(state: AgentState) -> AgentState:
-    if state.get("error"):
-        state["report"] = state["error"] or "Unable to complete the request."
-        return state
-    state["report"] = format_report(state)
-    return state
-
-
-def _human_feedback_node(state: AgentState) -> AgentState:
-    return state
-
-
 def _compare_node(state: AgentState) -> AgentState:
-    ids = _candidate_ids_from_query(state.get("raw_query", ""), state)
-    state["comparison"] = compare_candidates(ids, state)
-    state["report"] = format_comparison(state["comparison"])
+    try:
+        selected = _request_candidates(state, default_count=3)
+        if len(selected) < 2:
+            raise SelectionError("Choose at least two different candidates to compare.")
+        state["comparison"] = _compare_selected(selected)
+    except SelectionError as exc:
+        return _turn_failure({**state, "comparison": {"success": False, "message": str(exc)}}, str(exc), "invalid_request")
+    state["turn_outcome"] = "completed"
+    state["report"] = format_comparison(state["comparison"]) + _selection_scope(state)
     return state
 
 
 def _explain_ranking_node(state: AgentState) -> AgentState:
-    names = _names_from_ranking_query(state.get("raw_query", ""))
-    state["ranking_explanation"] = explain_ranking(names, state)
-    state["report"] = state["ranking_explanation"]
+    try:
+        selected = _request_candidates(state, default_count=2)
+        if state["request"].comparative and len(selected) < 2:
+            raise SelectionError("Choose two different candidates for a comparative ranking explanation.")
+    except SelectionError as exc:
+        return _turn_failure(state, str(exc), "invalid_request")
+    state["ranking_explanation"] = _explain_selected(selected)
+    state["turn_outcome"] = "completed"
+    state["report"] = state["ranking_explanation"] + _selection_scope(state)
     return state
 
 
 def _interview_questions_node(state: AgentState) -> AgentState:
-    candidate_id = _candidate_id_for_questions(state.get("raw_query", ""), state)
-    questions = generate_interview_questions(candidate_id, state)
-    state["interview_questions"] = questions
-    state["report"] = "Interview questions\n" + "\n".join(
-        f"{index}. {question}" for index, question in enumerate(questions, start=1)
-    )
+    request = state["request"]
+    try:
+        selected = _request_candidates(state, default_count=1)
+        if len(selected) != 1:
+            raise SelectionError("Choose one candidate for the interview questions.")
+    except SelectionError as exc:
+        return _turn_failure(state, str(exc), "invalid_request")
+    candidate = selected[0]
+    plan = build_interview(candidate, _state_requirements(state), request.question_count, request.topics)
+    state["interview_plan"] = plan
+    state["interview_questions"] = [entry["text"] for entry in plan["questions"]]
+    state["turn_outcome"] = "completed"
+    state["report"] = format_interview(candidate, plan) + _selection_scope(state)
     return state
+
+
+def _request_candidates(state: AgentState, *, default_count: int) -> list[dict]:
+    request = state["request"]
+    rows = _returned_candidates(state)
+    if not rows and _has_active_search(state):
+        raise SelectionError("The active search returned no candidates.")
+    return select_candidates(rows, request.references, top_count=request.top_count,
+                             default_count=default_count)
+
+
+def _clarify_request_node(state: AgentState) -> AgentState:
+    return _turn_failure(state, state["request"].issue or "Clarify your request.", "invalid_request")
 
 
 def _exit_node(state: AgentState) -> AgentState:
     state["report"] = "Goodbye."
+    state["turn_outcome"] = "completed"
     return state
 
 
@@ -488,10 +498,12 @@ def format_report(state: AgentState) -> str:
     if changes:
         lines.extend(["", "Ranking changes"])
         lines.extend(f"- {change}" for change in changes[:5])
+        if len(changes) > 5:
+            lines.append(f"- {len(changes) - 5} more changes in the returned results.")
 
     if not candidates:
         if not state.get("requirements_for_clarification"):
-            lines.extend(["", "No candidates matched the current search."])
+            lines.extend(["", "No candidates were returned for this search."])
         return "\n".join(lines)
 
     ranking = state.get("candidate_ranking", {})
@@ -541,46 +553,26 @@ def format_comparison(comparison: dict[str, Any]) -> str:
         lines.append(
             f"- {row['candidate_name']}: rank #{row['rank']}, {_score_text(row['score'])}"
         )
-        lines.append(f"  Evidence: {row['evidence_review']['status']} | Source: {row['resume_path']}")
-        lines.append(f"  Strengths: {_join(row['strengths']) or 'none'}")
-        lines.append(f"  Gaps: {_join(row['gaps']) or 'none'}")
+        lines.append(f"  Source: {row['resume_path']}")
+        lines.extend(f"  {detail}" for detail in row.get("assessment_details", ()))
     lines.append("")
     lines.append(comparison.get("explanation", ""))
     return "\n".join(lines)
 
 
 def explain_ranking(names: list[str], state: AgentState) -> str:
-    shortlist = _returned_candidates(state)
-    if len(shortlist) < 2:
-        return "Run a search first so I have candidates to explain."
-    selected = _resolve_candidates(names, shortlist) if names else shortlist[:2]
+    try:
+        return _explain_selected(select_candidates(_returned_candidates(state), tuple(names)))
+    except SelectionError as exc:
+        return str(exc)
+
+
+def _explain_selected(selected: list[dict]) -> str:
+    if len(selected) == 1:
+        return describe_rank(selected[0])
     if len(selected) < 2:
-        return "I could not find both candidates in the current shortlist."
-    first, second = sorted(selected[:2], key=lambda item: item["rank"])
-    parts = [
-        f"{first['candidate_name']} ranks higher than {second['candidate_name']} because:"
-    ]
-    if first.get("eligible") != second.get("eligible"):
-        parts.append(
-            f"- Requirement checks differ: {first['candidate_name']} "
-            f"{'passed' if first.get('eligible') else 'was flagged for review'}, while "
-            f"{second['candidate_name']} {'passed' if second.get('eligible') else 'was flagged for review'}."
-        )
-    if first.get("match_score") != second.get("match_score"):
-        parts.append(
-            f"- Score: {first['candidate_name']} has {_score_text(first['match_score'])}, "
-            f"and {second['candidate_name']} has {_score_text(second['match_score'])}."
-        )
-    elif first.get("group") and first.get("group") == second.get("group"):
-        parts.append("- Stable candidate identifiers break score ties within this group.")
-    if second.get("missing_must_haves"):
-        parts.append(
-            f"- {second['candidate_name']}'s resume is missing evidence for "
-            f"{_join(second.get('missing_must_haves', []))}."
-        )
-    parts.append(f"- Evidence for {first['candidate_name']}: {first.get('reasoning', '')}")
-    parts.append(f"- Evidence for {second['candidate_name']}: {second.get('reasoning', '')}")
-    return "\n".join(parts)
+        return "Choose two different candidates for a comparative ranking explanation."
+    return explain_order(selected) + "\n\n" + "\n\n".join(describe_rank(row) for row in selected)
 
 
 def _comparison_row(candidate: dict[str, Any]) -> dict[str, Any]:
@@ -588,7 +580,7 @@ def _comparison_row(candidate: dict[str, Any]) -> dict[str, Any]:
         "candidate_id": candidate.get("candidate_id"),
         "group": candidate.get("group"),
         "candidate_name": candidate.get("candidate_name"),
-        "resume_path": candidate.get("resume_path"),
+        "resume_path": source_reference(candidate.get("resume_path") or ""),
         "evidence_review": candidate.get("evidence_review"),
         "rank": candidate.get("rank"),
         "score": candidate.get("match_score"),
@@ -598,19 +590,8 @@ def _comparison_row(candidate: dict[str, Any]) -> dict[str, Any]:
         "eligibility": candidate.get("eligible", False),
         "strengths": candidate.get("strengths", []),
         "gaps": candidate.get("gaps", []),
+        "assessment_details": candidate_details(candidate),
     }
-
-
-def _compare_explanation(candidates: list[dict[str, Any]]) -> str:
-    ordered = sorted(candidates, key=lambda item: item.get("rank", 999))
-    if len(ordered) < 2:
-        return "Only one candidate was selected."
-    first, second = ordered[0], ordered[1]
-    return (
-        f"{first['candidate_name']} ranks ahead of {second['candidate_name']} due to "
-        f"rank #{first['rank']} vs #{second['rank']}, {_score_text(first['match_score'])} vs "
-        f"{_score_text(second['match_score'])}."
-    )
 
 
 def _requirements_to_query(requirements: Requirements) -> str:
@@ -628,106 +609,6 @@ def _requirements_to_query(requirements: Requirements) -> str:
     parts.extend(groups)
     parts.extend(item.original_text for item in requirements.active_items if item.subject)
     return ". ".join(parts) or ""
-
-
-def _resolve_candidates(ids: list[str], shortlist: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    if not ids:
-        return shortlist[:2]
-    selected = []
-    for candidate_id in ids:
-        candidate = _resolve_candidate(candidate_id, shortlist)
-        if candidate and candidate not in selected:
-            selected.append(candidate)
-    return selected
-
-
-def _resolve_candidate(candidate_id: str, shortlist: list[dict[str, Any]]) -> dict[str, Any] | None:
-    if not shortlist:
-        return None
-    text = (candidate_id or "").strip().lower()
-    if text in {"", "top", "top candidate", "first"}:
-        return shortlist[0]
-    for candidate in shortlist:
-        if text == candidate.get("candidate_id"):
-            return candidate
-    rank_match = re.search(r"\b(?:#|rank\s*)?(\d+)\b", text)
-    if rank_match:
-        index = _bounded_count(rank_match.group(1), len(shortlist) + 1) - 1
-        if 0 <= index < len(shortlist):
-            return shortlist[index]
-    matches = [candidate for candidate in shortlist
-               if text in candidate.get("candidate_name", "").lower() or text in candidate.get("resume_path", "").lower()]
-    return matches[0] if len(matches) == 1 else None
-
-
-def _bounded_count(digits: str, cap: int) -> int:
-    value = 0
-    for digit in digits:
-        value = value * 10 + int(digit)
-        if value >= cap:
-            return cap
-    return value
-
-
-def _candidate_ids_from_query(query: str, state: AgentState) -> list[str]:
-    match = re.search(r"\btop\s+(\d+)\b", query or "", re.IGNORECASE)
-    if match:
-        count = _bounded_count(match.group(1), len(state.get("candidate_shortlist", [])))
-        return [str(index) for index in range(1, count + 1)]
-    names = _names_from_ranking_query(query)
-    return names or [str(index) for index in range(1, min(3, len(state.get("candidate_shortlist", []))) + 1)]
-
-
-def _candidate_id_for_questions(query: str, state: AgentState) -> str:
-    if re.search(r"\btop\b|\bfirst\b", query or "", re.IGNORECASE):
-        return "top"
-    names = _names_from_ranking_query(query)
-    return names[0] if names else "top"
-
-
-def _names_from_ranking_query(query: str) -> list[str]:
-    ranking_match = re.search(
-        r"why\s+did\s+(.+?)\s+rank(?:ed)?\s+higher\s+than\s+(.+?)\??$",
-        query or "",
-        flags=re.IGNORECASE,
-    )
-    if ranking_match:
-        return [
-            ranking_match.group(1).strip(" ?.,"),
-            ranking_match.group(2).strip(" ?.,"),
-        ]
-    clean = re.sub(r"\bwhy\b|\bdid\b|\brank(?:ed)?\b|\bhigher\b|\bthan\b|\bcompare\b", " ", query or "", flags=re.IGNORECASE)
-    candidates = [part.strip(" ?.,") for part in re.split(r"\band\b|,| vs | versus ", clean, flags=re.IGNORECASE)]
-    return [candidate for candidate in candidates if len(candidate.split()) >= 2]
-
-
-def _ranking_changes(previous: list[dict[str, Any]], current: list[dict[str, Any]]) -> list[str]:
-    if not previous:
-        return []
-    old_ranks = {candidate["candidate_id"]: candidate.get("rank", index)
-                 for index, candidate in enumerate(previous, start=1) if candidate.get("candidate_id")}
-    changes = []
-    for candidate in current:
-        name = candidate["candidate_name"]
-        identifier = candidate.get("candidate_id")
-        if identifier not in old_ranks:
-            continue
-        old_rank = old_ranks[identifier]
-        new_rank = candidate["rank"]
-        if old_rank == new_rank:
-            continue
-        direction = "moved up" if new_rank < old_rank else "moved down"
-        reason = _movement_reason(candidate)
-        changes.append(f"{name} {direction} from #{old_rank} to #{new_rank} because {reason}.")
-    return changes
-
-
-def _movement_reason(candidate: dict[str, Any]) -> str:
-    if candidate.get("missing_must_haves"):
-        return "missing must-have evidence for " + _join(candidate["missing_must_haves"])
-    if candidate.get("matched_must_haves"):
-        return "the updated must-have evidence includes " + _join(candidate["matched_must_haves"])
-    return "the deterministic score and eligibility changed relative to the updated requirements"
 
 
 def _strengths(candidate: dict[str, Any]) -> list[str]:

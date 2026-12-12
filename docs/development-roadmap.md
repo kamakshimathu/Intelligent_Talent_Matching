@@ -134,6 +134,14 @@ Valid zero-result searches replace the active shortlist.
 - **Required test evidence** Constructor lifecycle and invalidation checks, fixed-corpus retrieval probes, cold and warm latency measurements, and isolated index integration tests for interrupted builds, wrong collection or model, and concurrent reads.
 - **Documentation deliverables** Index manifest, isolated rebuild and rollback instructions, and performance measurement protocol. The M3G.1 diagnostic found the qualifying C11 passage at chunk rank 51 with a test retrieval depth of 40. Retain that case as a coverage probe.
 
+M5A establishes the [offline performance and retrieval coverage baseline](retrieval-performance.md).
+It reproduces C11 as a passage retrieval gap in an already discovered document.
+M5B retains one pinned query encoder per process and keeps full index
+validation on each request. M5C adopts bounded single-gap expansion after
+recovering C11 with unchanged discovery, semantic scoring, and historical
+per-job recall. The depth-only controls remain reproducible, and the
+index lifecycle probes use temporary roots.
+
 ## M6 — Evaluation engineering
 
 - **Objective** Measure retrieval, relevance ranking, eligibility, and conversation independently with reproducible quality gates.

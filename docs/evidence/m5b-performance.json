@@ -1,0 +1,4108 @@
+{
+  "schema_version": 1,
+  "started_utc": "2026-12-12T16:55:11.197962+00:00",
+  "assessment_reference_date": "2026-12-12",
+  "source_commit": "07cfd76890b9b07371cb0ea76658875ba94b045a",
+  "source_sha256_lf": {
+    "vector_store.py": "7fd59984a39e750796e8e84b8c0d8d1767e5dd29b629faf50f42f2d951bfc7dc",
+    "job_matcher.py": "ee7078d5183559674ca67d4d6a48a1e2041a5d997219da0b47c383de34e1f09f",
+    "scripts/benchmark_retrieval.py": "af04e9acd5ae5df39bf820eea7cc927bf5afadc8838ce6a520d4376a3fc3cb05",
+    "scripts/benchmark_resource_reuse.py": "f0f3ca21eba948001d336ce2a342712edd7905bcb99d2d2bb8034fd34f502414"
+  },
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "os_version": "10.0.26300",
+    "architecture": "AMD64",
+    "python": "3.11.9",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "logical_cores": 20,
+    "ram_total_bytes": 16849256448,
+    "ram_available_bytes": 1759113216,
+    "sqlite": "3.45.1",
+    "packages": {
+      "faiss-cpu": "1.16.1",
+      "numpy": "2.4.6",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.3.0",
+      "transformers": "5.27.0",
+      "huggingface-hub": "2.7.0",
+      "langchain-huggingface": "1.3.0",
+      "langgraph": "1.3.2",
+      "streamlit": "1.68.0"
+    },
+    "execution": "CPU",
+    "offline": true
+  },
+  "m5a_baseline_sha256": "51004086361cd3e9847abd75a541ce1921e8ba91a59c84e1864d8f9acf868f8c",
+  "m5a_environment_differences": {},
+  "index": {
+    "schema_version": 1,
+    "backend": "faiss-cpu/IndexFlatL2",
+    "backend_version": "1.16.1",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "dimensions": 384,
+    "distance_metric": "squared_l2",
+    "normalization": "model_default_no_additional_normalization",
+    "document_count": 36,
+    "chunk_count": 180,
+    "vector_count": 180,
+    "generation_id": "564d7aca839f4da8aab73e8211086268",
+    "sha256": {
+      "metadata.sqlite3": "754663b62c805387145327c5dc59542d0e13513c19c7834ab1def16859607ac1",
+      "vectors.f32": "c0373fcaeb46153eed9828149764949f31b641eb7f424e76f331e19ac72f43ef"
+    }
+  },
+  "index_sha256_before_and_after": {
+    "CURRENT": "cd2f543ab63631ca8270a9552073df45ac3fa281d74c804e202d3ab00f3c22dc",
+    "manifest.json": "52e8243ba0608f0699820be06de160be2ef4ed337d14148369bc8a9b755545ed",
+    "metadata.sqlite3": "754663b62c805387145327c5dc59542d0e13513c19c7834ab1def16859607ac1",
+    "vectors.f32": "c0373fcaeb46153eed9828149764949f31b641eb7f424e76f331e19ac72f43ef"
+  },
+  "policy": "2.0",
+  "configuration": {
+    "retrieval_default": 40,
+    "candidate_default": 10,
+    "max_retrieval_chunks": 1000,
+    "depths": [
+      20,
+      40,
+      50,
+      60,
+      80,
+      100
+    ]
+  },
+  "methodology": "Serial M5A matcher boundaries, controlled uncached and encoder-reuse subprocesses, same fixed query sequence per mode. Encoder acquisition includes construction when it occurs. Index validation and construction are per search in both paths.",
+  "timings": {
+    "workers": [
+      {
+        "configuration": "uncached",
+        "mode": "fresh",
+        "process_wall_ns": 20936947200,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "fresh_process_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 631234560,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 40600,
+                "exclusive_ns": 40600
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8534300,
+                "exclusive_ns": 8534300
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 763600,
+                "exclusive_ns": 763600
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4432300,
+                "exclusive_ns": 4432300
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 341100,
+                "exclusive_ns": 341100
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 237600,
+                "exclusive_ns": 237600
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 358284600,
+                "exclusive_ns": 352510000
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 362657600,
+                "exclusive_ns": 4373000
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 25082300,
+                "exclusive_ns": 25082300
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 1045900,
+                "exclusive_ns": 1045900
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 18260469100,
+                "exclusive_ns": 70700
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 243000,
+                "exclusive_ns": 243000
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 60971300,
+                "exclusive_ns": 60971300
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 3863100,
+                "exclusive_ns": 3863100
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 18700573800,
+                "exclusive_ns": 3794800
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 18234270200,
+                "exclusive_ns": 17300
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 18234252900,
+                "exclusive_ns": 18234252900
+              }
+            }
+          }
+        ]
+      },
+      {
+        "configuration": "encoder_reuse",
+        "mode": "fresh",
+        "process_wall_ns": 19691860500,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "fresh_process_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 632487936,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 34000,
+                "exclusive_ns": 34000
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 9647300,
+                "exclusive_ns": 9647300
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 962200,
+                "exclusive_ns": 962200
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 6103700,
+                "exclusive_ns": 6103700
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 379800,
+                "exclusive_ns": 379800
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 599200,
+                "exclusive_ns": 599200
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 326948800,
+                "exclusive_ns": 318903900
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 328496100,
+                "exclusive_ns": 1547300
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 32350300,
+                "exclusive_ns": 32350300
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 1002500,
+                "exclusive_ns": 1002500
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 17132185400,
+                "exclusive_ns": 59800
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 393000,
+                "exclusive_ns": 393000
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 64633600,
+                "exclusive_ns": 64633600
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 3928000,
+                "exclusive_ns": 3928000
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 17542071400,
+                "exclusive_ns": 2754000
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 17098772800,
+                "exclusive_ns": 26200
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 17098746600,
+                "exclusive_ns": 17098746600
+              }
+            }
+          }
+        ]
+      },
+      {
+        "configuration": "uncached",
+        "mode": "fresh",
+        "process_wall_ns": 18631262000,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "fresh_process_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 630976512,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 78700,
+                "exclusive_ns": 78700
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 9173500,
+                "exclusive_ns": 9173500
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 642500,
+                "exclusive_ns": 642500
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4570100,
+                "exclusive_ns": 4570100
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 185000,
+                "exclusive_ns": 185000
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 245300,
+                "exclusive_ns": 245300
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 320707200,
+                "exclusive_ns": 315064300
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 324983900,
+                "exclusive_ns": 4276700
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 21359000,
+                "exclusive_ns": 21359000
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 582400,
+                "exclusive_ns": 582400
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 16094278100,
+                "exclusive_ns": 63400
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 187000,
+                "exclusive_ns": 187000
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 63035000,
+                "exclusive_ns": 63035000
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 4086900,
+                "exclusive_ns": 4086900
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 16499961000,
+                "exclusive_ns": 4137900
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 16072273300,
+                "exclusive_ns": 22700
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 16072250600,
+                "exclusive_ns": 16072250600
+              }
+            }
+          }
+        ]
+      },
+      {
+        "configuration": "encoder_reuse",
+        "mode": "fresh",
+        "process_wall_ns": 19350255700,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "fresh_process_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 631738368,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 40300,
+                "exclusive_ns": 40300
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8583700,
+                "exclusive_ns": 8583700
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 799100,
+                "exclusive_ns": 799100
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 5937600,
+                "exclusive_ns": 5937600
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 428000,
+                "exclusive_ns": 428000
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 681900,
+                "exclusive_ns": 681900
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 323779200,
+                "exclusive_ns": 315932600
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 325491000,
+                "exclusive_ns": 1711800
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 28767900,
+                "exclusive_ns": 28767900
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 820800,
+                "exclusive_ns": 820800
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 16953332700,
+                "exclusive_ns": 54600
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 270600,
+                "exclusive_ns": 270600
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 60081300,
+                "exclusive_ns": 60081300
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 4039200,
+                "exclusive_ns": 4039200
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 17354742800,
+                "exclusive_ns": 2904000
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 16923689400,
+                "exclusive_ns": 32900
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 16923656500,
+                "exclusive_ns": 16923656500
+              }
+            }
+          }
+        ]
+      },
+      {
+        "configuration": "uncached",
+        "mode": "fresh",
+        "process_wall_ns": 16961106900,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "fresh_process_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 631693312,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 57900,
+                "exclusive_ns": 57900
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8449900,
+                "exclusive_ns": 8449900
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 810800,
+                "exclusive_ns": 810800
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 5384600,
+                "exclusive_ns": 5384600
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 400500,
+                "exclusive_ns": 400500
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 774300,
+                "exclusive_ns": 774300
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 282779800,
+                "exclusive_ns": 275409600
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 288655700,
+                "exclusive_ns": 5875900
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 19658800,
+                "exclusive_ns": 19658800
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 716800,
+                "exclusive_ns": 716800
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 14803622700,
+                "exclusive_ns": 56700
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 189500,
+                "exclusive_ns": 189500
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 67308900,
+                "exclusive_ns": 67308900
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 4619300,
+                "exclusive_ns": 4619300
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 15176274100,
+                "exclusive_ns": 3370200
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 14783190400,
+                "exclusive_ns": 23100
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 14783167300,
+                "exclusive_ns": 14783167300
+              }
+            }
+          }
+        ]
+      },
+      {
+        "configuration": "encoder_reuse",
+        "mode": "fresh",
+        "process_wall_ns": 16613260400,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "fresh_process_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 632864768,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 44500,
+                "exclusive_ns": 44500
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 9563600,
+                "exclusive_ns": 9563600
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 535700,
+                "exclusive_ns": 535700
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 2592800,
+                "exclusive_ns": 2592800
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 177100,
+                "exclusive_ns": 177100
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 196500,
+                "exclusive_ns": 196500
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 200268500,
+                "exclusive_ns": 196766400
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 201635300,
+                "exclusive_ns": 1366800
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 21041400,
+                "exclusive_ns": 21041400
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 818200,
+                "exclusive_ns": 818200
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 14492852800,
+                "exclusive_ns": 48500
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 323300,
+                "exclusive_ns": 323300
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 60455600,
+                "exclusive_ns": 60455600
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 3798400,
+                "exclusive_ns": 3798400
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 14771278000,
+                "exclusive_ns": 2604500
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 14470944700,
+                "exclusive_ns": 19800
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 14470924900,
+                "exclusive_ns": 14470924900
+              }
+            }
+          }
+        ]
+      },
+      {
+        "configuration": "uncached",
+        "mode": "panel",
+        "process_wall_ns": 19496714800,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "panel_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 632102912,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 48100,
+                "exclusive_ns": 48100
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8614200,
+                "exclusive_ns": 8614200
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 604900,
+                "exclusive_ns": 604900
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 2573100,
+                "exclusive_ns": 2573100
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 130700,
+                "exclusive_ns": 130700
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 206500,
+                "exclusive_ns": 206500
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 262514900,
+                "exclusive_ns": 258999700
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 265351600,
+                "exclusive_ns": 2836700
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 21564600,
+                "exclusive_ns": 21564600
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 786500,
+                "exclusive_ns": 786500
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 15220927700,
+                "exclusive_ns": 72600
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 320900,
+                "exclusive_ns": 320900
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 64113400,
+                "exclusive_ns": 64113400
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 5042900,
+                "exclusive_ns": 5042900
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 15568507100,
+                "exclusive_ns": 4088300
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 15198504000,
+                "exclusive_ns": 23100
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 15198480900,
+                "exclusive_ns": 15198480900
+              }
+            }
+          },
+          {
+            "query_id": "python_backend",
+            "sample_type": "same_query_repeat",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 736665600,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 30300,
+                "exclusive_ns": 30300
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 7231200,
+                "exclusive_ns": 7231200
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 554000,
+                "exclusive_ns": 554000
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 3307800,
+                "exclusive_ns": 3307800
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 187500,
+                "exclusive_ns": 187500
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 132700,
+                "exclusive_ns": 132700
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 5103600,
+                "exclusive_ns": 921600
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 7164700,
+                "exclusive_ns": 2061100
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 12800700,
+                "exclusive_ns": 12800700
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 299800,
+                "exclusive_ns": 299800
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 250775700,
+                "exclusive_ns": 58900
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 125900,
+                "exclusive_ns": 125900
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 68769100,
+                "exclusive_ns": 68769100
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 3236600,
+                "exclusive_ns": 3236600
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 340439700,
+                "exclusive_ns": 3106200
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 237616300,
+                "exclusive_ns": 23200
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 237593100,
+                "exclusive_ns": 237593100
+              }
+            }
+          },
+          {
+            "query_id": "python_backend",
+            "sample_type": "same_query_repeat",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 739106816,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 40300,
+                "exclusive_ns": 40300
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 10233400,
+                "exclusive_ns": 10233400
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 813900,
+                "exclusive_ns": 813900
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4875800,
+                "exclusive_ns": 4875800
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 280100,
+                "exclusive_ns": 280100
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 235200,
+                "exclusive_ns": 235200
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 7619500,
+                "exclusive_ns": 1414500
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 9195300,
+                "exclusive_ns": 1575800
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 14991400,
+                "exclusive_ns": 14991400
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 664800,
+                "exclusive_ns": 664800
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 239604500,
+                "exclusive_ns": 62900
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 265200,
+                "exclusive_ns": 265200
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 77887600,
+                "exclusive_ns": 77887600
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 4248400,
+                "exclusive_ns": 4248400
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 344066100,
+                "exclusive_ns": 2591400
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 223885400,
+                "exclusive_ns": 15500
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 223869900,
+                "exclusive_ns": 223869900
+              }
+            }
+          },
+          {
+            "query_id": "python_backend",
+            "sample_type": "same_query_repeat",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 740872192,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 49300,
+                "exclusive_ns": 49300
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 9870000,
+                "exclusive_ns": 9870000
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 784900,
+                "exclusive_ns": 784900
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4785200,
+                "exclusive_ns": 4785200
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 285500,
+                "exclusive_ns": 285500
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 176900,
+                "exclusive_ns": 176900
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 8350800,
+                "exclusive_ns": 2318300
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 10513200,
+                "exclusive_ns": 2162400
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 16745700,
+                "exclusive_ns": 16745700
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 632100,
+                "exclusive_ns": 632100
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 228803200,
+                "exclusive_ns": 64700
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 260800,
+                "exclusive_ns": 260800
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 83990000,
+                "exclusive_ns": 83990000
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 4255900,
+                "exclusive_ns": 4255900
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 340660400,
+                "exclusive_ns": 2918000
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 211360700,
+                "exclusive_ns": 21300
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 211339400,
+                "exclusive_ns": 211339400
+              }
+            }
+          },
+          {
+            "query_id": "full_stack",
+            "sample_type": "distinct_query",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 26,
+            "process_peak_rss_bytes": 742100992,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 45500,
+                "exclusive_ns": 45500
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8498900,
+                "exclusive_ns": 8498900
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 1049500,
+                "exclusive_ns": 1049500
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4371400,
+                "exclusive_ns": 4371400
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 237800,
+                "exclusive_ns": 237800
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 287200,
+                "exclusive_ns": 287200
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 7924500,
+                "exclusive_ns": 1978600
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 10379700,
+                "exclusive_ns": 2455200
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 15221700,
+                "exclusive_ns": 15221700
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 411200,
+                "exclusive_ns": 411200
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 216659400,
+                "exclusive_ns": 50200
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 181700,
+                "exclusive_ns": 181700
+              },
+              "evidence_assessment": {
+                "calls": 26,
+                "inclusive_ns": 57686500,
+                "exclusive_ns": 57686500
+              },
+              "scoring": {
+                "calls": 26,
+                "inclusive_ns": 3732700,
+                "exclusive_ns": 3732700
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 299814500,
+                "exclusive_ns": 2630100
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 200976300,
+                "exclusive_ns": 18400
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 200957900,
+                "exclusive_ns": 200957900
+              }
+            }
+          },
+          {
+            "query_id": "devops_platform",
+            "sample_type": "distinct_query",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 22,
+            "process_peak_rss_bytes": 840192000,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 26700,
+                "exclusive_ns": 26700
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 7356000,
+                "exclusive_ns": 7356000
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 753000,
+                "exclusive_ns": 753000
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 5743400,
+                "exclusive_ns": 5743400
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 423500,
+                "exclusive_ns": 423500
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 195900,
+                "exclusive_ns": 195900
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 8225300,
+                "exclusive_ns": 1109500
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 9381000,
+                "exclusive_ns": 1155700
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 14915000,
+                "exclusive_ns": 14915000
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 623100,
+                "exclusive_ns": 623100
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 221753700,
+                "exclusive_ns": 57800
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 225300,
+                "exclusive_ns": 225300
+              },
+              "evidence_assessment": {
+                "calls": 22,
+                "inclusive_ns": 55460600,
+                "exclusive_ns": 55460600
+              },
+              "scoring": {
+                "calls": 22,
+                "inclusive_ns": 3283500,
+                "exclusive_ns": 3283500
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 299457200,
+                "exclusive_ns": 1970400
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 206157800,
+                "exclusive_ns": 17100
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 206140700,
+                "exclusive_ns": 206140700
+              }
+            }
+          },
+          {
+            "query_id": "data_engineer",
+            "sample_type": "distinct_query",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 24,
+            "process_peak_rss_bytes": 940498944,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 29900,
+                "exclusive_ns": 29900
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 6939300,
+                "exclusive_ns": 6939300
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 569300,
+                "exclusive_ns": 569300
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4142400,
+                "exclusive_ns": 4142400
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 314400,
+                "exclusive_ns": 314400
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 143700,
+                "exclusive_ns": 143700
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 5895400,
+                "exclusive_ns": 725600
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 6968000,
+                "exclusive_ns": 1072600
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 13369000,
+                "exclusive_ns": 13369000
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 646100,
+                "exclusive_ns": 646100
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 215332100,
+                "exclusive_ns": 66900
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 246200,
+                "exclusive_ns": 246200
+              },
+              "evidence_assessment": {
+                "calls": 24,
+                "inclusive_ns": 69153400,
+                "exclusive_ns": 69153400
+              },
+              "scoring": {
+                "calls": 24,
+                "inclusive_ns": 3146400,
+                "exclusive_ns": 3146400
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 303745300,
+                "exclusive_ns": 1930000
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 201250100,
+                "exclusive_ns": 20900
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 201229200,
+                "exclusive_ns": 201229200
+              }
+            }
+          }
+        ]
+      },
+      {
+        "configuration": "encoder_reuse",
+        "mode": "panel",
+        "process_wall_ns": 20210021600,
+        "observations": [
+          {
+            "query_id": "python_backend",
+            "sample_type": "panel_first_match",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 631341056,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 37200,
+                "exclusive_ns": 37200
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8411500,
+                "exclusive_ns": 8411500
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 1805000,
+                "exclusive_ns": 1805000
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 6934600,
+                "exclusive_ns": 6934600
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 850200,
+                "exclusive_ns": 850200
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 426000,
+                "exclusive_ns": 426000
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 334486900,
+                "exclusive_ns": 324471100
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 337617600,
+                "exclusive_ns": 3130700
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 18342900,
+                "exclusive_ns": 18342900
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 806100,
+                "exclusive_ns": 806100
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 17133607900,
+                "exclusive_ns": 50600
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 227100,
+                "exclusive_ns": 227100
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 61604900,
+                "exclusive_ns": 61604900
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 4185900,
+                "exclusive_ns": 4185900
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 17549311700,
+                "exclusive_ns": 3619600
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 17114408300,
+                "exclusive_ns": 26800
+              },
+              "encoder_construction": {
+                "calls": 1,
+                "inclusive_ns": 17114381500,
+                "exclusive_ns": 17114381500
+              }
+            }
+          },
+          {
+            "query_id": "python_backend",
+            "sample_type": "same_query_repeat",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 631586816,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 43500,
+                "exclusive_ns": 43500
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8422600,
+                "exclusive_ns": 8422600
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 599300,
+                "exclusive_ns": 599300
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 5989400,
+                "exclusive_ns": 5989400
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 402200,
+                "exclusive_ns": 402200
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 184100,
+                "exclusive_ns": 184100
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 8999400,
+                "exclusive_ns": 1824400
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 10955800,
+                "exclusive_ns": 1956400
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 14824500,
+                "exclusive_ns": 14824500
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 574500,
+                "exclusive_ns": 574500
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 15470200,
+                "exclusive_ns": 55300
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 236700,
+                "exclusive_ns": 236700
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 60098000,
+                "exclusive_ns": 60098000
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 3715600,
+                "exclusive_ns": 3715600
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 101620600,
+                "exclusive_ns": 2678200
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 15900,
+                "exclusive_ns": 15900
+              },
+              "encoder_construction": {
+                "calls": 0,
+                "inclusive_ns": 0,
+                "exclusive_ns": 0
+              }
+            }
+          },
+          {
+            "query_id": "python_backend",
+            "sample_type": "same_query_repeat",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 631676928,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 31900,
+                "exclusive_ns": 31900
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8783000,
+                "exclusive_ns": 8783000
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 545800,
+                "exclusive_ns": 545800
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4057100,
+                "exclusive_ns": 4057100
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 320200,
+                "exclusive_ns": 320200
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 182700,
+                "exclusive_ns": 182700
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 6103500,
+                "exclusive_ns": 997700
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 7389600,
+                "exclusive_ns": 1286100
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 13309200,
+                "exclusive_ns": 13309200
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 481900,
+                "exclusive_ns": 481900
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 13860700,
+                "exclusive_ns": 57000
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 196000,
+                "exclusive_ns": 196000
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 59532400,
+                "exclusive_ns": 59532400
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 3513000,
+                "exclusive_ns": 3513000
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 95242400,
+                "exclusive_ns": 1935800
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 12600,
+                "exclusive_ns": 12600
+              },
+              "encoder_construction": {
+                "calls": 0,
+                "inclusive_ns": 0,
+                "exclusive_ns": 0
+              }
+            }
+          },
+          {
+            "query_id": "python_backend",
+            "sample_type": "same_query_repeat",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 25,
+            "process_peak_rss_bytes": 631758848,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 40800,
+                "exclusive_ns": 40800
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 9651100,
+                "exclusive_ns": 9651100
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 502600,
+                "exclusive_ns": 502600
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 4755400,
+                "exclusive_ns": 4755400
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 637600,
+                "exclusive_ns": 637600
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 237900,
+                "exclusive_ns": 237900
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 6863100,
+                "exclusive_ns": 729600
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 7944700,
+                "exclusive_ns": 1081600
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 15288200,
+                "exclusive_ns": 15288200
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 587200,
+                "exclusive_ns": 587200
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 15955400,
+                "exclusive_ns": 63300
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 181400,
+                "exclusive_ns": 181400
+              },
+              "evidence_assessment": {
+                "calls": 25,
+                "inclusive_ns": 65208100,
+                "exclusive_ns": 65208100
+              },
+              "scoring": {
+                "calls": 25,
+                "inclusive_ns": 4164500,
+                "exclusive_ns": 4164500
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 105455200,
+                "exclusive_ns": 2309200
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 16700,
+                "exclusive_ns": 16700
+              },
+              "encoder_construction": {
+                "calls": 0,
+                "inclusive_ns": 0,
+                "exclusive_ns": 0
+              }
+            }
+          },
+          {
+            "query_id": "full_stack",
+            "sample_type": "distinct_query",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 26,
+            "process_peak_rss_bytes": 631939072,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 37400,
+                "exclusive_ns": 37400
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 9814200,
+                "exclusive_ns": 9814200
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 765600,
+                "exclusive_ns": 765600
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 6548300,
+                "exclusive_ns": 6548300
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 335300,
+                "exclusive_ns": 335300
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 195600,
+                "exclusive_ns": 195600
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 9509500,
+                "exclusive_ns": 1664700
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 11773400,
+                "exclusive_ns": 2263900
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 14215300,
+                "exclusive_ns": 14215300
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 388200,
+                "exclusive_ns": 388200
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 14669700,
+                "exclusive_ns": 50500
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 197500,
+                "exclusive_ns": 197500
+              },
+              "evidence_assessment": {
+                "calls": 26,
+                "inclusive_ns": 60910300,
+                "exclusive_ns": 60910300
+              },
+              "scoring": {
+                "calls": 26,
+                "inclusive_ns": 3900700,
+                "exclusive_ns": 3900700
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 103847300,
+                "exclusive_ns": 2544100
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 15700,
+                "exclusive_ns": 15700
+              },
+              "encoder_construction": {
+                "calls": 0,
+                "inclusive_ns": 0,
+                "exclusive_ns": 0
+              }
+            }
+          },
+          {
+            "query_id": "devops_platform",
+            "sample_type": "distinct_query",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 22,
+            "process_peak_rss_bytes": 632221696,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 30500,
+                "exclusive_ns": 30500
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 8315200,
+                "exclusive_ns": 8315200
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 707800,
+                "exclusive_ns": 707800
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 6856100,
+                "exclusive_ns": 6856100
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 337700,
+                "exclusive_ns": 337700
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 350500,
+                "exclusive_ns": 350500
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 9824700,
+                "exclusive_ns": 1572600
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 12065200,
+                "exclusive_ns": 2240500
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 13948000,
+                "exclusive_ns": 13948000
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 416000,
+                "exclusive_ns": 416000
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 14424200,
+                "exclusive_ns": 47500
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 286300,
+                "exclusive_ns": 286300
+              },
+              "evidence_assessment": {
+                "calls": 22,
+                "inclusive_ns": 55842600,
+                "exclusive_ns": 55842600
+              },
+              "scoring": {
+                "calls": 22,
+                "inclusive_ns": 3376100,
+                "exclusive_ns": 3376100
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 96858700,
+                "exclusive_ns": 2518600
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 12700,
+                "exclusive_ns": 12700
+              },
+              "encoder_construction": {
+                "calls": 0,
+                "inclusive_ns": 0,
+                "exclusive_ns": 0
+              }
+            }
+          },
+          {
+            "query_id": "data_engineer",
+            "sample_type": "distinct_query",
+            "generation_id": "564d7aca839f4da8aab73e8211086268",
+            "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+            "ranking_status": "ranked",
+            "chunks": 40,
+            "candidates": 24,
+            "process_peak_rss_bytes": 632516608,
+            "phases": {
+              "ranking": {
+                "calls": 2,
+                "inclusive_ns": 39100,
+                "exclusive_ns": 39100
+              },
+              "ranking_payload": {
+                "calls": 2,
+                "inclusive_ns": 9045600,
+                "exclusive_ns": 9045600
+              },
+              "artifact_hashing": {
+                "calls": 2,
+                "inclusive_ns": 790300,
+                "exclusive_ns": 790300
+              },
+              "sqlite_metadata": {
+                "calls": 1,
+                "inclusive_ns": 6093100,
+                "exclusive_ns": 6093100
+              },
+              "vector_bytes_read": {
+                "calls": 1,
+                "inclusive_ns": 472700,
+                "exclusive_ns": 472700
+              },
+              "faiss_construction": {
+                "calls": 1,
+                "inclusive_ns": 196000,
+                "exclusive_ns": 196000
+              },
+              "generation_validation": {
+                "calls": 1,
+                "inclusive_ns": 9084500,
+                "exclusive_ns": 1532400
+              },
+              "index_open": {
+                "calls": 1,
+                "inclusive_ns": 11024600,
+                "exclusive_ns": 1940100
+              },
+              "query_embedding": {
+                "calls": 1,
+                "inclusive_ns": 13416200,
+                "exclusive_ns": 13416200
+              },
+              "vector_search": {
+                "calls": 1,
+                "inclusive_ns": 583600,
+                "exclusive_ns": 583600
+              },
+              "retrieval": {
+                "calls": 1,
+                "inclusive_ns": 14073000,
+                "exclusive_ns": 58100
+              },
+              "candidate_aggregation": {
+                "calls": 1,
+                "inclusive_ns": 236900,
+                "exclusive_ns": 236900
+              },
+              "evidence_assessment": {
+                "calls": 24,
+                "inclusive_ns": 58580200,
+                "exclusive_ns": 58580200
+              },
+              "scoring": {
+                "calls": 24,
+                "inclusive_ns": 3492300,
+                "exclusive_ns": 3492300
+              },
+              "matcher": {
+                "calls": 1,
+                "inclusive_ns": 98799900,
+                "exclusive_ns": 2308200
+              },
+              "encoder_acquire": {
+                "calls": 1,
+                "inclusive_ns": 15100,
+                "exclusive_ns": 15100
+              },
+              "encoder_construction": {
+                "calls": 0,
+                "inclusive_ns": 0,
+                "exclusive_ns": 0
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "uncached": {
+        "fresh_process_first_match": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0406,
+              "median": 0.0579,
+              "max": 0.0787
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0406,
+              "median": 0.0579,
+              "max": 0.0787
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 8.4499,
+              "median": 8.5343,
+              "max": 9.1735
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 8.4499,
+              "median": 8.5343,
+              "max": 9.1735
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.6425,
+              "median": 0.7636,
+              "max": 0.8108
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.6425,
+              "median": 0.7636,
+              "max": 0.8108
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 4.4323,
+              "median": 4.5701,
+              "max": 5.3846
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 4.4323,
+              "median": 4.5701,
+              "max": 5.3846
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.185,
+              "median": 0.3411,
+              "max": 0.4005
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.185,
+              "median": 0.3411,
+              "max": 0.4005
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.2376,
+              "median": 0.2453,
+              "max": 0.7743
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.2376,
+              "median": 0.2453,
+              "max": 0.7743
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 282.7798,
+              "median": 320.7072,
+              "max": 358.2846
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 275.4096,
+              "median": 315.0643,
+              "max": 352.51
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 288.6557,
+              "median": 324.9839,
+              "max": 362.6576
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 4.2767,
+              "median": 4.373,
+              "max": 5.8759
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 19.6588,
+              "median": 21.359,
+              "max": 25.0823
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 19.6588,
+              "median": 21.359,
+              "max": 25.0823
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.5824,
+              "median": 0.7168,
+              "max": 1.0459
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.5824,
+              "median": 0.7168,
+              "max": 1.0459
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14803.6227,
+              "median": 16094.2781,
+              "max": 18260.4691
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0567,
+              "median": 0.0634,
+              "max": 0.0707
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.187,
+              "median": 0.1895,
+              "max": 0.243
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.187,
+              "median": 0.1895,
+              "max": 0.243
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 60.9713,
+              "median": 63.035,
+              "max": 67.3089
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 60.9713,
+              "median": 63.035,
+              "max": 67.3089
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 3.8631,
+              "median": 4.0869,
+              "max": 4.6193
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.8631,
+              "median": 4.0869,
+              "max": 4.6193
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 15176.2741,
+              "median": 16499.961,
+              "max": 18700.5738
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.3702,
+              "median": 3.7948,
+              "max": 4.1379
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14783.1904,
+              "median": 16072.2733,
+              "max": 18234.2702
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0173,
+              "median": 0.0227,
+              "max": 0.0231
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14783.1673,
+              "median": 16072.2506,
+              "max": 18234.2529
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 14783.1673,
+              "median": 16072.2506,
+              "max": 18234.2529
+            }
+          }
+        },
+        "panel_first_match": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.0481,
+              "median": 0.0481,
+              "max": 0.0481
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.0481,
+              "median": 0.0481,
+              "max": 0.0481
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 8.6142,
+              "median": 8.6142,
+              "max": 8.6142
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 8.6142,
+              "median": 8.6142,
+              "max": 8.6142
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.6049,
+              "median": 0.6049,
+              "max": 0.6049
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.6049,
+              "median": 0.6049,
+              "max": 0.6049
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 2.5731,
+              "median": 2.5731,
+              "max": 2.5731
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 2.5731,
+              "median": 2.5731,
+              "max": 2.5731
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.1307,
+              "median": 0.1307,
+              "max": 0.1307
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.1307,
+              "median": 0.1307,
+              "max": 0.1307
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.2065,
+              "median": 0.2065,
+              "max": 0.2065
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.2065,
+              "median": 0.2065,
+              "max": 0.2065
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 262.5149,
+              "median": 262.5149,
+              "max": 262.5149
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 258.9997,
+              "median": 258.9997,
+              "max": 258.9997
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 265.3516,
+              "median": 265.3516,
+              "max": 265.3516
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 2.8367,
+              "median": 2.8367,
+              "max": 2.8367
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 21.5646,
+              "median": 21.5646,
+              "max": 21.5646
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 21.5646,
+              "median": 21.5646,
+              "max": 21.5646
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.7865,
+              "median": 0.7865,
+              "max": 0.7865
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.7865,
+              "median": 0.7865,
+              "max": 0.7865
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 15220.9277,
+              "median": 15220.9277,
+              "max": 15220.9277
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.0726,
+              "median": 0.0726,
+              "max": 0.0726
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.3209,
+              "median": 0.3209,
+              "max": 0.3209
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.3209,
+              "median": 0.3209,
+              "max": 0.3209
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 64.1134,
+              "median": 64.1134,
+              "max": 64.1134
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 64.1134,
+              "median": 64.1134,
+              "max": 64.1134
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 5.0429,
+              "median": 5.0429,
+              "max": 5.0429
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 5.0429,
+              "median": 5.0429,
+              "max": 5.0429
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 15568.5071,
+              "median": 15568.5071,
+              "max": 15568.5071
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 4.0883,
+              "median": 4.0883,
+              "max": 4.0883
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 15198.504,
+              "median": 15198.504,
+              "max": 15198.504
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.0231,
+              "median": 0.0231,
+              "max": 0.0231
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 15198.4809,
+              "median": 15198.4809,
+              "max": 15198.4809
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 15198.4809,
+              "median": 15198.4809,
+              "max": 15198.4809
+            }
+          }
+        },
+        "same_query_repeat": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0303,
+              "median": 0.0403,
+              "max": 0.0493
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0303,
+              "median": 0.0403,
+              "max": 0.0493
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 7.2312,
+              "median": 9.87,
+              "max": 10.2334
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 7.2312,
+              "median": 9.87,
+              "max": 10.2334
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.554,
+              "median": 0.7849,
+              "max": 0.8139
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.554,
+              "median": 0.7849,
+              "max": 0.8139
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 3.3078,
+              "median": 4.7852,
+              "max": 4.8758
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.3078,
+              "median": 4.7852,
+              "max": 4.8758
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1875,
+              "median": 0.2801,
+              "max": 0.2855
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1875,
+              "median": 0.2801,
+              "max": 0.2855
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1327,
+              "median": 0.1769,
+              "max": 0.2352
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1327,
+              "median": 0.1769,
+              "max": 0.2352
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 5.1036,
+              "median": 7.6195,
+              "max": 8.3508
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.9216,
+              "median": 1.4145,
+              "max": 2.3183
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 7.1647,
+              "median": 9.1953,
+              "max": 10.5132
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.5758,
+              "median": 2.0611,
+              "max": 2.1624
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 12.8007,
+              "median": 14.9914,
+              "max": 16.7457
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 12.8007,
+              "median": 14.9914,
+              "max": 16.7457
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.2998,
+              "median": 0.6321,
+              "max": 0.6648
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.2998,
+              "median": 0.6321,
+              "max": 0.6648
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 228.8032,
+              "median": 239.6045,
+              "max": 250.7757
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0589,
+              "median": 0.0629,
+              "max": 0.0647
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1259,
+              "median": 0.2608,
+              "max": 0.2652
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1259,
+              "median": 0.2608,
+              "max": 0.2652
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 68.7691,
+              "median": 77.8876,
+              "max": 83.99
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 68.7691,
+              "median": 77.8876,
+              "max": 83.99
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 3.2366,
+              "median": 4.2484,
+              "max": 4.2559
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.2366,
+              "median": 4.2484,
+              "max": 4.2559
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 340.4397,
+              "median": 340.6604,
+              "max": 344.0661
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 2.5914,
+              "median": 2.918,
+              "max": 3.1062
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 211.3607,
+              "median": 223.8854,
+              "max": 237.6163
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0155,
+              "median": 0.0213,
+              "max": 0.0232
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 211.3394,
+              "median": 223.8699,
+              "max": 237.5931
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 211.3394,
+              "median": 223.8699,
+              "max": 237.5931
+            }
+          }
+        },
+        "distinct_query": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0267,
+              "median": 0.0299,
+              "max": 0.0455
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0267,
+              "median": 0.0299,
+              "max": 0.0455
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 6.9393,
+              "median": 7.356,
+              "max": 8.4989
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 6.9393,
+              "median": 7.356,
+              "max": 8.4989
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.5693,
+              "median": 0.753,
+              "max": 1.0495
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.5693,
+              "median": 0.753,
+              "max": 1.0495
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 4.1424,
+              "median": 4.3714,
+              "max": 5.7434
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 4.1424,
+              "median": 4.3714,
+              "max": 5.7434
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.2378,
+              "median": 0.3144,
+              "max": 0.4235
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.2378,
+              "median": 0.3144,
+              "max": 0.4235
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1437,
+              "median": 0.1959,
+              "max": 0.2872
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1437,
+              "median": 0.1959,
+              "max": 0.2872
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 5.8954,
+              "median": 7.9245,
+              "max": 8.2253
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.7256,
+              "median": 1.1095,
+              "max": 1.9786
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 6.968,
+              "median": 9.381,
+              "max": 10.3797
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.0726,
+              "median": 1.1557,
+              "max": 2.4552
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 13.369,
+              "median": 14.915,
+              "max": 15.2217
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 13.369,
+              "median": 14.915,
+              "max": 15.2217
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.4112,
+              "median": 0.6231,
+              "max": 0.6461
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.4112,
+              "median": 0.6231,
+              "max": 0.6461
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 215.3321,
+              "median": 216.6594,
+              "max": 221.7537
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0502,
+              "median": 0.0578,
+              "max": 0.0669
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1817,
+              "median": 0.2253,
+              "max": 0.2462
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1817,
+              "median": 0.2253,
+              "max": 0.2462
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 55.4606,
+              "median": 57.6865,
+              "max": 69.1534
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 55.4606,
+              "median": 57.6865,
+              "max": 69.1534
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 3.1464,
+              "median": 3.2835,
+              "max": 3.7327
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.1464,
+              "median": 3.2835,
+              "max": 3.7327
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 299.4572,
+              "median": 299.8145,
+              "max": 303.7453
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.93,
+              "median": 1.9704,
+              "max": 2.6301
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 200.9763,
+              "median": 201.2501,
+              "max": 206.1578
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0171,
+              "median": 0.0184,
+              "max": 0.0209
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 200.9579,
+              "median": 201.2292,
+              "max": 206.1407
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 200.9579,
+              "median": 201.2292,
+              "max": 206.1407
+            }
+          }
+        }
+      },
+      "encoder_reuse": {
+        "fresh_process_first_match": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.034,
+              "median": 0.0403,
+              "max": 0.0445
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.034,
+              "median": 0.0403,
+              "max": 0.0445
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 8.5837,
+              "median": 9.5636,
+              "max": 9.6473
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 8.5837,
+              "median": 9.5636,
+              "max": 9.6473
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.5357,
+              "median": 0.7991,
+              "max": 0.9622
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.5357,
+              "median": 0.7991,
+              "max": 0.9622
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 2.5928,
+              "median": 5.9376,
+              "max": 6.1037
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 2.5928,
+              "median": 5.9376,
+              "max": 6.1037
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1771,
+              "median": 0.3798,
+              "max": 0.428
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1771,
+              "median": 0.3798,
+              "max": 0.428
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1965,
+              "median": 0.5992,
+              "max": 0.6819
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1965,
+              "median": 0.5992,
+              "max": 0.6819
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 200.2685,
+              "median": 323.7792,
+              "max": 326.9488
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 196.7664,
+              "median": 315.9326,
+              "max": 318.9039
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 201.6353,
+              "median": 325.491,
+              "max": 328.4961
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.3668,
+              "median": 1.5473,
+              "max": 1.7118
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 21.0414,
+              "median": 28.7679,
+              "max": 32.3503
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 21.0414,
+              "median": 28.7679,
+              "max": 32.3503
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.8182,
+              "median": 0.8208,
+              "max": 1.0025
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.8182,
+              "median": 0.8208,
+              "max": 1.0025
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14492.8528,
+              "median": 16953.3327,
+              "max": 17132.1854
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0485,
+              "median": 0.0546,
+              "max": 0.0598
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.2706,
+              "median": 0.3233,
+              "max": 0.393
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.2706,
+              "median": 0.3233,
+              "max": 0.393
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 60.0813,
+              "median": 60.4556,
+              "max": 64.6336
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 60.0813,
+              "median": 60.4556,
+              "max": 64.6336
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 3.7984,
+              "median": 3.928,
+              "max": 4.0392
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.7984,
+              "median": 3.928,
+              "max": 4.0392
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14771.278,
+              "median": 17354.7428,
+              "max": 17542.0714
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 2.6045,
+              "median": 2.754,
+              "max": 2.904
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14470.9447,
+              "median": 16923.6894,
+              "max": 17098.7728
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0198,
+              "median": 0.0262,
+              "max": 0.0329
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14470.9249,
+              "median": 16923.6565,
+              "max": 17098.7466
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 14470.9249,
+              "median": 16923.6565,
+              "max": 17098.7466
+            }
+          }
+        },
+        "panel_first_match": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.0372,
+              "median": 0.0372,
+              "max": 0.0372
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.0372,
+              "median": 0.0372,
+              "max": 0.0372
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 8.4115,
+              "median": 8.4115,
+              "max": 8.4115
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 8.4115,
+              "median": 8.4115,
+              "max": 8.4115
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 1.805,
+              "median": 1.805,
+              "max": 1.805
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 1.805,
+              "median": 1.805,
+              "max": 1.805
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 6.9346,
+              "median": 6.9346,
+              "max": 6.9346
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 6.9346,
+              "median": 6.9346,
+              "max": 6.9346
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.8502,
+              "median": 0.8502,
+              "max": 0.8502
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.8502,
+              "median": 0.8502,
+              "max": 0.8502
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.426,
+              "median": 0.426,
+              "max": 0.426
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.426,
+              "median": 0.426,
+              "max": 0.426
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 334.4869,
+              "median": 334.4869,
+              "max": 334.4869
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 324.4711,
+              "median": 324.4711,
+              "max": 324.4711
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 337.6176,
+              "median": 337.6176,
+              "max": 337.6176
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 3.1307,
+              "median": 3.1307,
+              "max": 3.1307
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 18.3429,
+              "median": 18.3429,
+              "max": 18.3429
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 18.3429,
+              "median": 18.3429,
+              "max": 18.3429
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.8061,
+              "median": 0.8061,
+              "max": 0.8061
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.8061,
+              "median": 0.8061,
+              "max": 0.8061
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 17133.6079,
+              "median": 17133.6079,
+              "max": 17133.6079
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.0506,
+              "median": 0.0506,
+              "max": 0.0506
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 0.2271,
+              "median": 0.2271,
+              "max": 0.2271
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.2271,
+              "median": 0.2271,
+              "max": 0.2271
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 61.6049,
+              "median": 61.6049,
+              "max": 61.6049
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 61.6049,
+              "median": 61.6049,
+              "max": 61.6049
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 4.1859,
+              "median": 4.1859,
+              "max": 4.1859
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 4.1859,
+              "median": 4.1859,
+              "max": 4.1859
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 17549.3117,
+              "median": 17549.3117,
+              "max": 17549.3117
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 3.6196,
+              "median": 3.6196,
+              "max": 3.6196
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 17114.4083,
+              "median": 17114.4083,
+              "max": 17114.4083
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 0.0268,
+              "median": 0.0268,
+              "max": 0.0268
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 1,
+              "min": 17114.3815,
+              "median": 17114.3815,
+              "max": 17114.3815
+            },
+            "exclusive_ms": {
+              "n": 1,
+              "min": 17114.3815,
+              "median": 17114.3815,
+              "max": 17114.3815
+            }
+          }
+        },
+        "same_query_repeat": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0319,
+              "median": 0.0408,
+              "max": 0.0435
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0319,
+              "median": 0.0408,
+              "max": 0.0435
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 8.4226,
+              "median": 8.783,
+              "max": 9.6511
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 8.4226,
+              "median": 8.783,
+              "max": 9.6511
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.5026,
+              "median": 0.5458,
+              "max": 0.5993
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.5026,
+              "median": 0.5458,
+              "max": 0.5993
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 4.0571,
+              "median": 4.7554,
+              "max": 5.9894
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 4.0571,
+              "median": 4.7554,
+              "max": 5.9894
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.3202,
+              "median": 0.4022,
+              "max": 0.6376
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.3202,
+              "median": 0.4022,
+              "max": 0.6376
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1827,
+              "median": 0.1841,
+              "max": 0.2379
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1827,
+              "median": 0.1841,
+              "max": 0.2379
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 6.1035,
+              "median": 6.8631,
+              "max": 8.9994
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.7296,
+              "median": 0.9977,
+              "max": 1.8244
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 7.3896,
+              "median": 7.9447,
+              "max": 10.9558
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.0816,
+              "median": 1.2861,
+              "max": 1.9564
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 13.3092,
+              "median": 14.8245,
+              "max": 15.2882
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 13.3092,
+              "median": 14.8245,
+              "max": 15.2882
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.4819,
+              "median": 0.5745,
+              "max": 0.5872
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.4819,
+              "median": 0.5745,
+              "max": 0.5872
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 13.8607,
+              "median": 15.4702,
+              "max": 15.9554
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0553,
+              "median": 0.057,
+              "max": 0.0633
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1814,
+              "median": 0.196,
+              "max": 0.2367
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1814,
+              "median": 0.196,
+              "max": 0.2367
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 59.5324,
+              "median": 60.098,
+              "max": 65.2081
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 59.5324,
+              "median": 60.098,
+              "max": 65.2081
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 3.513,
+              "median": 3.7156,
+              "max": 4.1645
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.513,
+              "median": 3.7156,
+              "max": 4.1645
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 95.2424,
+              "median": 101.6206,
+              "max": 105.4552
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.9358,
+              "median": 2.3092,
+              "max": 2.6782
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0126,
+              "median": 0.0159,
+              "max": 0.0167
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0126,
+              "median": 0.0159,
+              "max": 0.0167
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0,
+              "median": 0.0,
+              "max": 0.0
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0,
+              "median": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "distinct_query": {
+          "ranking": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0305,
+              "median": 0.0374,
+              "max": 0.0391
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0305,
+              "median": 0.0374,
+              "max": 0.0391
+            }
+          },
+          "ranking_payload": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 8.3152,
+              "median": 9.0456,
+              "max": 9.8142
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 8.3152,
+              "median": 9.0456,
+              "max": 9.8142
+            }
+          },
+          "artifact_hashing": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.7078,
+              "median": 0.7656,
+              "max": 0.7903
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.7078,
+              "median": 0.7656,
+              "max": 0.7903
+            }
+          },
+          "sqlite_metadata": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 6.0931,
+              "median": 6.5483,
+              "max": 6.8561
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 6.0931,
+              "median": 6.5483,
+              "max": 6.8561
+            }
+          },
+          "vector_bytes_read": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.3353,
+              "median": 0.3377,
+              "max": 0.4727
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.3353,
+              "median": 0.3377,
+              "max": 0.4727
+            }
+          },
+          "faiss_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1956,
+              "median": 0.196,
+              "max": 0.3505
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1956,
+              "median": 0.196,
+              "max": 0.3505
+            }
+          },
+          "generation_validation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 9.0845,
+              "median": 9.5095,
+              "max": 9.8247
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.5324,
+              "median": 1.5726,
+              "max": 1.6647
+            }
+          },
+          "index_open": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 11.0246,
+              "median": 11.7734,
+              "max": 12.0652
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 1.9401,
+              "median": 2.2405,
+              "max": 2.2639
+            }
+          },
+          "query_embedding": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 13.4162,
+              "median": 13.948,
+              "max": 14.2153
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 13.4162,
+              "median": 13.948,
+              "max": 14.2153
+            }
+          },
+          "vector_search": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.3882,
+              "median": 0.416,
+              "max": 0.5836
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.3882,
+              "median": 0.416,
+              "max": 0.5836
+            }
+          },
+          "retrieval": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 14.073,
+              "median": 14.4242,
+              "max": 14.6697
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0475,
+              "median": 0.0505,
+              "max": 0.0581
+            }
+          },
+          "candidate_aggregation": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.1975,
+              "median": 0.2369,
+              "max": 0.2863
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.1975,
+              "median": 0.2369,
+              "max": 0.2863
+            }
+          },
+          "evidence_assessment": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 55.8426,
+              "median": 58.5802,
+              "max": 60.9103
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 55.8426,
+              "median": 58.5802,
+              "max": 60.9103
+            }
+          },
+          "scoring": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 3.3761,
+              "median": 3.4923,
+              "max": 3.9007
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 3.3761,
+              "median": 3.4923,
+              "max": 3.9007
+            }
+          },
+          "matcher": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 96.8587,
+              "median": 98.7999,
+              "max": 103.8473
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 2.3082,
+              "median": 2.5186,
+              "max": 2.5441
+            }
+          },
+          "encoder_acquire": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0127,
+              "median": 0.0151,
+              "max": 0.0157
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0127,
+              "median": 0.0151,
+              "max": 0.0157
+            }
+          },
+          "encoder_construction": {
+            "inclusive_ms": {
+              "n": 3,
+              "min": 0.0,
+              "median": 0.0,
+              "max": 0.0
+            },
+            "exclusive_ms": {
+              "n": 3,
+              "min": 0.0,
+              "median": 0.0,
+              "max": 0.0
+            }
+          }
+        }
+      }
+    },
+    "median_matcher_changes": {
+      "fresh_process_first_match": {
+        "uncached_median_ms": 16499.961,
+        "reused_median_ms": 17354.7428,
+        "reduction_ms": -854.7818000000007,
+        "reduction_percent": -5.180508002412858
+      },
+      "panel_first_match": {
+        "uncached_median_ms": 15568.5071,
+        "reused_median_ms": 17549.3117,
+        "reduction_ms": -1980.8045999999977,
+        "reduction_percent": -12.723150571065338
+      },
+      "same_query_repeat": {
+        "uncached_median_ms": 340.6604,
+        "reused_median_ms": 101.6206,
+        "reduction_ms": 239.03979999999999,
+        "reduction_percent": 70.16952953733396
+      },
+      "distinct_query": {
+        "uncached_median_ms": 299.8145,
+        "reused_median_ms": 98.7999,
+        "reduction_ms": 201.01460000000003,
+        "reduction_percent": 67.04632364345288
+      }
+    }
+  },
+  "correctness": {
+    "query_embedding_atol": 0,
+    "query_embedding_rtol": 0,
+    "historical_queries": [
+      {
+        "job_id": "python_backend",
+        "exact_fields": [
+          "embedding",
+          "ranked_chunks",
+          "all_assessed_groups",
+          "public_result"
+        ],
+        "chunks": 40,
+        "assessed_candidates": 25,
+        "sha256_equal_observation": "5043de7123f2dfc9321c2a7b00cfc3207c7dd31528d11f9513948b94437a8c8c"
+      },
+      {
+        "job_id": "java_backend",
+        "exact_fields": [
+          "embedding",
+          "ranked_chunks",
+          "all_assessed_groups",
+          "public_result"
+        ],
+        "chunks": 40,
+        "assessed_candidates": 24,
+        "sha256_equal_observation": "34075c6dd6fda1b97af196d96eed8b36327647cbfde5dcc36174975d8f173e67"
+      },
+      {
+        "job_id": "full_stack",
+        "exact_fields": [
+          "embedding",
+          "ranked_chunks",
+          "all_assessed_groups",
+          "public_result"
+        ],
+        "chunks": 40,
+        "assessed_candidates": 26,
+        "sha256_equal_observation": "0276ebe259f42469ea333c17f06f0750393a25da77fe9d42b940ef2d7adea0c3"
+      },
+      {
+        "job_id": "machine_learning",
+        "exact_fields": [
+          "embedding",
+          "ranked_chunks",
+          "all_assessed_groups",
+          "public_result"
+        ],
+        "chunks": 40,
+        "assessed_candidates": 25,
+        "sha256_equal_observation": "39545bc69de96638d6f1b2c9b3b5fb884ba900215d64b63cebf711f43019b30a"
+      },
+      {
+        "job_id": "devops_platform",
+        "exact_fields": [
+          "embedding",
+          "ranked_chunks",
+          "all_assessed_groups",
+          "public_result"
+        ],
+        "chunks": 40,
+        "assessed_candidates": 22,
+        "sha256_equal_observation": "ee158f738d0e4159d3c1d9d8b29a9cb822fcce02c81d0d77b70ceb5660254daa"
+      },
+      {
+        "job_id": "data_engineer",
+        "exact_fields": [
+          "embedding",
+          "ranked_chunks",
+          "all_assessed_groups",
+          "public_result"
+        ],
+        "chunks": 40,
+        "assessed_candidates": 24,
+        "sha256_equal_observation": "b4e605f87f6306eddfdab6c302fa6c3d2b674bd023c908da8f725aa9711b2520"
+      }
+    ]
+  }
+}

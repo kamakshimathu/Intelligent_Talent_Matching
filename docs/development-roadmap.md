@@ -199,6 +199,8 @@ release.
 - **Required test evidence** Streamlit smoke and session checks, manual keyboard and narrow-layout checks, and a review of trace and error redaction.
 - **Documentation deliverables** Demo walkthrough, accessibility checks, and instructions for interpreting scores, evidence, and errors.
 
+M8 is complete after local release verification. The [Streamlit recruitment workspace](application-guide.md) includes structured search, compact evidence and comparison views, interview preparation, and session and evaluation views. M8B verified the polished workspace in Chrome and Edge at desktop and narrow widths, and records the remaining screen-reader limitation. M7 remains deferred to V3. M9 is next for the final README, clean-install documentation, packaging, and portfolio release.
+
 ## M9 — Final verification and portfolio release
 
 - **Objective** Verify the portfolio release from a clean checkout and align all public claims with observed behavior.

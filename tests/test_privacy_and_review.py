@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 
 import fs_tools
 import job_matcher
+import ui
 from matching_agent import MatchingAgent
 
 _EMAIL = "fixture.contact@example.test"
@@ -131,17 +132,23 @@ class PrivacyAndHumanReviewTests(unittest.TestCase):
         original = agent.invoke(_QUERY)
         isolated = agent.invoke(_QUERY)
         streamlit = ModuleType("streamlit")
-        streamlit.cache_resource = lambda function: function
+        streamlit.cache_resource = streamlit.cache_data = lambda function: function
         streamlit.set_page_config = Mock()
         streamlit.session_state = {"agent_state": original}
         streamlit.sidebar = nullcontext()
-        streamlit.title = streamlit.subheader = streamlit.caption = streamlit.write = Mock()
-        streamlit.button = Mock(side_effect=lambda label: label == "Reset conversation")
-        streamlit.rerun = Mock()
+        streamlit.title = streamlit.subheader = streamlit.caption = streamlit.text = Mock()
+        streamlit.divider = Mock()
+        streamlit.button = Mock()
+        streamlit.radio = Mock(return_value="Assistant")
+        streamlit.chat_message = Mock(side_effect=lambda *_: nullcontext())
+        streamlit.expander = Mock(side_effect=lambda *_: nullcontext())
         streamlit.chat_input = Mock(return_value=None)
-        with patch.dict(sys.modules, {"streamlit": streamlit}):
-            runpy.run_module("app", run_name="privacy_app_test")
-        streamlit.rerun.assert_called_once()
+        with (patch.dict(sys.modules, {"streamlit": streamlit}),
+              patch.object(ui, "views", ModuleType("ui.views"), create=True)):
+            runpy.run_module("app", run_name="__main__")
+        reset = next(call.kwargs["on_click"] for call in streamlit.button.call_args_list if call.args[0] == "Reset workspace")
+        reset()
         self.assertEqual(streamlit.session_state["agent_state"], agent.initial_state())
+        self.assertEqual(streamlit.session_state["_itm_page"], "Overview")
         self.assertTrue(isolated["candidate_shortlist"])
         self.assertTrue(isolated["messages"])

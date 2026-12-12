@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "decision_status": "proposed_pending_engineering_owner_acceptance",
+  "scenarios": [
+    {
+      "id": "java_backend_clarified",
+      "original_id": "java_backend",
+      "source": "job_descriptions/java_backend.txt",
+      "query": "Senior Java Backend Engineer. Require at least 60 months building Java services. Java, Spring Boot, AWS, PostgreSQL and reliable API design are mandatory. Cloud operations, testing and resilient service design are optional.",
+      "duration": {"minimum_months": 60, "activity": "building Java services"},
+      "supported_mandatory_skills": ["Java", "Spring Boot", "AWS", "PostgreSQL"],
+      "unmodeled_mandatory_capabilities": ["reliable API design"],
+      "unmodeled_optional_capabilities": ["cloud operations", "testing", "resilient service design"],
+      "rationale": "Building Java services modifies the required duration in the original sentence. Career duration, Java mentions and general API experience cannot establish that activity-specific tenure."
+    },
+    {
+      "id": "machine_learning_clarified",
+      "original_id": "machine_learning",
+      "source": "job_descriptions/machine_learning.txt",
+      "query": "Machine Learning Engineer. Require at least 48 months taking machine learning models to production. Python, PyTorch, Docker and AWS are mandatory. Model serving, embeddings and evaluation workflows are optional.",
+      "duration": {"minimum_months": 48, "activity": "taking machine learning models to production"},
+      "supported_mandatory_skills": ["Python", "PyTorch", "Docker", "AWS"],
+      "unmodeled_mandatory_capabilities": [],
+      "unmodeled_optional_capabilities": ["model serving", "embeddings", "evaluation workflows"],
+      "rationale": "Taking models to production modifies the required duration in the original sentence. Overall experience, general Python work and academic ML exposure cannot establish production-model tenure."
+    }
+  ]
+}

@@ -162,6 +162,11 @@ class VectorStoreTests(unittest.TestCase):
             {**_chunk("a.txt"), "relevance": 0.5},
             {**_chunk("b.txt", name="Synthetic Bea"), "relevance": 0.2},
         ]
+        for chunk in controlled_chunks:
+            metadata = chunk["metadata"]
+            document_id = hashlib.sha256(metadata["resume_path"].encode()).hexdigest()
+            chunk_id = hashlib.sha256(json.dumps([document_id, "experience", 0]).encode()).hexdigest()
+            metadata.update(document_id=document_id, chunk_id=chunk_id)
         with patch.object(job_matcher, "_retrieve_chunks", return_value=controlled_chunks):
             expected = job_matcher.match_job_description(query, persist_dir=self.root)
         embedder = Mock()

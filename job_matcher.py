@@ -9,61 +9,41 @@ transparent ranking and notebook-driven tuning.
 from __future__ import annotations
 
 import json
-import re
-from typing import Any
+from dataclasses import asdict
+from datetime import date
 
+from candidate_evidence import CandidateEvidence, assess_candidate_evidence
+from candidate_ranking import (
+    GROUPS,
+    RANKING_SCHEMA_VERSION,
+    AssessedCandidate,
+    Candidate,
+    Group,
+    aggregate_candidates,
+    rank_candidates,
+)
 from privacy import bounded_excerpt, redact_text, source_reference
-from resource_limits import DEFAULT_LIMITS, QUERY_ERRORS, ResourceLimits, SafeArgumentParser, query_error
+from requirements_model import Requirements, clarification_details, parse_requirements
+from resource_limits import (
+    DEFAULT_LIMITS,
+    QUERY_ERRORS,
+    ResourceLimits,
+    SafeArgumentParser,
+    query_error,
+)
 from resume_rag import DEFAULT_PERSIST_DIR
+from scoring_policy import (
+    POLICY_VERSION,
+    CriterionAssessment,
+    ScoreAssessment,
+    build_scoring_plan,
+    score_candidate,
+)
 from vector_store import IndexUnavailableError, load_embeddings, open_vector_store
-
 
 DEFAULT_TOP_K_CANDIDATES = 10
 DEFAULT_RETRIEVAL_K = 40
 MAX_EXCERPTS_PER_CANDIDATE = 3
-
-SEMANTIC_WEIGHT = 0.50
-SKILL_WEIGHT = 0.35
-EXPERIENCE_WEIGHT = 0.15
-
-SKILL_ALIASES = {
-    "Python": ["Python"],
-    "Java": ["Java"],
-    "Spring Boot": ["Spring Boot"],
-    "JavaScript": ["JavaScript", "JS"],
-    "TypeScript": ["TypeScript", "TS"],
-    "React": ["React", "React.js", "ReactJS"],
-    "Node.js": ["Node.js", "NodeJS", "Node"],
-    "FastAPI": ["FastAPI"],
-    "Django": ["Django"],
-    "Flask": ["Flask"],
-    "Go": ["Go", "Golang"],
-    "SQL": ["SQL"],
-    "PostgreSQL": ["PostgreSQL", "Postgres"],
-    "MySQL": ["MySQL"],
-    "Redis": ["Redis"],
-    "MongoDB": ["MongoDB"],
-    "AWS": ["AWS", "Amazon Web Services"],
-    "Azure": ["Azure"],
-    "GCP": ["GCP", "Google Cloud"],
-    "Docker": ["Docker"],
-    "Kubernetes": ["Kubernetes", "K8s"],
-    "Terraform": ["Terraform"],
-    "Ansible": ["Ansible"],
-    "Kafka": ["Kafka", "Apache Kafka"],
-    "Spark": ["Spark", "Apache Spark"],
-    "Airflow": ["Airflow"],
-    "Machine Learning": ["Machine Learning", "ML"],
-    "PyTorch": ["PyTorch"],
-    "TensorFlow": ["TensorFlow"],
-    "scikit-learn": ["scikit-learn", "sklearn"],
-    "Pandas": ["Pandas"],
-    "NumPy": ["NumPy"],
-    "CI/CD": ["CI/CD", "CI CD", "CI-CD"],
-    "REST APIs": ["REST API", "REST APIs", "RESTful"],
-    "Microservices": ["Microservices", "Microservice"],
-}
-
 
 def match_job_description(
     job_description: str,
@@ -72,93 +52,88 @@ def match_job_description(
     persist_dir: str = DEFAULT_PERSIST_DIR,
     *,
     limits: ResourceLimits = DEFAULT_LIMITS,
+    requirements: Requirements | None = None,
 ) -> dict:
-    """Return top candidate matches for a job description.
-
-    More chunks are retrieved than final candidates because several strong
-    chunks can belong to the same resume. The retrieved chunks are grouped by
-    candidate before scoring so the final output is resume-level, not chunk-level.
-    """
+    """Rank the retrieved candidate pool, returning up to top-k rows per group."""
     if error := query_error(job_description, limits):
         if error == "empty_input":
             return _error("empty_job_description", "Job description must not be empty.")
         return _error(error, QUERY_ERRORS[error])
-    job_description = job_description.strip()
-
     if any(type(value) is not int or value < 1 for value in (top_k_candidates, retrieval_k)):
         return _error("invalid_input", "Candidate and retrieval counts must be positive integers.")
     retrieval_k = max(retrieval_k, top_k_candidates)
     if retrieval_k > limits.max_retrieval_chunks:
         return _error("resource_limit_exceeded", "The requested result count exceeds the retrieval limit.")
 
-    job_requirements = extract_job_requirements(job_description)
+    if requirements is not None:
+        if not isinstance(requirements, Requirements):
+            return _error("invalid_input", "Invalid structured requirements.")
+        if not requirements.fits(limits):
+            return _error("resource_limit_exceeded", QUERY_ERRORS["resource_limit_exceeded"])
+    job_requirements = requirements or parse_requirements(job_description)
+    job_description = job_description.strip()
+    plan = build_scoring_plan(job_requirements)
+    explanations = {redact_text(item.identifier): clarification_details(item) for item in job_requirements.clarification_items}
+    result = {
+        "success": True, "error": None,
+        "message": "Clarify the job requirements before scoring." if plan.clarification else "Job matching completed successfully.",
+        "job_description": redact_text(job_description), "scoring_policy_version": POLICY_VERSION,
+        "requirements_for_clarification": list(plan.clarification),
+        "unresolved_requirements": [{**asdict(item), **explanations.get(item.identifier, {})}
+                                    for item in plan.unresolved_requirements],
+        "top_matches": [],
+    }
+    ranking = _ranking_payload(
+        rank_candidates([]), status="clarification_required" if plan.clarification else "unavailable",
+        limit=top_k_candidates, retrieval_k=retrieval_k, retrieved_chunks=0,
+    )
+    result["ranking"] = ranking
+    if not plan.criteria:
+        return result
 
     try:
         vector_store = _load_vector_store(persist_dir)
         retrieved_chunks = _retrieve_chunks(vector_store, job_description, retrieval_k)
     except IndexUnavailableError:
         # Retain the historical error code for callers.
-        return _error("missing_chroma_database", "The resume index is unavailable.")
+        return {**result, **_error("missing_chroma_database", "The resume index is unavailable.")}
     except Exception:
-        return _error(
+        return {**result, **_error(
             "retrieval_failure",
             "Resume evidence could not be retrieved.",
-        )
+        )}
 
-    if not retrieved_chunks:
-        return _error(
-            "no_matching_candidates",
-            "No matching resume chunks were found.",
-        )
-
-    candidates = _aggregate_candidates(retrieved_chunks)
+    candidates = aggregate_candidates(retrieved_chunks)
     if not candidates:
-        return _error(
-            "no_matching_candidates",
-            "Retrieved chunks did not contain candidate metadata.",
-        )
+        message = ("Retrieved chunks did not contain candidate metadata." if retrieved_chunks
+                   else "No matching resume chunks were found.")
+        ranking["status"] = "clarification_required" if plan.clarification else "empty"
+        ranking["retrieved_chunks"] = len(retrieved_chunks)
+        return {**result, **_error("no_matching_candidates", message)}
 
-    scored_candidates = [
-        _score_candidate(candidate, job_requirements) for candidate in candidates.values()
-    ]
+    reference_date = date.today()
+    scored_candidates = []
+    for candidate in candidates:
+        evidence = assess_candidate_evidence(candidate.chunks, job_requirements, reference_date=reference_date)
+        assessment = score_candidate(plan, evidence, candidate.chunks)
+        scored_candidates.append(AssessedCandidate(candidate, assessment, evidence))
 
-    # Failing explicit must-have requirements does not silently discard a
-    # candidate. Eligible candidates are sorted first, then score is used.
-    scored_candidates.sort(
-        key=lambda candidate: (candidate["_eligible"], candidate["match_score"]),
-        reverse=True,
+    ranking = _ranking_payload(
+        rank_candidates(scored_candidates), status="clarification_required" if plan.clarification else "ranked",
+        limit=top_k_candidates, retrieval_k=retrieval_k, retrieved_chunks=len(retrieved_chunks),
     )
-
-    return {
-        "success": True,
-        "error": None,
-        "message": "Job matching completed successfully.",
-        "job_description": redact_text(job_description),
-        "top_matches": [
-            _public_candidate(candidate, job_requirements)
-            for candidate in scored_candidates[:top_k_candidates]
-        ],
-    }
+    result["ranking"] = ranking
+    result["top_matches"] = [row for group in GROUPS for row in ranking["groups"][group]][:top_k_candidates]
+    return result
 
 
 def extract_job_requirements(job_description: str) -> dict:
-    """Extract deterministic skills and simple must-have requirements."""
-    skills = [
-        skill
-        for skill, aliases in SKILL_ALIASES.items()
-        if _contains_any_alias(job_description, aliases)
-    ]
-    skills = _dedupe(skills)
-
-    min_experience_years = _extract_min_experience_years(job_description)
-
+    """Project the shared model onto the existing notebook result shape."""
+    model = parse_requirements(job_description)
     return {
-        "skills": skills,
-        # Every known skill identified in the JD is treated as a must-have
-        # requirement. matched_skills remains separate evidence; passed/failed
-        # requirements are deterministic validation.
-        "required_skills": skills,
-        "min_experience_years": min_experience_years,
+        "skills": model.skills,
+        "required_skills": model.mandatory_skills,
+        "min_experience_years": model.minimum_overall_years,
     }
 
 
@@ -171,273 +146,109 @@ def _retrieve_chunks(vector_store, query: str, retrieval_k: int) -> list[dict]:
     return vector_store.search(embedding.embed_query(query), retrieval_k)
 
 
-def _aggregate_candidates(chunks: list[dict]) -> dict[str, dict]:
-    candidates: dict[str, dict] = {}
-
-    for chunk in chunks:
-        metadata = chunk["metadata"]
-        resume_path = metadata.get("resume_path")
-        candidate_name = metadata.get("candidate_name") or "Unknown Candidate"
-        if not resume_path:
-            continue
-
-        candidate_key = resume_path
-        candidate = candidates.setdefault(
-            candidate_key,
-            {
-                "candidate_name": candidate_name,
-                "resume_path": resume_path,
-                "sections": set(),
-                "chunks": [],
-                "skills_text": "",
-                "experience_years": 0,
-            },
-        )
-
-        candidate["sections"].add(metadata.get("section", "unknown"))
-        candidate["chunks"].append(chunk)
-        candidate["skills_text"] = _longer_text(
-            candidate["skills_text"], metadata.get("skills", "")
-        )
-        candidate["experience_years"] = max(
-            candidate["experience_years"], _safe_int(metadata.get("experience_years"))
-        )
-
-    for candidate in candidates.values():
-        candidate["chunks"].sort(key=lambda chunk: chunk["relevance"], reverse=True)
-
-    return candidates
-
-
-def _score_candidate(candidate: dict, job_requirements: dict) -> dict:
-    candidate_text = " ".join(
-        [candidate.get("skills_text", "")]
-        + [chunk["text"] for chunk in candidate["chunks"]]
-    )
-    job_skills = job_requirements["skills"]
-    matched_skills = [
-        skill
-        for skill in job_skills
-        if _contains_any_alias(candidate_text, SKILL_ALIASES[skill])
-    ]
-
-    top_relevance = candidate["chunks"][0]["relevance"] if candidate["chunks"] else 0
-    average_relevance = _average(
-        [chunk["relevance"] for chunk in candidate["chunks"][:MAX_EXCERPTS_PER_CANDIDATE]]
-    )
-    semantic_score = (0.7 * top_relevance + 0.3 * average_relevance) * 100
-
-    skill_score = (
-        (len(matched_skills) / len(job_skills)) * 100 if job_skills else 50
-    )
-
-    experience_score = _experience_score(
-        candidate["experience_years"], job_requirements["min_experience_years"]
-    )
-
-    match_score = round(
-        (SEMANTIC_WEIGHT * semantic_score)
-        + (SKILL_WEIGHT * skill_score)
-        + (EXPERIENCE_WEIGHT * experience_score)
-    )
-    match_score = int(_clamp_float(match_score, 0, 100))
-
-    passed_requirements, failed_requirements = _evaluate_requirements(
-        candidate, matched_skills, job_requirements
-    )
-    eligible = not failed_requirements
-
+def _ranking_payload(
+    groups: dict[Group, list[AssessedCandidate]], *, status: str, limit: int,
+    retrieval_k: int, retrieved_chunks: int,
+) -> dict:
+    returned, counts = {}, {}
+    rank = 0
+    for group in GROUPS:
+        rows = groups[group]
+        displayed = []
+        for group_rank, row in enumerate(rows[:limit], start=1):
+            rank += 1
+            displayed.append({**_public_candidate(row.candidate, row.assessment, row.evidence),
+                              "rank": rank, "group": group, "group_rank": group_rank})
+        returned[group] = displayed
+        counts[group] = {"total": len(rows), "returned": len(displayed),
+                         "truncated": len(rows) > len(displayed)}
     return {
-        **candidate,
-        "match_score": match_score,
-        "matched_skills": matched_skills,
-        "semantic_score": round(semantic_score, 1),
-        "skill_score": round(skill_score, 1),
-        "experience_score": round(experience_score, 1),
-        "passed_requirements": passed_requirements,
-        "failed_requirements": failed_requirements,
-        "_eligible": eligible,
-        "reasoning": _build_reasoning(
-            candidate,
-            job_requirements,
-            matched_skills,
-            passed_requirements,
-            failed_requirements,
-        ),
+        "schema_version": RANKING_SCHEMA_VERSION,
+        "status": status,
+        "retrieval_depth": retrieval_k,
+        "retrieved_chunks": retrieved_chunks,
+        "assessed_candidates": sum(len(rows) for rows in groups.values()),
+        "limit_per_group": limit,
+        "groups": returned,
+        "counts": counts,
+        "coverage": "Only candidates represented in the retrieved chunks were assessed.",
     }
 
 
-def _evaluate_requirements(
-    candidate: dict, matched_skills: list[str], job_requirements: dict
-) -> tuple[list[str], list[str]]:
-    passed = []
-    failed = []
-
-    for skill in job_requirements["required_skills"]:
-        requirement = f"Skill: {skill}"
-        if skill in matched_skills:
-            passed.append(requirement)
-        else:
-            failed.append(requirement)
-
-    min_years = job_requirements["min_experience_years"]
-    if min_years is not None:
-        candidate_years = candidate["experience_years"]
-        requirement = f"Minimum experience: {min_years}+ years"
-        if candidate_years >= min_years:
-            passed.append(requirement)
-        else:
-            failed.append(
-                f"{requirement} (candidate metadata: {candidate_years} years)"
-            )
-
-    return passed, failed
-
-
-def _experience_score(candidate_years: int, min_years: int | None) -> float:
-    if min_years is None:
-        return 100.0
-    if candidate_years <= 0:
-        return 0.0
-    if candidate_years >= min_years:
-        return 100.0
-    return (candidate_years / min_years) * 100
-
-
-def _build_reasoning(
-    candidate: dict,
-    job_requirements: dict,
-    matched_skills: list[str],
-    passed_requirements: list[str],
-    failed_requirements: list[str],
-) -> str:
-    skill_total = len(job_requirements["skills"])
-    parts = [
-        "Semantic retrieval found relevant resume sections: "
-        + ", ".join(sorted(candidate["sections"]))
-        + "."
-    ]
-
-    if skill_total:
-        examples = ", ".join(matched_skills[:5]) if matched_skills else "none"
-        parts.append(
-            f"Matched {len(matched_skills)} of {skill_total} identified skills"
-            f" including {examples}."
-        )
-    else:
-        parts.append("No known technical skills were confidently extracted from the JD.")
-
-    min_years = job_requirements["min_experience_years"]
-    if min_years is not None:
-        years = candidate["experience_years"]
-        if years:
-            parts.append(f"Resume metadata reports {years} years against the {min_years}+ year requirement.")
-        else:
-            parts.append("Experience is unrecorded or recorded as zero. Human verification is needed.")
-
-    if failed_requirements:
-        parts.append("Resume evidence checks flagged: " + "; ".join(failed_requirements) + ".")
-    elif passed_requirements:
-        parts.append("Meets explicit must-have checks.")
-
-    return " ".join(parts)
-
-
-def evidence_review(missing_skills: list[str], years: int | None, minimum: int | None) -> dict:
-    """Describe the evidence available to a reviewer without changing eligibility."""
-    missing = [f"Mandatory skill evidence missing: {skill}" for skill in missing_skills]
-    recorded_failures = []
-    verification = []
-    if minimum is not None:
-        if not years:
-            verification.append("Experience duration requires human verification.")
-        elif years < minimum:
-            recorded_failures.append(f"Recorded experience ({years} years) is below the stated {minimum}+ year minimum.")
+def _review(assessment: ScoreAssessment) -> dict:
+    missing, failures, verification = [], [], []
+    for item in assessment.mandatory:
+        if item.status == "not_found" and item.criterion.minimum_months is None:
+            missing.append(item.criterion.label)
+        elif item.status in ("insufficient", "contradicted"):
+            failures.append(_criterion_message(item))
+        elif item.status != "supported":
+            verification.append(_criterion_message(item))
     status = "Requirements matched"
-    if recorded_failures:
+    if assessment.clarification:
+        status = "Requirements need clarification"
+    elif failures:
         status = "Recorded evidence below requirement"
-    elif missing:
-        status = "Mandatory evidence missing"
     elif verification:
         status = "Evidence requires review"
-    return {"status": status, "missing_evidence": missing,
-            "recorded_failures": recorded_failures, "requires_verification": verification}
+    elif missing:
+        status = "Mandatory evidence missing"
+    elif assessment.score is None:
+        status = "Score unavailable"
+    return {"status": status, "missing_evidence": missing, "recorded_failures": failures,
+            "requires_verification": verification}
 
 
-def _public_candidate(candidate: dict, requirements: dict) -> dict:
-    minimum = requirements["min_experience_years"]
-    years = candidate["experience_years"] if minimum is not None else None
-    missing = [skill for skill in requirements["required_skills"] if skill not in candidate["matched_skills"]]
-    excerpts = [chunk for chunk in candidate["chunks"] if chunk.get("metadata", {}).get("section") != "header"]
+def _criterion_message(item: CriterionAssessment) -> str:
+    label = item.criterion.label
+    if item.status == "supported":
+        return label
+    detail = "requires human verification" if item.status in ("not_found", "uncertain") else item.status
+    if item.supported_months is not None:
+        detail += f", {item.supported_months} months in cited evidence"
+    return f"{label} ({detail})"
+
+
+def _skill_labels(items: tuple[CriterionAssessment, ...], *, supported: bool) -> list[str]:
+    return [item.criterion.label.removeprefix("Skill: ") for item in items
+            if item.criterion.kind in ("skill", "alternative") and (item.status == "supported") == supported]
+
+
+def _public_candidate(candidate: Candidate, assessment: ScoreAssessment, evidence: CandidateEvidence) -> dict:
+    passed = [item.criterion.label for item in assessment.mandatory if item.status == "supported"]
+    failed = [_criterion_message(item) for item in assessment.mandatory if item.status != "supported"]
+    excerpts = [chunk for chunk in candidate.chunks if chunk.get("metadata", {}).get("section") != "header"]
+    overall = evidence.overall_experience
+    reported, dated = overall.reported_months, overall.dated_months
+    years = None
+    if overall.status == "supported" and not (reported is not None and dated is not None and dated > reported):
+        months = reported if reported is not None else dated
+        if months is not None:
+            years = months // 12 if months % 12 == 0 else round(months / 12, 4)
+    matched_must = _skill_labels(assessment.mandatory, supported=True)
+    matched_nice = _skill_labels(assessment.optional, supported=True)
+    review = _review(assessment)
     return {
-        "candidate_name": redact_text(candidate["candidate_name"]),
-        "resume_path": source_reference(candidate["resume_path"]),
-        "match_score": candidate["match_score"],
-        "matched_skills": candidate["matched_skills"],
-        "relevant_excerpts": [
-            bounded_excerpt(chunk["text"], 500)
-            for chunk in excerpts[:MAX_EXCERPTS_PER_CANDIDATE]
-        ],
-        "reasoning": redact_text(candidate["reasoning"]),
-        "eligible": candidate["_eligible"],
+        "candidate_id": candidate.candidate_id,
+        "document_id": candidate.document_id,
+        "candidate_name": redact_text(candidate.name),
+        "resume_path": source_reference(candidate.source),
+        "match_score": assessment.score,
+        "score_assessment": assessment.to_payload(),
+        "matched_skills": list(dict.fromkeys(matched_must + matched_nice)),
+        "matched_must_haves": matched_must,
+        "missing_must_haves": _skill_labels(assessment.mandatory, supported=False),
+        "matched_nice_to_haves": matched_nice,
+        "missing_nice_to_haves": _skill_labels(assessment.optional, supported=False),
+        "relevant_excerpts": [bounded_excerpt(chunk["text"], 500) for chunk in excerpts[:MAX_EXCERPTS_PER_CANDIDATE]],
+        "reasoning": ". ".join([review["status"], *failed]) + ".",
+        "eligible": assessment.evidence_review_status == "requirements_supported",
         "experience_years": years,
-        "evidence_review": evidence_review(missing, years, minimum),
-        "passed_requirements": candidate["passed_requirements"],
-        "failed_requirements": candidate["failed_requirements"],
+        "evidence_review": review,
+        "candidate_evidence": evidence.to_payload(),
+        "passed_requirements": passed,
+        "failed_requirements": failed,
     }
-
-
-
-def _extract_min_experience_years(text: str) -> int | None:
-    patterns = [
-        r"\b(\d{1,2})\+?\s*(?:years?|yrs?)\s+(?:of\s+)?experience\b",
-        r"\b(?:minimum|at least)\s+(\d{1,2})\+?\s*(?:years?|yrs?)\b",
-    ]
-    years = []
-    for pattern in patterns:
-        years.extend(
-            int(match.group(1)) for match in re.finditer(pattern, text, re.IGNORECASE)
-        )
-    return max(years) if years else None
-
-
-def _contains_any_alias(text: str, aliases: list[str]) -> bool:
-    return any(_contains_phrase(text, alias) for alias in aliases)
-
-
-def _contains_phrase(text: str, phrase: str) -> bool:
-    escaped = re.escape(phrase).replace(r"\ ", r"\s+")
-    return bool(re.search(rf"(?<!\w){escaped}(?!\w)", text, re.IGNORECASE))
-
-
-def _dedupe(values: list[str]) -> list[str]:
-    seen = set()
-    result = []
-    for value in values:
-        key = value.lower()
-        if key not in seen:
-            seen.add(key)
-            result.append(value)
-    return result
-
-
-def _average(values: list[float]) -> float:
-    return sum(values) / len(values) if values else 0.0
-
-
-def _safe_int(value: Any) -> int:
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return 0
-
-
-def _longer_text(current: str, new: str) -> str:
-    return new if len(new or "") > len(current or "") else current
-
-
-def _clamp_float(value: float, lower: float, upper: float) -> float:
-    return max(lower, min(upper, float(value)))
 
 
 def _error(code: str, message: str) -> dict:
@@ -457,7 +268,7 @@ def main() -> None:
         "--top-k",
         type=int,
         default=DEFAULT_TOP_K_CANDIDATES,
-        help="Number of candidate matches to return.",
+        help="Maximum candidates per ranked group and in the flat compatibility view.",
     )
     parser.add_argument(
         "--retrieval-k",

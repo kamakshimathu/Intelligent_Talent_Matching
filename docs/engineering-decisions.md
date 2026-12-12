@@ -122,3 +122,13 @@ The engineering owner accepted these policies on 11 December 2026. Implementatio
 - **Architectural implications** Store portable float32 vectors and source-linked metadata in immutable generations. Validate before activation and reconstruct the native search index from validated vectors. Keep matching policy in the matcher. Persist evidence without pickle.
 - **Relevant milestones** M2E.2, M2F, M5, M6.
 - **Future verification** Verify the 36-document corpus, 180 chunks, score semantics, synthetic benchmark, native library scope, and security scans on Python 3.11. Validate activation and rollback on Windows and Linux.
+
+## ADR-012 — Assess evidence before scoring requirement alignment
+
+- **Status** Proposed. Evaluation and owner acceptance are pending.
+- **Context** Legacy keyword, metadata, and agent-side checks could credit negated skills, related technologies, and undocumented experience. Duplicate chunks could increase the semantic component.
+- **Proposed decision** Use one matcher-owned [scoring policy](scoring-policy.md) with independent mandatory evidence review and initial weights of 50% mandatory skills, 15% optional skills, 20% experience, and 15% semantic relevance. Redistribute weights over applicable components.
+- **Rationale** Source-linked assessments allow reviewers to trace requirement gaps, inspect qualifications, and interpret component contributions.
+- **Architectural implications** The agent, existing Streamlit report, and evaluator consume matcher output. The score represents heuristic alignment and final hiring authority stays with a human reviewer.
+- **Relevant milestones** M3D, M3E, and M3F.
+- **Future verification** Evaluate the proposed policy on expanded controlled fixtures, review scope and duration error cases, measure score and rank changes, and record owner acceptance or revision.

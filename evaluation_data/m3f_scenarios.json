@@ -1,0 +1,1260 @@
+{
+  "schema_version": 1,
+  "dataset_version": "m3f-1.0.0",
+  "label_method": "Machine-authored from synthetic source text and intended requirements before either matcher was run. Engineering-owner review is pending. These labels are software regression expectations, not human hiring judgments.",
+  "scenarios": [
+    {
+      "id": "C01",
+      "category": "straightforward",
+      "kind": "corpus",
+      "query": "Python and Kafka required for streaming services.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:kafka", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_john_doe.txt", "excerpt": "Built data pipelines processing 2B events/day using Python and Kafka.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported", "skill:kafka": "supported"}, "document_id": "ad24680ea0bfb0407d4c395f3efb28eb6791691936aac6ad952af3872cce8fdd"},
+        {"source": "resume_elena_popov.txt", "excerpt": "Built Spark and Kafka pipelines on AWS for product telemetry. | Built Python ETL jobs and PostgreSQL reporting datasets.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported", "skill:kafka": "supported"}, "document_id": "398fef3f4a6fe899f49181bd781f03f7b74c656824fa49b1d4ad5b5924ad2d51"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C02",
+      "category": "straightforward",
+      "kind": "corpus",
+      "query": "Kubernetes and Terraform required for platform operations.",
+      "criteria": [
+        {"id": "skill:kubernetes", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:terraform", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_ben_carter.txt", "excerpt": "Managed Kubernetes clusters and Terraform modules across AWS accounts.", "group": "supported", "relevant": true, "statuses": {"skill:kubernetes": "supported", "skill:terraform": "supported"}, "document_id": "79ed0177f743a047416149423b050f886b8795c3a28f98f56426df8c2e3a53a4"},
+        {"source": "resume_daniel_evans.txt", "excerpt": "Operated Kubernetes clusters and Terraform modules for application teams.", "group": "supported", "relevant": true, "statuses": {"skill:kubernetes": "supported", "skill:terraform": "supported"}, "document_id": "8eff364c3fab9b2af6996c4fefa82688f28dd0370dc7e28e7798348bf9318f59"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C03",
+      "category": "straightforward",
+      "kind": "corpus",
+      "query": "Spark and PostgreSQL required for data pipelines.",
+      "criteria": [
+        {"id": "skill:spark", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:postgresql", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_grace_lee.txt", "excerpt": "Built Spark pipelines on AWS EMR processing customer event data. | Built Python ETL jobs and PostgreSQL reporting marts.", "group": "supported", "relevant": true, "statuses": {"skill:spark": "supported", "skill:postgresql": "supported"}, "document_id": "12cf657d23d0d253588c3f303baa108712f3eb11d232eb7dedbbb234b09c9067"},
+        {"source": "resume_elena_popov.txt", "excerpt": "Built Spark and Kafka pipelines on AWS for product telemetry. | Built Python ETL jobs and PostgreSQL reporting datasets.", "group": "supported", "relevant": true, "statuses": {"skill:spark": "supported", "skill:postgresql": "supported"}, "document_id": "398fef3f4a6fe899f49181bd781f03f7b74c656824fa49b1d4ad5b5924ad2d51"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C04",
+      "category": "straightforward",
+      "kind": "corpus",
+      "query": "Spring Boot and React required for insurance dashboards.",
+      "criteria": [
+        {"id": "skill:spring boot", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_victor_hughes.txt", "excerpt": "Built Spring Boot APIs and React dashboards for insurance teams.", "group": "supported", "relevant": true, "statuses": {"skill:spring boot": "supported", "skill:react": "supported"}, "document_id": "8318be06bb4fff2ecb489b3a6df27b81c4f020b8fd8d0cd4b5d5c369bf1235f7"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C05",
+      "category": "straightforward",
+      "kind": "corpus",
+      "query": "PyTorch and FastAPI required for serving classifiers.",
+      "criteria": [
+        {"id": "skill:pytorch", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:fastapi", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_ivan_petrov.txt", "excerpt": "Deployed PyTorch models with FastAPI and Docker on AWS.", "group": "supported", "relevant": true, "statuses": {"skill:pytorch": "supported", "skill:fastapi": "supported"}, "document_id": "58150efd9640f026b77c4b17cecb1922f989d0dc642ed7c2d330d879e33cd090"},
+        {"source": "resume_lena_muller.txt", "excerpt": "Built retrieval augmented generation services using Python and FastAPI. | Built PyTorch classifiers and evaluation pipelines.", "group": "supported", "relevant": true, "statuses": {"skill:pytorch": "supported", "skill:fastapi": "supported"}, "document_id": "6a52b2b0c5e2244d365e7b1e039db4b9dd44fb0225c8252a410f4279cd6482ab"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C06",
+      "category": "straightforward",
+      "kind": "corpus",
+      "query": "React and TypeScript required for user interfaces.",
+      "criteria": [
+        {"id": "skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:typescript", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_zara_ali.txt", "excerpt": "Built React and TypeScript interfaces for creative project management.", "group": "supported", "relevant": true, "statuses": {"skill:react": "supported", "skill:typescript": "supported"}, "document_id": "0e92342b8cb0adfbf78e09fe0cbef34244cc0136a5322321ec98c26d56a9c899"},
+        {"source": "resume_oliver_brown.txt", "excerpt": "Built React and TypeScript workflows for sales operations teams.", "group": "supported", "relevant": true, "statuses": {"skill:react": "supported", "skill:typescript": "supported"}, "document_id": "04a4c85d4e8b6dc6792dcb0d9cae09333394f4b1051f0ed62f9f937042709b12"},
+        {"source": "resume_priscilla_owens.txt", "excerpt": "Built React and TypeScript screens for healthcare enrollment.", "group": "supported", "relevant": true, "statuses": {"skill:react": "supported", "skill:typescript": "supported"}, "document_id": "dde0a9b320e891cdf471ce4ef7f16dda9a855426e2e20a91eff1cf78166b564b"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C07",
+      "category": "priorities",
+      "kind": "corpus",
+      "query": "FastAPI required. Flask preferred.",
+      "criteria": [
+        {"id": "skill:fastapi", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:flask", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_raj_mehta.txt", "excerpt": "Built FastAPI endpoints for analytics ingestion and reporting. | Maintained Flask services and Docker-based local development tooling.", "group": "supported", "relevant": true, "statuses": {"skill:fastapi": "supported"}, "document_id": "892b821d084d8094f14b2d2cdc4d327bc5b86289919560f298d9a2db4d37f0d1"},
+        {"source": "resume_kevin_zhou.txt", "excerpt": "Built FastAPI services for internal operations tools.", "group": "supported", "relevant": true, "statuses": {"skill:fastapi": "supported"}, "document_id": "504262c7ec630278e55821338e5a1a6bf9f955237e42cc116a7efc1b64777fbd"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C08",
+      "category": "priorities",
+      "kind": "corpus",
+      "query": "Kubernetes required. Ansible optional.",
+      "criteria": [
+        {"id": "skill:kubernetes", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:ansible", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_daniel_evans.txt", "excerpt": "Operated Kubernetes clusters and Terraform modules for application teams.", "group": "supported", "relevant": true, "statuses": {"skill:kubernetes": "supported"}, "document_id": "8eff364c3fab9b2af6996c4fefa82688f28dd0370dc7e28e7798348bf9318f59"},
+        {"source": "resume_ben_carter.txt", "excerpt": "Managed Kubernetes clusters and Terraform modules across AWS accounts.", "group": "supported", "relevant": true, "statuses": {"skill:kubernetes": "supported"}, "document_id": "79ed0177f743a047416149423b050f886b8795c3a28f98f56426df8c2e3a53a4"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C09",
+      "category": "aliases",
+      "kind": "corpus",
+      "query": "Postgres and Django required for service development.",
+      "criteria": [
+        {"id": "skill:postgresql", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:django", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_isabella_romero.txt", "excerpt": "Stored metadata in PostgreSQL and deployed Docker services on AWS. | Built Django APIs and internal React admin screens.", "group": "supported", "relevant": true, "statuses": {"skill:postgresql": "supported", "skill:django": "supported"}, "document_id": "8b99d78ff99063b17a239fcbecb378aa6cacd03b54ddb3f5be4b32e817347bc7"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C10",
+      "category": "aliases",
+      "kind": "corpus",
+      "query": "TS and NodeJS required for web services.",
+      "criteria": [
+        {"id": "skill:typescript", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:node.js", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_oliver_brown.txt", "excerpt": "Built React and TypeScript workflows for sales operations teams. | Developed Node.js APIs backed by PostgreSQL and deployed on AWS.", "group": "supported", "relevant": true, "statuses": {"skill:typescript": "supported", "skill:node.js": "supported"}, "document_id": "04a4c85d4e8b6dc6792dcb0d9cae09333394f4b1051f0ed62f9f937042709b12"},
+        {"source": "resume_priscilla_owens.txt", "excerpt": "Built React and TypeScript screens for healthcare enrollment. | Developed Node.js APIs backed by PostgreSQL.", "group": "supported", "relevant": true, "statuses": {"skill:typescript": "supported", "skill:node.js": "supported"}, "document_id": "dde0a9b320e891cdf471ce4ef7f16dda9a855426e2e20a91eff1cf78166b564b"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C11",
+      "category": "duration",
+      "kind": "corpus",
+      "query": "Python required. 72 months overall required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "overall_experience", "priority": "mandatory", "minimum_months": 72, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_john_doe.txt", "excerpt": "Backend engineer with 8 years of experience building scalable web services. | Built data pipelines processing 2B events/day using Python and Kafka.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported", "overall_experience": "supported"}, "document_id": "ad24680ea0bfb0407d4c395f3efb28eb6791691936aac6ad952af3872cce8fdd"},
+        {"source": "resume_emma_wilson.txt", "excerpt": "Backend engineer with 7 years of experience building APIs and event-driven services. | Developed Python services and background workers for payment reconciliation.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported", "overall_experience": "supported"}, "document_id": "22c2764bddbc9c82ca0a1b254b43cd9328b37e2219890b5fe05243adbb7d2b91"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "C12",
+      "category": "duration",
+      "kind": "corpus",
+      "query": "Spark required. 96 months overall required.",
+      "criteria": [
+        {"id": "skill:spark", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "overall_experience", "priority": "mandatory", "minimum_months": 96, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "resume_rachel_adams.txt", "excerpt": "Senior data engineer with 10 years of experience building analytics platforms. | Built Spark pipelines on AWS for supply chain forecasting.", "group": "supported", "relevant": true, "statuses": {"skill:spark": "supported", "overall_experience": "supported"}, "document_id": "1bf33b6a6b5013e5e608796c75cc056bdef86f0a96754a0e30772d7d2262eb70"},
+        {"source": "resume_elena_popov.txt", "excerpt": "Data platform engineer with 8 years of experience building cloud data systems. | Built Spark and Kafka pipelines on AWS for product telemetry.", "group": "supported", "relevant": true, "statuses": {"skill:spark": "supported", "overall_experience": "supported"}, "document_id": "398fef3f4a6fe899f49181bd781f03f7b74c656824fa49b1d4ad5b5924ad2d51"}
+      ],
+      "limitation": "Partial positive judgments based on full synthetic resumes. The supporting excerpts may fall outside the retrieved chunks."
+    },
+    {
+      "id": "S01",
+      "category": "straightforward",
+      "kind": "controlled",
+      "query": "Python required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/S01/doc-1.txt", "excerpt": "Developed billing jobs using Python.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "ed1736966c04c5a91bb96b9af3c25049e5e469f2af347626e0c8ccfd498d3219"},
+        {"source": "m3f/S01/doc-2.txt", "excerpt": "Created reports using SQL.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "not_found"}, "document_id": "9e40ae7d44d09201b7dcb148797f77da764bedb0a569398e0455eabc96c4a1c2"}
+      ],
+      "chunks": [
+        {"source": "m3f/S01/doc-1.txt", "text": "Developed billing jobs using Python.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S01 1", "years": 0},
+        {"source": "m3f/S01/doc-2.txt", "text": "Created reports using SQL.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S01 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "S02",
+      "category": "straightforward",
+      "kind": "controlled",
+      "query": "Docker and PostgreSQL required.",
+      "criteria": [
+        {"id": "skill:docker", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:postgresql", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/S02/doc-1.txt", "excerpt": "Deployed containers with Docker. Maintained services using PostgreSQL.", "group": "supported", "relevant": true, "statuses": {"skill:docker": "supported", "skill:postgresql": "supported"}, "document_id": "240177d966e597855b717eee13f4011f7d22faef16f9a9ca69fc41078791b3ff"},
+        {"source": "m3f/S02/doc-2.txt", "excerpt": "Maintained services using PostgreSQL.", "group": "evidence_review", "relevant": false, "statuses": {"skill:docker": "not_found", "skill:postgresql": "supported"}, "document_id": "10f2d233a8c224d188b70a62ff1a4d4a8e54dc236cb66a5bd2767ac3c49d92b7"}
+      ],
+      "chunks": [
+        {"source": "m3f/S02/doc-1.txt", "text": "Deployed containers with Docker. Maintained services using PostgreSQL.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S02 1", "years": 0},
+        {"source": "m3f/S02/doc-2.txt", "text": "Maintained services using PostgreSQL.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S02 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "S03",
+      "category": "straightforward",
+      "kind": "controlled",
+      "query": "React and TypeScript required.",
+      "criteria": [
+        {"id": "skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:typescript", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/S03/doc-1.txt", "excerpt": "Developed a demo with React and TypeScript.", "group": "supported", "relevant": true, "statuses": {"skill:react": "supported", "skill:typescript": "supported"}, "document_id": "9efd9bcebb41b3dc93b6c24171fd6624e08940506f5caab82ff83f5e27e6ea3f"},
+        {"source": "m3f/S03/doc-2.txt", "excerpt": "Skills include React, TypeScript.", "group": "evidence_review", "relevant": false, "statuses": {"skill:react": "uncertain", "skill:typescript": "uncertain"}, "document_id": "8581a6d67daf5591fbd0ca385af88de22701d324fa2af8719a266113ce38b476"}
+      ],
+      "chunks": [
+        {"source": "m3f/S03/doc-1.txt", "text": "Developed a demo with React and TypeScript.", "section": "projects", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S03 1", "years": 0},
+        {"source": "m3f/S03/doc-2.txt", "text": "Skills include React, TypeScript.", "section": "skills", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S03 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "S04",
+      "category": "straightforward",
+      "kind": "controlled",
+      "query": "Terraform required for infrastructure.",
+      "criteria": [
+        {"id": "skill:terraform", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/S04/doc-1.txt", "excerpt": "Built repeatable networks with Terraform.", "group": "supported", "relevant": true, "statuses": {"skill:terraform": "supported"}, "document_id": "092e4f222ed48730d1ca9fe4778b98d58fe66f1de4404024a34c312099d51a7e"},
+        {"source": "m3f/S04/doc-2.txt", "excerpt": "Implemented infrastructure with Ansible.", "group": "evidence_review", "relevant": false, "statuses": {"skill:terraform": "not_found"}, "document_id": "0c4b58a5a6b2c17bededf00b0533d2f48fcbf5db82fe495829a75032dbc765a0"}
+      ],
+      "chunks": [
+        {"source": "m3f/S04/doc-1.txt", "text": "Built repeatable networks with Terraform.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S04 1", "years": 0},
+        {"source": "m3f/S04/doc-2.txt", "text": "Implemented infrastructure with Ansible.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic S04 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "P01",
+      "category": "priorities",
+      "kind": "controlled",
+      "query": "Python required. AWS preferred.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:aws", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/P01/doc-1.txt", "excerpt": "Developed Python tools. Deployed billing on AWS.", "group": "supported", "relevant": true, "grade": 2, "statuses": {"skill:python": "supported"}, "document_id": "04871d59c22b74a2df82da25c2d185ad21927b70cd210378cbfae9c2485be282"},
+        {"source": "m3f/P01/doc-2.txt", "excerpt": "Developed Python tools.", "group": "supported", "relevant": true, "grade": 1, "statuses": {"skill:python": "supported"}, "document_id": "9294860edc1df5366d730559b771b2e243faa2adc523eeac64d7b2abe7094a0f"},
+        {"source": "m3f/P01/doc-3.txt", "excerpt": "Deployed billing on AWS.", "group": "evidence_review", "relevant": false, "grade": 0, "statuses": {"skill:python": "not_found"}, "document_id": "d4640a2bead2507e33a9af352cd066b5c1b7ca17ec5f6fa2c31fed49d64d6d12"}
+      ],
+      "chunks": [
+        {"source": "m3f/P01/doc-1.txt", "text": "Developed Python tools. Deployed billing on AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P01 1", "years": 0},
+        {"source": "m3f/P01/doc-2.txt", "text": "Developed Python tools.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P01 2", "years": 0},
+        {"source": "m3f/P01/doc-3.txt", "text": "Deployed billing on AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P01 3", "years": 0}
+      ],
+      "order": {"supported": [0, 1]},
+      "limitation": "Both Python users qualify. Direct evidence for the optional skill distinguishes relevance grades."
+    },
+    {
+      "id": "P02",
+      "category": "priorities",
+      "kind": "controlled",
+      "query": "React required. Docker optional.",
+      "criteria": [
+        {"id": "skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:docker", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/P02/doc-1.txt", "excerpt": "Built React forms. Never used Docker.", "group": "supported", "relevant": true, "statuses": {"skill:react": "supported"}, "document_id": "a63346314629574539699e3fbfc1289eeefee4d5cd915da6d16c1550781ac7c9"},
+        {"source": "m3f/P02/doc-2.txt", "excerpt": "Deployed images with Docker.", "group": "evidence_review", "relevant": false, "statuses": {"skill:react": "not_found"}, "document_id": "61e320ca46992fa8735d92031ee7dbc9ae90ee66ea2f7c4bdddd6bbac046b0f4"}
+      ],
+      "chunks": [
+        {"source": "m3f/P02/doc-1.txt", "text": "Built React forms. Never used Docker.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P02 1", "years": 0},
+        {"source": "m3f/P02/doc-2.txt", "text": "Deployed images with Docker.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P02 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "P03",
+      "category": "priorities",
+      "kind": "controlled",
+      "query": "AWS optional. Azure preferred.",
+      "criteria": [
+        {"id": "skill:aws", "priority": "optional", "minimum_months": null, "scope": "general"},
+        {"id": "skill:azure", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/P03/doc-1.txt", "excerpt": "Deployed services to Azure.", "group": "supported", "relevant": true, "grade": 1, "statuses": {}, "document_id": "5b437a14dbf549e900f69f404fee943df0e729ca92cfabba7711efe290acdafa"},
+        {"source": "m3f/P03/doc-2.txt", "excerpt": "Created a Spanish translation guide.", "group": "supported", "relevant": false, "grade": 0, "statuses": {}, "document_id": "ac3dd3fd55f73d3d512299f502b037421cd25f783e898030c101311a82913272"}
+      ],
+      "chunks": [
+        {"source": "m3f/P03/doc-1.txt", "text": "Deployed services to Azure.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P03 1", "years": 0},
+        {"source": "m3f/P03/doc-2.txt", "text": "Created a Spanish translation guide.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P03 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "P04",
+      "category": "priorities",
+      "kind": "controlled",
+      "query": "SQL required. Python is not required.",
+      "criteria": [
+        {"id": "skill:sql", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/P04/doc-1.txt", "excerpt": "Wrote SQL reports. Never used Python.", "group": "supported", "relevant": true, "statuses": {"skill:sql": "supported"}, "document_id": "b7c347c162c3d0ffd93e3f1a8c2f023a97724e0f8449edd06cf6b88c95c9f755"},
+        {"source": "m3f/P04/doc-2.txt", "excerpt": "Built tools using Python.", "group": "evidence_review", "relevant": false, "statuses": {"skill:sql": "not_found"}, "document_id": "483f4c26fdfe9bf7c48ec28d2722677124bd7482b9478ce54a830ce65e3b4abd"}
+      ],
+      "chunks": [
+        {"source": "m3f/P04/doc-1.txt", "text": "Wrote SQL reports. Never used Python.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P04 1", "years": 0},
+        {"source": "m3f/P04/doc-2.txt", "text": "Built tools using Python.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P04 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "P05",
+      "category": "priorities",
+      "kind": "controlled",
+      "query": "Required skills:\nPython and Docker\nOptional skills:\nAWS.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:docker", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:aws", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/P05/doc-1.txt", "excerpt": "Wrote Python services. Deployed those services with Docker.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported", "skill:docker": "supported"}, "document_id": "0fd52fb52c53ea12df789897958f0de0e83c807b3859f1b4cb38d2bce5975a49"},
+        {"source": "m3f/P05/doc-2.txt", "excerpt": "Wrote Python services and deployed a server on AWS.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "supported", "skill:docker": "not_found"}, "document_id": "c4cc27cc2b67fd6db783c0f39be0f8185e66044a2e39822b3a2b0ad031c345f3"}
+      ],
+      "chunks": [
+        {"source": "m3f/P05/doc-1.txt", "text": "Wrote Python services. Deployed those services with Docker.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P05 1", "years": 0},
+        {"source": "m3f/P05/doc-2.txt", "text": "Wrote Python services and deployed a server on AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P05 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "P06",
+      "category": "priorities",
+      "kind": "controlled",
+      "query": "Java required. At least 24 months overall preferred.",
+      "criteria": [
+        {"id": "skill:java", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "overall_experience", "priority": "optional", "minimum_months": 24, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/P06/doc-1.txt", "excerpt": "Built Java tools. One year overall experience.", "group": "supported", "relevant": true, "statuses": {"skill:java": "supported"}, "document_id": "006ce16d3be367cafdcf7c1dd616a35bb3f2482b2a46f68701c1a7ac8382a1d6"},
+        {"source": "m3f/P06/doc-2.txt", "excerpt": "Two years overall experience.", "group": "evidence_review", "relevant": false, "statuses": {"skill:java": "not_found"}, "document_id": "e14f785ea2202c7f96f3ea9403c784c52af2af53a105b07338fbc73ff8b17a96"}
+      ],
+      "chunks": [
+        {"source": "m3f/P06/doc-1.txt", "text": "Built Java tools. One year overall experience.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P06 1", "years": 0},
+        {"source": "m3f/P06/doc-2.txt", "text": "Two years overall experience.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic P06 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "L01",
+      "category": "aliases",
+      "kind": "controlled",
+      "query": "JavaScript required.",
+      "criteria": [
+        {"id": "skill:javascript", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/L01/doc-1.txt", "excerpt": "Built REST services using Node.js.", "group": "evidence_review", "relevant": false, "statuses": {"skill:javascript": "not_found"}, "document_id": "d92b6bdd3234a2a7ea412a62f4d3315382d1cc825f47b7943aed8f7fe7bafb34"},
+        {"source": "m3f/L01/doc-2.txt", "excerpt": "Developed JavaScript browser forms.", "group": "supported", "relevant": true, "statuses": {"skill:javascript": "supported"}, "document_id": "8de0472b1d318c611905955df4aafa4dacdabc727bc50ad41b440a101b45f4d4"}
+      ],
+      "chunks": [
+        {"source": "m3f/L01/doc-1.txt", "text": "Built REST services using Node.js.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L01 1", "years": 0},
+        {"source": "m3f/L01/doc-2.txt", "text": "Developed JavaScript browser forms.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L01 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "L02",
+      "category": "aliases",
+      "kind": "controlled",
+      "query": "React required.",
+      "criteria": [
+        {"id": "skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/L02/doc-1.txt", "excerpt": "Built React Native screens.", "group": "evidence_review", "relevant": false, "statuses": {"skill:react": "not_found"}, "document_id": "8b99d6ac679c13a12855ec7fa62e3e887b2e74e6de64f3f40ff48485a8660410"},
+        {"source": "m3f/L02/doc-2.txt", "excerpt": "Developed interfaces in ReactJS.", "group": "supported", "relevant": true, "statuses": {"skill:react": "supported"}, "document_id": "e32b438fc2e120a4b7cd0bf5b784a9871eedd54859f2450897331f02b2c6bc0e"}
+      ],
+      "chunks": [
+        {"source": "m3f/L02/doc-1.txt", "text": "Built React Native screens.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L02 1", "years": 0},
+        {"source": "m3f/L02/doc-2.txt", "text": "Developed interfaces in ReactJS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L02 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "L03",
+      "category": "aliases",
+      "kind": "controlled",
+      "query": "Postgres required.",
+      "criteria": [
+        {"id": "skill:postgresql", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/L03/doc-1.txt", "excerpt": "Implemented MySQL reports.", "group": "evidence_review", "relevant": false, "statuses": {"skill:postgresql": "not_found"}, "document_id": "bf66c8baf46ab4b6f91d4ecd850525277723594085f85c654d2ae429d5d25850"},
+        {"source": "m3f/L03/doc-2.txt", "excerpt": "Maintained databases using PostgreSQL.", "group": "supported", "relevant": true, "statuses": {"skill:postgresql": "supported"}, "document_id": "8f335f4ecd615b95915f823b19f6daa3d242589618aa4be1f198b70705e7b041"}
+      ],
+      "chunks": [
+        {"source": "m3f/L03/doc-1.txt", "text": "Implemented MySQL reports.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L03 1", "years": 0},
+        {"source": "m3f/L03/doc-2.txt", "text": "Maintained databases using PostgreSQL.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L03 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "L04",
+      "category": "aliases",
+      "kind": "controlled",
+      "query": "C++ required.",
+      "criteria": [
+        {"id": "skill:c++", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/L04/doc-1.txt", "excerpt": "Implemented firmware modules using C.", "group": "evidence_review", "relevant": false, "statuses": {"skill:c++": "not_found"}, "document_id": "3f7367897724125ad308bc0e3e060b8844115daba25c835d304cbacf94221545"},
+        {"source": "m3f/L04/doc-2.txt", "excerpt": "Built a queue in C++.", "group": "supported", "relevant": true, "statuses": {"skill:c++": "supported"}, "document_id": "49b5313fa2935cbbf9edc40f669d697d37cb6813af3ea9d02f675c3bcf82a05b"}
+      ],
+      "chunks": [
+        {"source": "m3f/L04/doc-1.txt", "text": "Implemented firmware modules using C.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L04 1", "years": 0},
+        {"source": "m3f/L04/doc-2.txt", "text": "Built a queue in C++.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L04 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "L05",
+      "category": "aliases",
+      "kind": "controlled",
+      "query": "ASP.NET required.",
+      "criteria": [
+        {"id": "skill:asp.net", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/L05/doc-1.txt", "excerpt": "Built a background worker using .NET.", "group": "evidence_review", "relevant": false, "statuses": {"skill:asp.net": "not_found"}, "document_id": "1fadd4068bc5ef54ead780829adb152b3e86af3e847cc172f57d3ef9aeca0e10"},
+        {"source": "m3f/L05/doc-2.txt", "excerpt": "Created a web app using ASP.NET.", "group": "supported", "relevant": true, "statuses": {"skill:asp.net": "supported"}, "document_id": "62f6b8c94a786158a5448d13a974b60dfcf35c8b5409665db2079cf509cb5175"}
+      ],
+      "chunks": [
+        {"source": "m3f/L05/doc-1.txt", "text": "Built a background worker using .NET.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L05 1", "years": 0},
+        {"source": "m3f/L05/doc-2.txt", "text": "Created a web app using ASP.NET.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L05 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "L06",
+      "category": "aliases",
+      "kind": "controlled",
+      "query": "Java required.",
+      "criteria": [
+        {"id": "skill:java", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/L06/doc-1.txt", "excerpt": "Built dashboards with JavaScript.", "group": "evidence_review", "relevant": false, "statuses": {"skill:java": "not_found"}, "document_id": "fa3fc39871d2ebbd42700bcdd3bc2872b3dcaa74f8e8f57b2ae0d66a2604b8c6"},
+        {"source": "m3f/L06/doc-2.txt", "excerpt": "Developed Java payment services.", "group": "supported", "relevant": true, "statuses": {"skill:java": "supported"}, "document_id": "760e75c3c28066ecfb7ac9159cd2744d9574e4c65fda1e22b81a02018b7427ab"}
+      ],
+      "chunks": [
+        {"source": "m3f/L06/doc-1.txt", "text": "Built dashboards with JavaScript.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L06 1", "years": 0},
+        {"source": "m3f/L06/doc-2.txt", "text": "Developed Java payment services.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic L06 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "D01",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "36 months overall experience required.",
+      "criteria": [
+        {"id": "overall_experience", "priority": "mandatory", "minimum_months": 36, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D01/doc-1.txt", "excerpt": "Four years overall experience.", "group": "supported", "relevant": true, "statuses": {"overall_experience": "supported"}, "document_id": "0a73f024b247a2fb751a01e95db03e3b836e237e7f25b1dcedbcecc0c453d571"},
+        {"source": "m3f/D01/doc-2.txt", "excerpt": "Two years overall experience.", "group": "evidence_review", "relevant": false, "statuses": {"overall_experience": "insufficient"}, "document_id": "fba5464baf0ab6f4234925ecf998af70ae91dc95c1ed066655d0c4320840d22c"}
+      ],
+      "chunks": [
+        {"source": "m3f/D01/doc-1.txt", "text": "Four years overall experience.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D01 1", "years": 4},
+        {"source": "m3f/D01/doc-2.txt", "text": "Two years overall experience.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D01 2", "years": 2}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "D02",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "18 months with Python required.",
+      "criteria": [
+        {"id": "skill_experience:python", "priority": "mandatory", "minimum_months": 18, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D02/doc-1.txt", "excerpt": "Two years with Python.", "group": "supported", "relevant": true, "statuses": {"skill_experience:python": "supported"}, "document_id": "0dda045bcdcc9b6c9d42ce5848f176929419e3980acea5eb1e91125266620af7"},
+        {"source": "m3f/D02/doc-2.txt", "excerpt": "Six years overall experience. Built Python tooling.", "group": "evidence_review", "relevant": false, "statuses": {"skill_experience:python": "uncertain"}, "document_id": "ed4ac66c8e339401042e33a3e4265c9e5869ec7a29fd1e3034a776b2d2bb2e87"}
+      ],
+      "chunks": [
+        {"source": "m3f/D02/doc-1.txt", "text": "Two years with Python.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D02 1", "years": 0},
+        {"source": "m3f/D02/doc-2.txt", "text": "Six years overall experience. Built Python tooling.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D02 2", "years": 6}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "D03",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "24 months of commercial experience with AWS required.",
+      "criteria": [
+        {"id": "skill_experience:aws", "priority": "mandatory", "minimum_months": 24, "scope": "commercial"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D03/doc-1.txt", "excerpt": "Three years of commercial experience with AWS.", "group": "supported", "relevant": true, "statuses": {"skill_experience:aws": "supported"}, "document_id": "d2582a378c637cf439de0a6a8b52ea82e601750a9cc13291572fa20b514e35c0"},
+        {"source": "m3f/D03/doc-2.txt", "excerpt": "Three years with AWS.", "group": "evidence_review", "relevant": false, "statuses": {"skill_experience:aws": "uncertain"}, "document_id": "9839684d50a2a591d22f31c61cd84814769a47859f10443ff19a75420573e62e"}
+      ],
+      "chunks": [
+        {"source": "m3f/D03/doc-1.txt", "text": "Three years of commercial experience with AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D03 1", "years": 0},
+        {"source": "m3f/D03/doc-2.txt", "text": "Three years with AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D03 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "D04",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "48 months overall experience required.",
+      "criteria": [
+        {"id": "overall_experience", "priority": "mandatory", "minimum_months": 48, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D04/doc-1.txt", "excerpt": "Engineer: Jan 2019 to Dec 2022", "group": "supported", "relevant": true, "statuses": {"overall_experience": "supported"}, "document_id": "d32c9a6ae44ca55b43aa80dabc9191b06f54a9626468b545a4036520f9360eb9"},
+        {"source": "m3f/D04/doc-2.txt", "excerpt": "Engineer: Jan 2019 to Dec 2020\nEngineer: Jan 2020 to Dec 2021", "group": "evidence_review", "relevant": false, "statuses": {"overall_experience": "uncertain"}, "document_id": "9de4ce8a69fca70ef0984e769796e975768e08dd00d97e9ea67797a58f77400f"}
+      ],
+      "chunks": [
+        {"source": "m3f/D04/doc-1.txt", "text": "Engineer: Jan 2019 to Dec 2022", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D04 1", "years": 0},
+        {"source": "m3f/D04/doc-2.txt", "text": "Engineer: Jan 2019 to Dec 2020\nEngineer: Jan 2020 to Dec 2021", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D04 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "The first source covers 48 unique months. The second covers 36 unique months, with possible missing history."
+    },
+    {
+      "id": "D05",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "36 months overall required.",
+      "criteria": [
+        {"id": "overall_experience", "priority": "mandatory", "minimum_months": 36, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D05/doc-1.txt", "excerpt": "Engineer: 2020 to 2023", "group": "evidence_review", "relevant": false, "statuses": {"overall_experience": "uncertain"}, "document_id": "11d74da93148079e4a46fef20a68e5084040d53768f9b22e140de29680981ece"},
+        {"source": "m3f/D05/doc-2.txt", "excerpt": "About four years overall experience.", "group": "evidence_review", "relevant": false, "statuses": {"overall_experience": "uncertain"}, "document_id": "de185801976b0a4ff35e1cf8cad9ba8220cb83165e9634eeca6d60e33b350760"}
+      ],
+      "chunks": [
+        {"source": "m3f/D05/doc-1.txt", "text": "Engineer: 2020 to 2023", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D05 1", "years": 0},
+        {"source": "m3f/D05/doc-2.txt", "text": "About four years overall experience.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D05 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "D06",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "12 months of Kubernetes experience required.",
+      "criteria": [
+        {"id": "skill_experience:kubernetes", "priority": "mandatory", "minimum_months": 12, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D06/doc-1.txt", "excerpt": "Engineer: Jan 2019 to Dec 2021\nOperated Kubernetes clusters.", "group": "evidence_review", "relevant": false, "statuses": {"skill_experience:kubernetes": "uncertain"}, "document_id": "8a0fe3e582b6e8759454ace137c83cb8bc86cedbac5aaa6051972c27c7f42d3f"},
+        {"source": "m3f/D06/doc-2.txt", "excerpt": "18 months with Kubernetes.", "group": "supported", "relevant": true, "statuses": {"skill_experience:kubernetes": "supported"}, "document_id": "fe0270fa1cd783c8aaba2b067c6290b2ab19952366fc4a4baa55dcb2727b6262"}
+      ],
+      "chunks": [
+        {"source": "m3f/D06/doc-1.txt", "text": "Engineer: Jan 2019 to Dec 2021\nOperated Kubernetes clusters.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D06 1", "years": 0},
+        {"source": "m3f/D06/doc-2.txt", "text": "18 months with Kubernetes.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D06 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "D07",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "36 months overall required.",
+      "criteria": [
+        {"id": "overall_experience", "priority": "mandatory", "minimum_months": 36, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D07/doc-1.txt", "excerpt": "Two years overall experience. Five years overall experience.", "group": "evidence_review", "relevant": false, "statuses": {"overall_experience": "conflicting"}, "document_id": "817c54d24b9f516a63259fb2ac3d3471d1fe5ba7f66f46a3ae527df6ffb7e2d6"},
+        {"source": "m3f/D07/doc-2.txt", "excerpt": "Consultant for internal systems.", "group": "evidence_review", "relevant": false, "statuses": {"overall_experience": "not_found"}, "document_id": "61dd6de441a59bfc116b4597bebbed084ff681c69aa836642fa9359ea87211ba"}
+      ],
+      "chunks": [
+        {"source": "m3f/D07/doc-1.txt", "text": "Two years overall experience. Five years overall experience.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D07 1", "years": 0},
+        {"source": "m3f/D07/doc-2.txt", "text": "Consultant for internal systems.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D07 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "D08",
+      "category": "duration",
+      "kind": "controlled",
+      "query": "24 months with React required.",
+      "criteria": [
+        {"id": "skill_experience:react", "priority": "mandatory", "minimum_months": 24, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/D08/doc-1.txt", "excerpt": "React: 0 months.", "group": "evidence_review", "relevant": false, "statuses": {"skill_experience:react": "insufficient"}, "document_id": "927b4ca954aafb252b21f5142998bab52ea95478f7410fbb5400a15687e2225a"},
+        {"source": "m3f/D08/doc-2.txt", "excerpt": "React: 24 months.", "group": "supported", "relevant": true, "statuses": {"skill_experience:react": "supported"}, "document_id": "f699605d34a3c38ffa9d6a6a46801ea2d7618e74cacaf372b253125e46dca739"}
+      ],
+      "chunks": [
+        {"source": "m3f/D08/doc-1.txt", "text": "React: 0 months.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D08 1", "years": 0},
+        {"source": "m3f/D08/doc-2.txt", "text": "React: 24 months.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic D08 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "V01",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "AWS required.",
+      "criteria": [
+        {"id": "skill:aws", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V01/doc-1.txt", "excerpt": "Never used AWS.", "group": "evidence_review", "relevant": false, "statuses": {"skill:aws": "contradicted"}, "document_id": "2e68378cf20dee21efea6fb13fabecf9b458acaad87b436fa372318a4ce2716a"},
+        {"source": "m3f/V01/doc-2.txt", "excerpt": "Deployed a retail service to AWS.", "group": "supported", "relevant": true, "statuses": {"skill:aws": "supported"}, "document_id": "f12712ccd5fc7ede4fbe1d7f5b68aa233dd298eaabf9c7a619bc8c5056e5ad3d"}
+      ],
+      "chunks": [
+        {"source": "m3f/V01/doc-1.txt", "text": "Never used AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V01 1", "years": 0},
+        {"source": "m3f/V01/doc-2.txt", "text": "Deployed a retail service to AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V01 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "V02",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "Python required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V02/doc-1.txt", "excerpt": "Never used Python. Built reporting jobs using Python.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "conflicting"}, "document_id": "5f75c2108e198223a225ee2929645fa4d449503010ee9e06bf2faa42c728ad70"}
+      ],
+      "chunks": [
+        {"source": "m3f/V02/doc-1.txt", "text": "Never used Python. Built reporting jobs using Python.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V02 1", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "V03",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "Kubernetes required.",
+      "criteria": [
+        {"id": "skill:kubernetes", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V03/doc-1.txt", "excerpt": "Currently learning Kubernetes.", "group": "evidence_review", "relevant": false, "statuses": {"skill:kubernetes": "uncertain"}, "document_id": "c95024e8838af0ddefe28fb6eaafe14ce2959fa8c7753c8680540fcb56cdb528"},
+        {"source": "m3f/V03/doc-2.txt", "excerpt": "Operated Kubernetes in an employment role.", "group": "supported", "relevant": true, "statuses": {"skill:kubernetes": "supported"}, "document_id": "1e78de7db2d9df0d3252ca17c19446d2d1a6ae85e4ea749b99a9e89fafc484d7"}
+      ],
+      "chunks": [
+        {"source": "m3f/V03/doc-1.txt", "text": "Currently learning Kubernetes.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V03 1", "years": 0},
+        {"source": "m3f/V03/doc-2.txt", "text": "Operated Kubernetes in an employment role.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V03 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "V04",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "Commercial AWS usage required.",
+      "criteria": [
+        {"id": "skill:aws", "priority": "mandatory", "minimum_months": null, "scope": "commercial"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V04/doc-1.txt", "excerpt": "No commercial experience with AWS. Built a personal project using AWS.", "group": "evidence_review", "relevant": false, "statuses": {"skill:aws": "contradicted"}, "document_id": "c9bfb438dd715aeea02437b396054903b53cc3ca2b4950d771e4898cf96b4607"}
+      ],
+      "chunks": [
+        {"source": "m3f/V04/doc-1.txt", "text": "No commercial experience with AWS. Built a personal project using AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V04 1", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "V05",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "Azure required.",
+      "criteria": [
+        {"id": "skill:azure", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V05/doc-1.txt", "excerpt": "Completed an Azure certification.", "group": "evidence_review", "relevant": false, "statuses": {"skill:azure": "uncertain"}, "document_id": "a73d04053275bb3b98f2ac77edde7bd8d30dd2d7bc17007854e78c1e21f7a2bc"},
+        {"source": "m3f/V05/doc-2.txt", "excerpt": "Deployed audit services to Azure.", "group": "supported", "relevant": true, "statuses": {"skill:azure": "supported"}, "document_id": "f61b6a8e8e8e0776c4aee658798d4b749e6a0549abc23ce9ef810f703538070d"}
+      ],
+      "chunks": [
+        {"source": "m3f/V05/doc-1.txt", "text": "Completed an Azure certification.", "section": "education", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V05 1", "years": 0},
+        {"source": "m3f/V05/doc-2.txt", "text": "Deployed audit services to Azure.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V05 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "V06",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "Python required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V06/doc-1.txt", "excerpt": "Worked with other developers who built Python services. I wrote documentation.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "uncertain"}, "document_id": "907af46104d4629df6558a1da858c8af1bcb3924f6a418dfa3bfa3bf9e987263"}
+      ],
+      "chunks": [
+        {"source": "m3f/V06/doc-1.txt", "text": "Worked with other developers who built Python services. I wrote documentation.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V06 1", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Python development is attributed to other people."
+    },
+    {
+      "id": "V07",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "Python required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V07/doc-1.txt", "excerpt": "Built ticketing workflows. Python was not used.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "contradicted"}, "document_id": "85d0f50f6cbf50c3cbc6adf5f15589bef3bc9f5ec5472bf75e283b2572f3116b"},
+        {"source": "m3f/V07/doc-2.txt", "excerpt": "The team discussed Python as a future option.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "uncertain"}, "document_id": "417143d0230a35ae117f996a57b85a3bd1471d9c6c921f939ac9d797eded6cb9"}
+      ],
+      "chunks": [
+        {"source": "m3f/V07/doc-1.txt", "text": "Built ticketing workflows. Python was not used.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V07 1", "years": 0},
+        {"source": "m3f/V07/doc-2.txt", "text": "The team discussed Python as a future option.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V07 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "V08",
+      "category": "evidence",
+      "kind": "controlled",
+      "query": "Commercial Python experience required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "commercial"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/V08/doc-1.txt", "excerpt": "Built a Python demo for a classroom training exercise.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "uncertain"}, "document_id": "37380383607b942e42a00a3c095d3413421ca8d30cc6b7c3ede2ca6c6487afee"}
+      ],
+      "chunks": [
+        {"source": "m3f/V08/doc-1.txt", "text": "Built a Python demo for a classroom training exercise.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic V08 1", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "A01",
+      "category": "alternatives",
+      "kind": "controlled",
+      "query": "React or Angular required.",
+      "criteria": [
+        {"id": "alternative:skill:angular|skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/A01/doc-1.txt", "excerpt": "Built React sites.", "group": "supported", "relevant": true, "statuses": {"alternative:skill:angular|skill:react": "supported"}, "document_id": "a6995b46a60694f7c101221baad5146999823468f4d8d0dafa478dde186f25df"},
+        {"source": "m3f/A01/doc-2.txt", "excerpt": "Developed Angular workflows.", "group": "supported", "relevant": true, "statuses": {"alternative:skill:angular|skill:react": "supported"}, "document_id": "143a5e613c72c1204f787715002949ae9bd91519df8574022b187a761505bbdb"},
+        {"source": "m3f/A01/doc-3.txt", "excerpt": "Built tools in Python.", "group": "evidence_review", "relevant": false, "statuses": {"alternative:skill:angular|skill:react": "not_found"}, "document_id": "26b0e167a36d2cd15dc5cbe3ba81086bb84dbacea6ed10ff0048f7c2add099c5"}
+      ],
+      "chunks": [
+        {"source": "m3f/A01/doc-1.txt", "text": "Built React sites.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A01 1", "years": 0},
+        {"source": "m3f/A01/doc-2.txt", "text": "Developed Angular workflows.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A01 2", "years": 0},
+        {"source": "m3f/A01/doc-3.txt", "text": "Built tools in Python.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A01 3", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "A02",
+      "category": "alternatives",
+      "kind": "controlled",
+      "query": "Either AWS or Azure is required.",
+      "criteria": [
+        {"id": "alternative:skill:aws|skill:azure", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/A02/doc-1.txt", "excerpt": "Deployed systems to Azure.", "group": "supported", "relevant": true, "statuses": {"alternative:skill:aws|skill:azure": "supported"}, "document_id": "8630cf62d3f15d3bfa6c681bcb210a1cab36103a06458a12881d3d2b6966e728"},
+        {"source": "m3f/A02/doc-2.txt", "excerpt": "Never used AWS or Azure.", "group": "evidence_review", "relevant": false, "statuses": {"alternative:skill:aws|skill:azure": "contradicted"}, "document_id": "d30707ff18537a1b3e00bc8256cbb379e5e3cb216e2a2b1d5e3717d26e5c7c18"}
+      ],
+      "chunks": [
+        {"source": "m3f/A02/doc-1.txt", "text": "Deployed systems to Azure.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A02 1", "years": 0},
+        {"source": "m3f/A02/doc-2.txt", "text": "Never used AWS or Azure.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A02 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "A03",
+      "category": "alternatives",
+      "kind": "controlled",
+      "query": "Either PostgreSQL or MySQL or MongoDB required.",
+      "criteria": [
+        {"id": "alternative:skill:mongodb|skill:mysql|skill:postgresql", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/A03/doc-1.txt", "excerpt": "Maintained systems on MongoDB.", "group": "supported", "relevant": true, "statuses": {"alternative:skill:mongodb|skill:mysql|skill:postgresql": "supported"}, "document_id": "71a68e799a0932013bcbc7ac1f9f24ac5de8f8767c10f88cd11d1c72fc85e427"},
+        {"source": "m3f/A03/doc-2.txt", "excerpt": "Completed a PostgreSQL training certificate.", "group": "evidence_review", "relevant": false, "statuses": {"alternative:skill:mongodb|skill:mysql|skill:postgresql": "uncertain"}, "document_id": "f2b5afbdb849c9e69f6ff93b7098f50706f95c76b7420a5ec4b299bc5632ec46"}
+      ],
+      "chunks": [
+        {"source": "m3f/A03/doc-1.txt", "text": "Maintained systems on MongoDB.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A03 1", "years": 0},
+        {"source": "m3f/A03/doc-2.txt", "text": "Completed a PostgreSQL training certificate.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A03 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "A04",
+      "category": "alternatives",
+      "kind": "controlled",
+      "query": "Python required. Either AWS or Azure is preferred.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "alternative:skill:aws|skill:azure", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/A04/doc-1.txt", "excerpt": "Built Python tools.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "dd8c26abcd746f3cfd7426fde3604de2e4617baa8ac829a2581d0993dd7ff6fc"},
+        {"source": "m3f/A04/doc-2.txt", "excerpt": "Built Python tools. Deployed jobs with AWS.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "93a00e4abc3749c88e0d8b086ebdb919e591c677dc4961b5cc60919678fc4a97"}
+      ],
+      "chunks": [
+        {"source": "m3f/A04/doc-1.txt", "text": "Built Python tools.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A04 1", "years": 0},
+        {"source": "m3f/A04/doc-2.txt", "text": "Built Python tools. Deployed jobs with AWS.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A04 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "A05",
+      "category": "alternatives",
+      "kind": "controlled",
+      "query": "Python required. React or Angular required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "alternative:skill:angular|skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/A05/doc-1.txt", "excerpt": "Built Python jobs and used Angular for interfaces.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported", "alternative:skill:angular|skill:react": "supported"}, "document_id": "1c5a6f885a5ebacd4a7159d3802e59ac8d9bc60af9f1c3e2f973d660286eac64"},
+        {"source": "m3f/A05/doc-2.txt", "excerpt": "Built React interfaces.", "group": "evidence_review", "relevant": false, "statuses": {"skill:python": "not_found", "alternative:skill:angular|skill:react": "supported"}, "document_id": "fa0807a5041248e363b0512ed7b7f87f4974c38a1cadbce00f354c5944ef082b"}
+      ],
+      "chunks": [
+        {"source": "m3f/A05/doc-1.txt", "text": "Built Python jobs and used Angular for interfaces.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A05 1", "years": 0},
+        {"source": "m3f/A05/doc-2.txt", "text": "Built React interfaces.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A05 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "A06",
+      "category": "alternatives",
+      "kind": "controlled",
+      "query": "React or Angular.",
+      "criteria": [
+        {"id": "alternative:skill:angular|skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/A06/doc-1.txt", "excerpt": "Never used React. Built Angular apps.", "group": "supported", "relevant": true, "statuses": {"alternative:skill:angular|skill:react": "supported"}, "document_id": "2dfbc4549d609a2c3db6e672c43a4237567e11898bf8da0119c09a6875611914"},
+        {"source": "m3f/A06/doc-2.txt", "excerpt": "Never used React.", "group": "evidence_review", "relevant": false, "statuses": {"alternative:skill:angular|skill:react": "uncertain"}, "document_id": "beb78586a204efba331b79399332b6768e242770d284f30df7d5a321cd62c869"}
+      ],
+      "chunks": [
+        {"source": "m3f/A06/doc-1.txt", "text": "Never used React. Built Angular apps.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A06 1", "years": 0},
+        {"source": "m3f/A06/doc-2.txt", "text": "Never used React.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic A06 2", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "Q01",
+      "category": "clarification",
+      "kind": "controlled",
+      "query": "Find someone with suitable skills.",
+      "criteria": [],
+      "clarification": true,
+      "unresolved": [null],
+      "limit": 10,
+      "labels": [],
+      "chunks": [],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "Q02",
+      "category": "clarification",
+      "kind": "controlled",
+      "query": "React or a comparable framework.",
+      "criteria": [],
+      "clarification": true,
+      "unresolved": ["skill:react"],
+      "limit": 10,
+      "labels": [],
+      "chunks": [],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "Q03",
+      "category": "clarification",
+      "kind": "controlled",
+      "query": "AWS required. AWS optional.",
+      "criteria": [],
+      "clarification": true,
+      "unresolved": ["skill:aws"],
+      "limit": 10,
+      "labels": [],
+      "chunks": [],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "Q04",
+      "category": "clarification",
+      "kind": "controlled",
+      "query": "Python required. 24 months overall. 48 months overall.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": true,
+      "unresolved": ["overall_experience"],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/Q04/doc-1.txt", "excerpt": "Built Python systems.", "group": "clarification", "relevant": null, "statuses": {"skill:python": "supported"}, "document_id": "75e22f30d587091b7f86c284ec31193a936da56064675f53d881115bb42c4db8"}
+      ],
+      "chunks": [
+        {"source": "m3f/Q04/doc-1.txt", "text": "Built Python systems.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic Q04 1", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "Q05",
+      "category": "clarification",
+      "kind": "controlled",
+      "query": "Python required. Either AWS and Terraform or Azure.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": true,
+      "unresolved": ["skill:aws", "skill:terraform", "skill:azure"],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/Q05/doc-1.txt", "excerpt": "Built Python tools.", "group": "clarification", "relevant": null, "statuses": {"skill:python": "supported"}, "document_id": "b4eaecf39f65715c3078966020d4b5dfbed93c64f3885372bdd11f13b11a732f"}
+      ],
+      "chunks": [
+        {"source": "m3f/Q05/doc-1.txt", "text": "Built Python tools.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic Q05 1", "years": 0}
+      ],
+      "order": null,
+      "limitation": "Only the supplied synthetic evidence was judged."
+    },
+    {
+      "id": "R01",
+      "category": "ranking",
+      "kind": "controlled",
+      "query": "React required. AWS optional.",
+      "criteria": [
+        {"id": "skill:react", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "skill:aws", "priority": "optional", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 1,
+      "labels": [
+        {"source": "m3f/rank/team-b/site.txt", "excerpt": "Built React screens.", "group": "supported", "relevant": true, "grade": 1, "statuses": {"skill:react": "supported"}, "document_id": "d73b92e16a4cc412cd73c242a3b90d1eb4a1b92acd9f5ce6f2e0585b27658bea"},
+        {"source": "m3f/rank/team-a/site.txt", "excerpt": "Built React screens using AWS.", "group": "supported", "relevant": true, "grade": 2, "statuses": {"skill:react": "supported"}, "document_id": "ae3a679536512e3edd21b7a3aaf1c8edb721db0397d0a226ab1a90af3d116d8b"}
+      ],
+      "chunks": [
+        {"source": "m3f/rank/team-b/site.txt", "text": "Built React screens.", "section": "experience", "ordinal": 0, "relevance": 1, "name": "Synthetic R01 1", "years": 0},
+        {"source": "m3f/rank/team-a/site.txt", "text": "Built React screens using AWS.", "section": "experience", "ordinal": 0, "relevance": 0, "name": "Synthetic R01 2", "years": 0}
+      ],
+      "order": {"supported": "stable_id"},
+      "limitation": "Equal 81.25 scores under the published weights, so stable ID resolves the cutoff."
+    },
+    {
+      "id": "R02",
+      "category": "ranking",
+      "kind": "controlled",
+      "query": "Python required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/team-a/resume.txt", "excerpt": "Built Python jobs.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "e9c6b4e8aa021f979b453aa5430e69cfd6d0ec847a3444147d2c7e1cc44043c1"},
+        {"source": "m3f/team-b/resume.txt", "excerpt": "Wrote Python tasks.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "72e1c9166a9a378844cf623776fe6645c5a62a5a438dbbec8c816387f5d76b51"}
+      ],
+      "chunks": [
+        {"source": "m3f/team-a/resume.txt", "text": "Built Python jobs.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic Shared Name", "years": 0},
+        {"source": "m3f/team-b/resume.txt", "text": "Wrote Python tasks.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic Shared Name", "years": 0}
+      ],
+      "order": {"supported": "stable_id"},
+      "limitation": "Same display name and basename must retain two document identities."
+    },
+    {
+      "id": "R03",
+      "category": "ranking",
+      "kind": "controlled",
+      "query": "Python required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/R03/doc-1.txt", "excerpt": "Wrote Python tools.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "e7f64007c7850896fbf1d88f577df7e54bfc21625e1b263f0fe257a97f5b9cbb"},
+        {"source": "m3f/R03/doc-2.txt", "excerpt": "Built Python tasks.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "eb906e33a5f10bd013fad915cc51a6dc125642d5417a576fecfc618968c4b81d"}
+      ],
+      "chunks": [
+        {"source": "m3f/R03/doc-1.txt", "text": "Wrote Python tools.", "section": "experience", "ordinal": 0, "relevance": 0.80001, "name": "Synthetic R03 1", "years": 0},
+        {"source": "m3f/R03/doc-2.txt", "text": "Built Python tasks.", "section": "experience", "ordinal": 0, "relevance": 0.8, "name": "Synthetic R03 2", "years": 0}
+      ],
+      "order": {"supported": [0, 1]},
+      "limitation": "The relevance difference falls below displayed rounding precision."
+    },
+    {
+      "id": "R04",
+      "category": "ranking",
+      "kind": "controlled",
+      "query": "Python required. 60 months overall required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"},
+        {"id": "overall_experience", "priority": "mandatory", "minimum_months": 60, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 1,
+      "labels": [
+        {"source": "m3f/R04/doc-1.txt", "excerpt": "Wrote Python jobs. 59 months overall experience.", "group": "evidence_review", "relevant": false, "grade": 0, "statuses": {"skill:python": "supported", "overall_experience": "insufficient"}, "document_id": "cdebcbc317e77ede67384976532713bb5e0251194b085bd5f27ff1d104b5962a"},
+        {"source": "m3f/R04/doc-2.txt", "excerpt": "Wrote Python jobs. 60 months overall experience.", "group": "supported", "relevant": true, "grade": 2, "statuses": {"skill:python": "supported", "overall_experience": "supported"}, "document_id": "10a9b3af2b8a9156398eb50e42cdc1d4b8e83ad6770548dfcfe6d4dd713209ba"}
+      ],
+      "chunks": [
+        {"source": "m3f/R04/doc-1.txt", "text": "Wrote Python jobs. 59 months overall experience.", "section": "experience", "ordinal": 0, "relevance": 1, "name": "Synthetic R04 1", "years": 0},
+        {"source": "m3f/R04/doc-2.txt", "text": "Wrote Python jobs. 60 months overall experience.", "section": "experience", "ordinal": 0, "relevance": 0, "name": "Synthetic R04 2", "years": 0}
+      ],
+      "order": {"supported": [1], "evidence_review": [0]},
+      "limitation": "The higher numerical score remains in review."
+    },
+    {
+      "id": "R05",
+      "category": "ranking",
+      "kind": "controlled",
+      "query": "Python required.",
+      "criteria": [
+        {"id": "skill:python", "priority": "mandatory", "minimum_months": null, "scope": "general"}
+      ],
+      "clarification": false,
+      "unresolved": [],
+      "limit": 10,
+      "labels": [
+        {"source": "m3f/R05/doc-1.txt", "excerpt": "Built Python tools. | Built Python tools. | Developed deployment notes.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "d11e836c6cd4fc8fbbab918df70a951381814aa10ebe1c7394f59dd5abc7cbf2"},
+        {"source": "m3f/R05/doc-2.txt", "excerpt": "Built Python tools for monitoring.", "group": "supported", "relevant": true, "statuses": {"skill:python": "supported"}, "document_id": "3fb413abefb5fa142fa8b55170ccae75dbc29e2b79b1fda122be4e3639477362"}
+      ],
+      "chunks": [
+        {"source": "m3f/R05/doc-1.txt", "text": "Built Python tools.", "section": "experience", "ordinal": 0, "relevance": 0.9, "name": "Synthetic R05 1", "years": 0},
+        {"source": "m3f/R05/doc-1.txt", "text": "Built Python tools.", "section": "experience", "ordinal": 1, "relevance": 0.9, "name": "Synthetic R05 1", "years": 0},
+        {"source": "m3f/R05/doc-1.txt", "text": "Developed deployment notes.", "section": "experience", "ordinal": 2, "relevance": 0.9, "name": "Synthetic R05 1", "years": 0},
+        {"source": "m3f/R05/doc-2.txt", "text": "Built Python tools for monitoring.", "section": "experience", "ordinal": 0, "relevance": 0.91, "name": "Synthetic R05 2", "years": 0}
+      ],
+      "order": {"supported": [1, 0]},
+      "limitation": "Repeated text creates no new candidate and does not improve semantic score."
+    }
+  ]
+}

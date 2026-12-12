@@ -10,14 +10,13 @@ import re
 from typing import Any, Literal, TypedDict
 
 import fs_tools
+from candidate_ranking import GROUPS
 from job_matcher import (
     DEFAULT_TOP_K_CANDIDATES,
-    SKILL_ALIASES,
-    evidence_review,
-    extract_job_requirements,
     match_job_description,
 )
-from privacy import bounded_excerpt, redact_text, source_reference
+from privacy import redact_text
+from requirements_model import Requirements, parse_requirements, refine_requirements
 from resource_limits import (
     DEFAULT_LIMITS,
     QUERY_ERRORS,
@@ -59,6 +58,9 @@ class AgentState(TypedDict, total=False):
     raw_query: str
     job_description: str
     requirements: dict[str, Any]
+    requirements_for_clarification: list[str]
+    unresolved_requirements: list[dict]
+    candidate_ranking: dict[str, Any]
     candidate_shortlist: list[dict[str, Any]]
     previous_candidate_shortlist: list[dict[str, Any]]
     deep_analysis: list[dict[str, Any]]
@@ -73,37 +75,13 @@ class AgentState(TypedDict, total=False):
 
 
 def extract_requirements(jd: str) -> dict[str, Any]:
-    """Extract role, must-have skills, nice-to-have skills, and experience.
-
-    This extends job_matcher.extract_job_requirements() instead of replacing its
-    technology detection. Known skills are classified with deterministic phrase
-    windows and all recognized skills default to must-have when no preference
-    signal is present.
-    """
-    jd = (jd or "").strip()
-    base = extract_job_requirements(jd)
-    skills = base.get("skills", [])
-    must_have: list[str] = []
-    nice_to_have: list[str] = []
-
-    for skill in skills:
-        signal = _skill_requirement_signal(jd, skill)
-        if signal == "nice":
-            nice_to_have.append(skill)
-        else:
-            must_have.append(skill)
-
-    return {
-        "role": _extract_role(jd),
-        "must_have_skills": _dedupe(must_have),
-        "nice_to_have_skills": _dedupe(nice_to_have),
-        "min_experience_years": base.get("min_experience_years"),
-    }
+    """Return a disclosure-safe requirements payload for the agent tool."""
+    return parse_requirements(jd).redacted().to_payload()
 
 
 def compare_candidates(candidate_ids: list[str], state: AgentState | None = None) -> dict[str, Any]:
     """Compare selected candidates from the current shortlist."""
-    shortlist = (state or {}).get("candidate_shortlist", [])
+    shortlist = _returned_candidates(state or {})
     if not shortlist:
         return {"success": False, "message": "Run a search before comparing candidates."}
 
@@ -123,7 +101,7 @@ def generate_interview_questions(
     candidate_id: str, state: AgentState | None = None
 ) -> list[str]:
     """Generate candidate-specific screening questions from actual evidence."""
-    shortlist = (state or {}).get("candidate_shortlist", [])
+    shortlist = _returned_candidates(state or {})
     candidate = _resolve_candidate(candidate_id, shortlist)
     if not candidate:
         return ["Run a search first, or choose a candidate from the current shortlist."]
@@ -139,7 +117,7 @@ def generate_interview_questions(
         )
     if candidate.get("experience_years"):
         questions.append(
-            f"Walk through the roles that make up your {candidate['experience_years']} years of experience."
+            "Walk through the dates and responsibilities of the roles cited as experience."
         )
     for skill in candidate.get("matched_nice_to_haves", [])[:2]:
         questions.append(
@@ -191,7 +169,10 @@ class MatchingAgent:
             "messages": [],
             "raw_query": "",
             "job_description": "",
-            "requirements": {},
+            "requirements": Requirements().to_payload(),
+            "requirements_for_clarification": [],
+            "unresolved_requirements": [],
+            "candidate_ranking": {},
             "candidate_shortlist": [],
             "previous_candidate_shortlist": [],
             "deep_analysis": [],
@@ -220,8 +201,7 @@ class MatchingAgent:
         for field in ("raw_query", "human_feedback", "job_description", "report"):
             if field in state:
                 state[field] = redact_text(state[field])
-        if state.get("requirements", {}).get("role"):
-            state["requirements"] = {**state["requirements"], "role": redact_text(state["requirements"]["role"])}
+        state["requirements"] = _state_requirements(state).redacted().to_payload()
         state["messages"] = state.get("messages", []) + [
             {"role": "assistant", "content": state.get("report", "")}
         ]
@@ -237,7 +217,6 @@ def _build_graph():
     graph.add_node("parse_jd", _parse_jd_node)
     graph.add_node("extract_requirements", _extract_requirements_node)
     graph.add_node("search_resumes", _search_resumes_node)
-    graph.add_node("rank_candidates", _rank_candidates_node)
     graph.add_node("deep_analysis", _deep_analysis_node)
     graph.add_node("generate_report", _generate_report_node)
     graph.add_node("human_feedback", _human_feedback_node)
@@ -261,8 +240,7 @@ def _build_graph():
     )
     graph.add_edge("parse_jd", "extract_requirements")
     graph.add_edge("extract_requirements", "search_resumes")
-    graph.add_edge("search_resumes", "rank_candidates")
-    graph.add_edge("rank_candidates", "deep_analysis")
+    graph.add_edge("search_resumes", "deep_analysis")
     graph.add_edge("deep_analysis", "generate_report")
     graph.add_edge("generate_report", "human_feedback")
     graph.add_conditional_edges(
@@ -285,7 +263,6 @@ def _run_without_langgraph(state: AgentState) -> AgentState:
             state = _parse_jd_node(state)
         state = _extract_requirements_node(state)
         state = _search_resumes_node(state)
-        state = _rank_candidates_node(state)
         state = _deep_analysis_node(state)
         state = _generate_report_node(state)
         return _human_feedback_node(state)
@@ -335,92 +312,76 @@ def _route_from_intent(state: AgentState) -> str:
 
 
 def _parse_jd_node(state: AgentState) -> AgentState:
-    state["job_description"] = state.get("raw_query", "").strip()
+    state["job_description"] = state.get("raw_query", "")
     return state
+
+
+def _state_requirements(state: AgentState) -> Requirements:
+    payload = state.get("requirements")
+    if payload and "schema_version" in payload:
+        return Requirements.from_payload(payload)
+    # Sessions created before M3A retained the rendered search text.
+    return parse_requirements(state.get("job_description", ""))
 
 
 def _extract_requirements_node(state: AgentState) -> AgentState:
     intent = state.get("current_intent", "SEARCH")
     query = state.get("raw_query", "")
     if intent == "REFINE_REQUIREMENTS":
-        current = state.get("requirements", {}) or {}
-        if not current:
-            state["requirements"] = extract_requirements(query)
-        else:
-            state["requirements"] = refine_requirements(current, query)
+        current = _state_requirements(state)
+        requirements = refine_requirements(current, query) if current.original_text else parse_requirements(
+            query, source="refinement"
+        )
     else:
-        state["requirements"] = extract_requirements(state.get("job_description", query))
-    state["job_description"] = _requirements_to_query(state["requirements"])
+        requirements = parse_requirements(state.get("job_description", query))
+    state["requirements"] = requirements.to_payload()
+    state["job_description"] = _requirements_to_query(requirements)
+    if not state["job_description"]:
+        state["job_description"] = query
     return state
-
-
-def refine_requirements(current: dict[str, Any], feedback: str) -> dict[str, Any]:
-    updated = {
-        "role": current.get("role") or _extract_role(feedback),
-        "must_have_skills": list(current.get("must_have_skills", [])),
-        "nice_to_have_skills": list(current.get("nice_to_have_skills", [])),
-        "min_experience_years": current.get("min_experience_years"),
-    }
-    parsed = extract_requirements(feedback)
-    if parsed.get("min_experience_years") is not None:
-        updated["min_experience_years"] = parsed["min_experience_years"]
-
-    for skill in parsed.get("must_have_skills", []):
-        if _skill_requirement_signal(feedback, skill) == "nice":
-            _move_skill(skill, updated["must_have_skills"], updated["nice_to_have_skills"])
-        else:
-            _move_skill(skill, updated["nice_to_have_skills"], updated["must_have_skills"])
-    for skill in parsed.get("nice_to_have_skills", []):
-        _move_skill(skill, updated["must_have_skills"], updated["nice_to_have_skills"])
-
-    return updated
 
 
 def _search_resumes_node(state: AgentState) -> AgentState:
     query = state.get("job_description", "").strip()
     state["previous_candidate_shortlist"] = state.get("candidate_shortlist", [])
+    state["requirements_for_clarification"] = []
+    state["unresolved_requirements"] = []
+    state["candidate_ranking"] = {}
+    state["ranking_changes"] = []
     if not query:
         state["error"] = "Enter a job description or refinement before searching."
         state["candidate_shortlist"] = []
         return state
 
+    requirements = _state_requirements(state)
     result = match_job_description(
         query,
         top_k_candidates=DEFAULT_TOP_K_CANDIDATES,
         retrieval_k=40,
+        requirements=requirements,
     )
+    state["candidate_ranking"] = result.get("ranking", {})
+    state["requirements_for_clarification"] = result.get("requirements_for_clarification", [])
+    state["unresolved_requirements"] = result.get("unresolved_requirements", [])
     if not result.get("success"):
         state["error"] = result.get("message") or "Resume search failed."
         state["candidate_shortlist"] = []
         return state
 
-    requirements = state.get("requirements", {})
     state["candidate_shortlist"] = [
-        _enrich_candidate(candidate, requirements, index)
+        _enrich_candidate(candidate, index)
         for index, candidate in enumerate(result.get("top_matches", []), start=1)
     ]
+    state["ranking_changes"] = _ranking_changes(state["previous_candidate_shortlist"], state["candidate_shortlist"])
     state["error"] = None
     return state
 
 
-def _rank_candidates_node(state: AgentState) -> AgentState:
-    candidates = state.get("candidate_shortlist", [])
-    candidates.sort(
-        key=lambda item: (
-            item.get("eligible", False),
-            len(item.get("matched_must_haves", [])),
-            item.get("match_score", 0),
-            len(item.get("matched_nice_to_haves", [])),
-        ),
-        reverse=True,
-    )
-    for index, candidate in enumerate(candidates, start=1):
-        candidate["rank"] = index
-    state["candidate_shortlist"] = candidates
-    state["ranking_changes"] = _ranking_changes(
-        state.get("previous_candidate_shortlist", []), candidates
-    )
-    return state
+def _returned_candidates(state: AgentState) -> list[dict[str, Any]]:
+    groups = state.get("candidate_ranking", {}).get("groups")
+    if groups is not None:
+        return [_enrich_candidate(row, row["rank"]) for group in GROUPS for row in groups[group]]
+    return state.get("candidate_shortlist", [])
 
 
 def _deep_analysis_node(state: AgentState) -> AgentState:
@@ -471,42 +432,8 @@ def _exit_node(state: AgentState) -> AgentState:
     return state
 
 
-def _enrich_candidate(
-    candidate: dict[str, Any], requirements: dict[str, Any], rank: int
-) -> dict[str, Any]:
-    must = requirements.get("must_have_skills", [])
-    nice = requirements.get("nice_to_have_skills", [])
-    matched = candidate.get("matched_skills", [])
-    matched_must = [skill for skill in must if skill in matched]
-    missing_must = [skill for skill in must if skill not in matched]
-    matched_nice = [skill for skill in nice if skill in matched]
-    min_years = requirements.get("min_experience_years")
-    exp_years = candidate.get("experience_years")
-    if exp_years is None:
-        exp_years = _experience_from_failures(candidate)
-    if exp_years is None:
-        exp_years = _experience_from_reasoning(candidate.get("reasoning", ""))
-    experience_ok = min_years is None or (exp_years is not None and exp_years >= min_years)
-    eligible = not missing_must and experience_ok
-
-    enriched = {
-        "candidate_name": redact_text(candidate["candidate_name"]),
-        "resume_path": source_reference(candidate.get("resume_path", "")),
-        "match_score": candidate["match_score"],
-        "matched_skills": list(matched),
-        "reasoning": redact_text(candidate.get("reasoning", "")),
-        "relevant_excerpts": [bounded_excerpt(text, 500) for text in candidate.get("relevant_excerpts", [])[:3]],
-        "passed_requirements": [redact_text(check) for check in candidate.get("passed_requirements", [])],
-        "failed_requirements": [redact_text(check) for check in candidate.get("failed_requirements", [])],
-        "rank": rank,
-        "experience_years": exp_years,
-        "matched_must_haves": matched_must,
-        "missing_must_haves": missing_must,
-        "matched_nice_to_haves": matched_nice,
-        "missing_nice_to_haves": [skill for skill in nice if skill not in matched],
-        "eligible": eligible,
-        "evidence_review": evidence_review(missing_must, exp_years, min_years),
-    }
+def _enrich_candidate(candidate: dict[str, Any], rank: int) -> dict[str, Any]:
+    enriched = {"rank": rank, **candidate}
     enriched["strengths"] = _strengths(enriched)
     enriched["gaps"] = _gaps(enriched)
     return enriched
@@ -514,6 +441,8 @@ def _enrich_candidate(
 
 def _deep_analysis(candidate: dict[str, Any]) -> dict[str, Any]:
     return {
+        "candidate_id": candidate.get("candidate_id"),
+        "group": candidate.get("group"),
         "candidate_name": candidate.get("candidate_name"),
         "strengths": candidate.get("strengths", []),
         "gaps": candidate.get("gaps", []),
@@ -528,20 +457,32 @@ def _deep_analysis(candidate: dict[str, Any]) -> dict[str, Any]:
 
 
 def format_report(state: AgentState) -> str:
-    requirements = state.get("requirements", {})
+    requirements = _state_requirements(state)
     candidates = state.get("candidate_shortlist", [])
     lines = ["Requirements"]
-    lines.append(f"- Role: {requirements.get('role') or 'Unspecified'}")
+    lines.append(f"- Role: {requirements.role or 'Unspecified'}")
     lines.append(
         "- Must-have skills: "
-        + (_join(requirements.get("must_have_skills", [])) or "None detected")
+        + (_join(requirements.mandatory_skills) or "None detected")
     )
     lines.append(
         "- Nice-to-have skills: "
-        + (_join(requirements.get("nice_to_have_skills", [])) or "None detected")
+        + (_join(requirements.optional_skills) or "None detected")
     )
-    years = requirements.get("min_experience_years")
-    lines.append(f"- Minimum experience: {years}+ years" if years else "- Minimum experience: Not specified")
+    minimum = requirements.overall_minimum
+    lines.append(f"- Minimum experience: {minimum.duration_text}" if minimum else "- Minimum experience: Not specified")
+    if non_required := requirements.not_required_skills:
+        lines.append("- Explicitly not required: " + _join(non_required))
+    if pending := state.get("requirements_for_clarification"):
+        lines.append("- Clarify before applying: " + _join(pending))
+        explanations = dict.fromkeys(
+            f"{row['wording']} — {row['explanation']} " + " / ".join(row.get("interpretations", ()))
+            for row in state.get("unresolved_requirements", []) if row.get("wording") and row.get("explanation")
+        )
+        lines.extend(f"  {message.rstrip()}" for message in explanations)
+    if requirements.skill_experience:
+        durations = [f"{item.skill}: {item.duration_text}" for item in requirements.skill_experience]
+        lines.append("- Skill-specific experience for evidence review: " + _join(durations))
 
     changes = state.get("ranking_changes", [])
     if changes:
@@ -549,14 +490,34 @@ def format_report(state: AgentState) -> str:
         lines.extend(f"- {change}" for change in changes[:5])
 
     if not candidates:
-        lines.extend(["", "No candidates matched the current search."])
+        if not state.get("requirements_for_clarification"):
+            lines.extend(["", "No candidates matched the current search."])
         return "\n".join(lines)
 
-    lines.extend(["", "Top candidates"])
-    for candidate in candidates[:10]:
+    ranking = state.get("candidate_ranking", {})
+    if ranking.get("groups") is not None:
+        lines.extend(["", f"Assessed {ranking['assessed_candidates']} candidates from {ranking['retrieved_chunks']} retrieved chunks.",
+                      ranking["coverage"]])
+        labels = {"supported": "Mandatory requirements supported", "evidence_review": "Mandatory evidence review",
+                  "clarification": "Evidence pending request clarification"}
+        for group in GROUPS:
+            counts = ranking["counts"][group]
+            if counts["total"]:
+                lines.extend(["", f"{labels[group]} ({counts['returned']} of {counts['total']} shown)"])
+                lines.extend(_candidate_report_lines(ranking["groups"][group]))
+    else:
+        lines.extend(["", "Top candidates"])
+        lines.extend(_candidate_report_lines(candidates))
+    lines.append("Final hiring decisions require a human reviewer.")
+    return "\n".join(lines)
+
+
+def _candidate_report_lines(candidates: list[dict[str, Any]]) -> list[str]:
+    lines = []
+    for candidate in candidates:
         lines.append(
             f"{candidate['rank']}. {candidate['candidate_name']} - "
-            f"{candidate['match_score']}/100 evidence score - {candidate['evidence_review']['status']}"
+            f"{_score_text(candidate['match_score'])} - {candidate['evidence_review']['status']}"
         )
         lines.append(
             f"   Must: {_join(candidate.get('matched_must_haves', [])) or 'none'}; "
@@ -569,8 +530,7 @@ def format_report(state: AgentState) -> str:
         suggestions = _screening_suggestions(candidate)
         if suggestions:
             lines.append("   Screening: " + " ".join(suggestions))
-    lines.append("Final hiring decisions require a human reviewer.")
-    return "\n".join(lines)
+    return lines
 
 
 def format_comparison(comparison: dict[str, Any]) -> str:
@@ -579,7 +539,7 @@ def format_comparison(comparison: dict[str, Any]) -> str:
     lines = ["Candidate comparison"]
     for row in comparison.get("candidates", []):
         lines.append(
-            f"- {row['candidate_name']}: rank #{row['rank']}, {row['score']}/100 evidence score"
+            f"- {row['candidate_name']}: rank #{row['rank']}, {_score_text(row['score'])}"
         )
         lines.append(f"  Evidence: {row['evidence_review']['status']} | Source: {row['resume_path']}")
         lines.append(f"  Strengths: {_join(row['strengths']) or 'none'}")
@@ -590,7 +550,7 @@ def format_comparison(comparison: dict[str, Any]) -> str:
 
 
 def explain_ranking(names: list[str], state: AgentState) -> str:
-    shortlist = state.get("candidate_shortlist", [])
+    shortlist = _returned_candidates(state)
     if len(shortlist) < 2:
         return "Run a search first so I have candidates to explain."
     selected = _resolve_candidates(names, shortlist) if names else shortlist[:2]
@@ -608,14 +568,11 @@ def explain_ranking(names: list[str], state: AgentState) -> str:
         )
     if first.get("match_score") != second.get("match_score"):
         parts.append(
-            f"- Score: {first['candidate_name']} has {first['match_score']}/100 vs "
-            f"{second['candidate_name']} at {second['match_score']}/100."
+            f"- Score: {first['candidate_name']} has {_score_text(first['match_score'])}, "
+            f"and {second['candidate_name']} has {_score_text(second['match_score'])}."
         )
-    parts.append(
-        f"- Must-have matches: {first['candidate_name']} matched "
-        f"{_join(first.get('matched_must_haves', [])) or 'none'}; "
-        f"{second['candidate_name']} matched {_join(second.get('matched_must_haves', [])) or 'none'}."
-    )
+    elif first.get("group") and first.get("group") == second.get("group"):
+        parts.append("- Stable candidate identifiers break score ties within this group.")
     if second.get("missing_must_haves"):
         parts.append(
             f"- {second['candidate_name']}'s resume is missing evidence for "
@@ -628,6 +585,8 @@ def explain_ranking(names: list[str], state: AgentState) -> str:
 
 def _comparison_row(candidate: dict[str, Any]) -> dict[str, Any]:
     return {
+        "candidate_id": candidate.get("candidate_id"),
+        "group": candidate.get("group"),
         "candidate_name": candidate.get("candidate_name"),
         "resume_path": candidate.get("resume_path"),
         "evidence_review": candidate.get("evidence_review"),
@@ -649,67 +608,26 @@ def _compare_explanation(candidates: list[dict[str, Any]]) -> str:
     first, second = ordered[0], ordered[1]
     return (
         f"{first['candidate_name']} ranks ahead of {second['candidate_name']} due to "
-        f"rank #{first['rank']} vs #{second['rank']}, score {first['match_score']} vs "
-        f"{second['match_score']}, and must-have coverage "
-        f"{len(first.get('matched_must_haves', []))} vs "
-        f"{len(second.get('matched_must_haves', []))}."
+        f"rank #{first['rank']} vs #{second['rank']}, {_score_text(first['match_score'])} vs "
+        f"{_score_text(second['match_score'])}."
     )
 
 
-def _skill_requirement_signal(text: str, skill: str) -> str:
-    text_lower = text.lower()
-    aliases = SKILL_ALIASES.get(skill, [skill])
-    nice_terms = ("nice to have", "preferred", "beneficial", "optional", "bonus")
-    must_terms = ("required", "mandatory", "must have", "must-have", "need", "needs")
-    for alias in aliases:
-        alias_lower = alias.lower()
-        clauses = re.split(r"[.;,]|\bbut\b|\band\b", text_lower)
-        for clause in clauses:
-            if alias_lower in clause:
-                if any(term in clause for term in nice_terms):
-                    return "nice"
-                if any(term in clause for term in must_terms):
-                    return "must"
-        for match in re.finditer(re.escape(alias.lower()), text_lower):
-            window = text_lower[max(0, match.start() - 45) : match.end() + 45]
-            if any(term in window for term in nice_terms):
-                return "nice"
-            if any(term in window for term in must_terms):
-                return "must"
-    return "must"
-
-
-def _extract_role(text: str) -> str:
-    clean = re.sub(r"\s+", " ", text or "").strip()
-    patterns = [
-        r"\b(?:for|as|role[:\s]+)\s+(?:a|an)?\s*([A-Z][A-Za-z /+-]+?(?:Engineer|Developer|Scientist|Analyst|Architect|Manager))\b",
-        r"\b([A-Z][A-Za-z /+-]+?(?:Engineer|Developer|Scientist|Analyst|Architect|Manager))\b",
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, clean)
-        if match:
-            return match.group(1).strip()
-    return ""
-
-
-def _requirements_to_query(requirements: dict[str, Any]) -> str:
+def _requirements_to_query(requirements: Requirements) -> str:
     parts = []
-    if requirements.get("role"):
-        parts.append(str(requirements["role"]))
-    years = requirements.get("min_experience_years")
-    if years:
-        parts.append(f"{years}+ years experience")
-    if requirements.get("must_have_skills"):
-        parts.append("required " + ", ".join(requirements["must_have_skills"]))
-    if requirements.get("nice_to_have_skills"):
-        parts.append("preferred " + ", ".join(requirements["nice_to_have_skills"]))
+    if requirements.role:
+        parts.append(requirements.role)
+    minimum = requirements.overall_minimum
+    if minimum and minimum.minimum_months:
+        parts.append(f"{minimum.duration_text} experience")
+    if requirements.mandatory_skills:
+        parts.append("required " + ", ".join(requirements.mandatory_skills))
+    if requirements.optional_skills:
+        parts.append("preferred " + ", ".join(requirements.optional_skills))
+    groups = dict.fromkeys(item.original_text for item in requirements.items if item.alternative_priority)
+    parts.extend(groups)
+    parts.extend(item.original_text for item in requirements.active_items if item.subject)
     return ". ".join(parts) or ""
-
-
-def _move_skill(skill: str, source: list[str], target: list[str]) -> None:
-    source[:] = [item for item in source if item.lower() != skill.lower()]
-    if all(item.lower() != skill.lower() for item in target):
-        target.append(skill)
 
 
 def _resolve_candidates(ids: list[str], shortlist: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -729,17 +647,17 @@ def _resolve_candidate(candidate_id: str, shortlist: list[dict[str, Any]]) -> di
     text = (candidate_id or "").strip().lower()
     if text in {"", "top", "top candidate", "first"}:
         return shortlist[0]
+    for candidate in shortlist:
+        if text == candidate.get("candidate_id"):
+            return candidate
     rank_match = re.search(r"\b(?:#|rank\s*)?(\d+)\b", text)
     if rank_match:
         index = _bounded_count(rank_match.group(1), len(shortlist) + 1) - 1
         if 0 <= index < len(shortlist):
             return shortlist[index]
-    for candidate in shortlist:
-        name = candidate.get("candidate_name", "").lower()
-        path = candidate.get("resume_path", "").lower()
-        if text and (text in name or text in path):
-            return candidate
-    return None
+    matches = [candidate for candidate in shortlist
+               if text in candidate.get("candidate_name", "").lower() or text in candidate.get("resume_path", "").lower()]
+    return matches[0] if len(matches) == 1 else None
 
 
 def _bounded_count(digits: str, cap: int) -> int:
@@ -786,13 +704,15 @@ def _names_from_ranking_query(query: str) -> list[str]:
 def _ranking_changes(previous: list[dict[str, Any]], current: list[dict[str, Any]]) -> list[str]:
     if not previous:
         return []
-    old_ranks = {candidate["candidate_name"]: candidate.get("rank", index) for index, candidate in enumerate(previous, start=1)}
+    old_ranks = {candidate["candidate_id"]: candidate.get("rank", index)
+                 for index, candidate in enumerate(previous, start=1) if candidate.get("candidate_id")}
     changes = []
     for candidate in current:
         name = candidate["candidate_name"]
-        if name not in old_ranks:
+        identifier = candidate.get("candidate_id")
+        if identifier not in old_ranks:
             continue
-        old_rank = old_ranks[name]
+        old_rank = old_ranks[identifier]
         new_rank = candidate["rank"]
         if old_rank == new_rank:
             continue
@@ -810,19 +730,6 @@ def _movement_reason(candidate: dict[str, Any]) -> str:
     return "the deterministic score and eligibility changed relative to the updated requirements"
 
 
-def _experience_from_failures(candidate: dict[str, Any]) -> int | None:
-    text = " ".join(candidate.get("failed_requirements", []) + candidate.get("passed_requirements", []))
-    match = re.search(r"candidate metadata: (\d+) years", text)
-    if match:
-        return int(match.group(1))
-    return None
-
-
-def _experience_from_reasoning(reasoning: str) -> int | None:
-    match = re.search(r"Candidate has (\d+) years", reasoning or "")
-    return int(match.group(1)) if match else None
-
-
 def _strengths(candidate: dict[str, Any]) -> list[str]:
     strengths = []
     if candidate.get("matched_must_haves"):
@@ -830,7 +737,7 @@ def _strengths(candidate: dict[str, Any]) -> list[str]:
     if candidate.get("matched_nice_to_haves"):
         strengths.append("Nice-to-have evidence: " + _join(candidate["matched_nice_to_haves"]))
     if candidate.get("eligible"):
-        strengths.append("Passes deterministic eligibility checks")
+        strengths.append("Mandatory requirements supported by available evidence")
     return strengths
 
 
@@ -842,9 +749,13 @@ def _gaps(candidate: dict[str, Any]) -> list[str]:
     return gaps
 
 
+def _score_text(score: float | None) -> str:
+    return "Score unavailable" if score is None else f"{score:.1f}/100 evidence score"
+
+
 def _experience_summary(candidate: dict[str, Any]) -> str:
     years = candidate.get("experience_years")
-    return f"{years} years recorded" if years else "Experience duration requires human verification"
+    return f"{years:g} years in cited evidence" if years is not None else "Experience duration requires human verification"
 
 
 def _screening_suggestions(candidate: dict[str, Any]) -> list[str]:
@@ -858,17 +769,6 @@ def _screening_suggestions(candidate: dict[str, Any]) -> list[str]:
 
 def _join(values: list[Any]) -> str:
     return ", ".join(str(value) for value in values if value)
-
-
-def _dedupe(values: list[str]) -> list[str]:
-    seen = set()
-    result = []
-    for value in values:
-        key = value.lower()
-        if key not in seen:
-            seen.add(key)
-            result.append(value)
-    return result
 
 
 def run_cli() -> None:

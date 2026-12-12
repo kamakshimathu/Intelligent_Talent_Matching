@@ -39,7 +39,7 @@ This roadmap follows the Milestone 0 audit of commit `f2b7eb0`. Finding IDs reta
 - **Required test evidence** Local Windows Python 3.11.9 verified installation of all 39 CI pins and passed `pip check`, syntax validation, blocking Ruff, 9/9 tests in each runner, and evidence verification. `actionlint` passed. The [PR #1 workflow](https://github.com/kamakshimathu/Intelligent_Talent_Matching/actions/runs/48820626789) passed on Windows and Linux.
 - **Documentation deliverables** [Repository instructions](../AGENTS.md), this roadmap, the [baseline manifest](evidence/baseline/manifest.json), the [evaluation report](evaluation-report.md), the [decision record](engineering-decisions.md), and [engineering checks](engineering-checks.md).
 
-## M2 — Security and privacy containment
+## M2 — Security and privacy containment (merged)
 
 M2A implements SEC-01's [read-only filesystem authorization boundary](agent_architecture.md#filesystem-access). M2B addresses SEC-02 with [single-document scope, strict argument validation, and execution budgets](agent_architecture.md#model-directed-tool-safety), verified against mocked provider responses. M2C addresses SEC-03 for the synthetic demo through [minimized outputs and provider payloads, sanitized diagnostics, session isolation, and human review](agent_architecture.md#privacy-and-human-review). M2D addresses SEC-04 with [bounded reads, parser preflight checks, bounded search and listing, and input validation](agent_architecture.md#local-resource-limits). The read-only historical corpus check preserved all 36 documents, section names, and 180 chunk-text hashes. Live-model behavior, production privacy controls, and parser-worker isolation remain open. Record deletion from the persistent index depends on M5.
 
@@ -63,11 +63,11 @@ limits is required before supporting untrusted uploads.
 M2E.2 replaces the active ChromaDB dependency chain with local FAISS CPU
 and SQLite under ADR-011. The [migration record](faiss-migration.md) describes
 generation validation, dependency verification, and the isolated evaluation.
-M2F.1 completed the local Windows release review. M2 still requires hosted
-Windows and Linux verification and an approved merge. The
-[release review](security-release-review.md) records the native-library
-findings and separate deployment prerequisites. M5 retains ownership of
-retrieval performance, runtime reuse, and broader index lifecycle work.
+M2 merged through PR #2 at `7ade27829f822c8c595b8f1c12b701a5d97fac56`
+after the Windows scanner compatibility fix and successful hosted quality and
+security checks. The [release review](security-release-review.md) records the
+native-library findings and separate deployment prerequisites. M5 retains
+ownership of retrieval performance, runtime reuse, and broader index lifecycle work.
 
 ## M3 — Shared requirements, evidence, eligibility, and ranking correctness
 
@@ -79,6 +79,27 @@ retrieval performance, runtime reuse, and broader index lifecycle work.
 - **Acceptance criteria** CLI and agent agree on eligibility and order for identical inputs. Optional skills never block eligibility or cause premature exclusion. Ambiguous criteria require clarification before becoming mandatory. Skill evidence is source-linked and qualified, and candidates missing mandatory requirements appear separately for evidence review.
 - **Required test evidence** Real scoring and truncation exercised with controlled retrieval results, plus parser and requirements regressions for aliases, ambiguous criteria, tenure gaps, unknowns, and ties.
 - **Documentation deliverables** Requirements and evidence schema, ranking order, eligibility policy, and worked examples with source references.
+
+M3A implements the shared [structured requirements contract](requirements-contract.md).
+The conversational agent passes the validated requirements to the matcher
+separately from the retrieval text. Optional skills stay outside the mandatory
+check. M3B adds span-aware alias
+matching, localized priority cues, unresolved alternatives, and normalized
+overall and skill-specific durations. M3C implements source-linked
+[candidate evidence assessment](candidate-evidence.md), including separate
+skill, overall duration and skill-specific duration observations based on
+retrieved chunks. M3D implements [scoring policy 2.0](scoring-policy.md), which
+uses this evidence for independent mandatory review and transparent component
+scores. The policy is proposed pending evaluation and owner acceptance. M3E
+implements [document-level aggregation and shared ranking](candidate-ranking.md)
+across the full retrieved pool, with separate mandatory evidence groups and
+bounded compatibility output. M3F records the [expanded functional evaluation](m3f-evaluation.md)
+and keeps ADR-012 proposed. The controlled false-support and clarification gates
+block publication. M3G [corrects the attribution and logical-scope defects](m3g-correctness-review.md)
+and clears the controlled gates. M3G.1 implements [scoped activity and capability assessment](m3g1-scoped-assessment.md)
+for the approved historical interpretations. The broader scoring policy in
+ADR-012 remains proposed. M5 owns the observed C11 retrieval coverage gap.
+M6 covers broader evaluation design, reviewed labels, and performance measurement.
 
 ## M4 — Conversational reliability and explainability
 
@@ -100,7 +121,7 @@ retrieval performance, runtime reuse, and broader index lifecycle work.
 - **Out of scope** Replacing the historical index, adding BM25 or reranking, and asserting improvements from unmatched timings.
 - **Acceptance criteria** Sequential queries use one model initialization per intended process lifetime. Report cold and warm timings and candidate recall by depth under a fixed configuration. Identical inputs produce stable chunk IDs. A failed build leaves the prior index queryable and a concurrent reader sees a complete index version.
 - **Required test evidence** Constructor lifecycle and invalidation checks, fixed-corpus retrieval probes, cold and warm latency measurements, and isolated index integration tests for interrupted builds, wrong collection or model, and concurrent reads.
-- **Documentation deliverables** Index manifest, isolated rebuild and rollback instructions, and performance measurement protocol.
+- **Documentation deliverables** Index manifest, isolated rebuild and rollback instructions, and performance measurement protocol. The M3G.1 diagnostic found the qualifying C11 passage at chunk rank 51 with a test retrieval depth of 40. Retain that case as a coverage probe.
 
 ## M6 — Evaluation engineering
 

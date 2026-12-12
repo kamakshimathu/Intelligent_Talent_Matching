@@ -31,10 +31,10 @@ def _retrieval_fixture():
     path = r"E:\Private directory\corpus\strong.txt"
     return [
         _chunk("Synthetic Strong", path, f"Synthetic Strong\nEmail: {_EMAIL}", 7, 0.75, "header"),
-        _chunk("Synthetic Strong", path, f"Python delivery. {_EMAIL} • {_PHONE}", 7, 0.75),
-        _chunk("Synthetic Short", "/home/private/synthetic/short.txt", "Python delivery", 2, 1),
-        _chunk("Synthetic Unknown", "/home/private/synthetic/unknown.txt", "Python delivery", 0, 0.9),
-        _chunk("Synthetic Gap", "/home/private/synthetic/gap.txt", "Java delivery", 8, 0.8),
+        _chunk("Synthetic Strong", path, f"Built Python tools. Seven years overall experience. {_EMAIL} • {_PHONE}", 7, 0.75),
+        _chunk("Synthetic Short", "/home/private/synthetic/short.txt", "Built Python tools. Two years overall experience.", 2, 1),
+        _chunk("Synthetic Unknown", "/home/private/synthetic/unknown.txt", "Built Python tools.", 0, 0.9),
+        _chunk("Synthetic Gap", "/home/private/synthetic/gap.txt", "Built Java tools. Eight years overall experience.", 8, 0.8),
     ]
 
 
@@ -47,13 +47,13 @@ class PrivacyAndHumanReviewTests(unittest.TestCase):
         self._mock_retrieval()
         result = job_matcher.match_job_description(_QUERY)
         candidates = result["top_matches"]
-        self.assertEqual([(c["candidate_name"], c["match_score"], c["eligible"]) for c in candidates], [
-            ("Synthetic Strong", 88, True), ("Synthetic Short", 91, False),
-            ("Synthetic Unknown", 80, False), ("Synthetic Gap", 55, False),
+        self.assertEqual([(c["candidate_name"], round(c["match_score"], 2), c["eligible"]) for c in candidates], [
+            ("Synthetic Strong", 95.59, True), ("Synthetic Short", 85.88, False),
+            ("Synthetic Unknown", 74.71, False), ("Synthetic Gap", 37.65, False),
         ])
         self.assertEqual([c["resume_path"] for c in candidates], ["strong.txt", "short.txt", "unknown.txt", "gap.txt"])
         self.assertEqual(len(candidates[0]["relevant_excerpts"]), 1)
-        self.assertIn("Python delivery", candidates[0]["relevant_excerpts"][0])
+        self.assertIn("Built Python tools", candidates[0]["relevant_excerpts"][0])
         for private in (_EMAIL, _PHONE, "Private directory", "/home/private"):
             self.assertNotIn(private, json.dumps(result))
 
@@ -77,8 +77,8 @@ class PrivacyAndHumanReviewTests(unittest.TestCase):
         agent = MatchingAgent()
         state = agent.invoke(_QUERY)
         shortlist = state["candidate_shortlist"]
-        self.assertEqual([(c["rank"], c["match_score"], c["eligible"]) for c in shortlist],
-                         [(1, 88, True), (2, 91, False), (3, 80, False), (4, 55, False)])
+        self.assertEqual([(c["rank"], round(c["match_score"], 2), c["eligible"]) for c in shortlist],
+                         [(1, 95.59, True), (2, 85.88, False), (3, 74.71, False), (4, 37.65, False)])
         reviews = [c["evidence_review"] for c in shortlist]
         self.assertEqual([r["status"] for r in reviews], [
             "Requirements matched", "Recorded evidence below requirement",

@@ -4,10 +4,11 @@ import unittest
 from unittest.mock import patch
 
 import matching_agent
+from requirements_model import Requirements
 
 
-def fake_match_job_description(job_description, top_k_candidates=10, retrieval_k=40):
-    return {
+def fake_match_job_description(job_description, top_k_candidates=10, retrieval_k=40, *, requirements=None):
+    response = {
         "success": True,
         "message": "ok",
         "top_matches": [
@@ -46,6 +47,18 @@ def fake_match_job_description(job_description, top_k_candidates=10, retrieval_k
             },
         ],
     }
+    for row, years in zip(response["top_matches"], (5, 4, 6), strict=True):
+        matched = row["matched_skills"]
+        row.update(
+            experience_years=years,
+            matched_must_haves=[skill for skill in requirements.mandatory_skills if skill in matched],
+            missing_must_haves=[skill for skill in requirements.mandatory_skills if skill not in matched],
+            matched_nice_to_haves=[skill for skill in requirements.optional_skills if skill in matched],
+            missing_nice_to_haves=[skill for skill in requirements.optional_skills if skill not in matched],
+            evidence_review={"status": "Requirements matched" if row["eligible"] else "Mandatory evidence missing",
+                             "missing_evidence": row["failed_requirements"], "recorded_failures": [], "requires_verification": []},
+        )
+    return response
 
 
 class MatchingAgentTests(unittest.TestCase):
@@ -60,8 +73,9 @@ class MatchingAgentTests(unittest.TestCase):
     def test_search_extracts_requirements_and_returns_candidates(self):
         state = self.agent.invoke("Find me candidates with React and 3+ years experience")
 
-        self.assertEqual(state["requirements"]["must_have_skills"], ["React"])
-        self.assertEqual(state["requirements"]["min_experience_years"], 3)
+        requirements = Requirements.from_payload(state["requirements"])
+        self.assertEqual(requirements.mandatory_skills, ["React"])
+        self.assertEqual(requirements.minimum_overall_years, 3)
         self.assertEqual(len(state["candidate_shortlist"]), 3)
         self.assertIn("Top candidates", state["report"])
 
@@ -70,7 +84,7 @@ class MatchingAgentTests(unittest.TestCase):
 
         refined = self.agent.invoke("Make AWS mandatory", state)
 
-        self.assertEqual(refined["requirements"]["must_have_skills"], ["React", "AWS"])
+        self.assertEqual(Requirements.from_payload(refined["requirements"]).mandatory_skills, ["React", "AWS"])
         self.assertEqual(refined["candidate_shortlist"][0]["candidate_name"], "Jane React")
         self.assertTrue(refined["previous_candidate_shortlist"])
         self.assertIn("AWS", refined["report"])
@@ -124,8 +138,9 @@ class MatchingAgentTests(unittest.TestCase):
             "AWS is optional now, but PostgreSQL is mandatory", state
         )
 
-        self.assertIn("PostgreSQL", refined["requirements"]["must_have_skills"])
-        self.assertIn("AWS", refined["requirements"]["nice_to_have_skills"])
+        requirements = Requirements.from_payload(refined["requirements"])
+        self.assertIn("PostgreSQL", requirements.mandatory_skills)
+        self.assertIn("AWS", requirements.optional_skills)
 
     def test_filesystem_tools_are_exposed(self):
         tools = matching_agent.available_agent_tools()

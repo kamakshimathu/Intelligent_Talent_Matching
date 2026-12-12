@@ -17,6 +17,7 @@ import os
 import time
 from typing import Any
 
+from candidate_ranking import GROUPS
 from job_matcher import DEFAULT_PERSIST_DIR, match_job_description
 
 
@@ -55,10 +56,15 @@ def evaluate(top_k_candidates: int = 10, *, persist_dir: str = DEFAULT_PERSIST_D
         )
         latency_seconds = time.perf_counter() - started
 
-        retrieved = [
-            match["candidate_name"] for match in result.get("top_matches", [])
-        ]
-        expected_set = set(expected)
+        flat = result.get("top_matches", [])
+        retrieved = [match["candidate_name"] for match in flat]
+        ranking = result.get("ranking", {})
+        groups = {
+            group: [{"candidate_id": row["candidate_id"], "candidate_name": row["candidate_name"]}
+                    for row in ranking.get("groups", {}).get(group, [])]
+            for group in GROUPS
+        }
+        supported = [row["candidate_name"] for row in groups["supported"]]
 
         per_job_results.append(
             {
@@ -66,10 +72,14 @@ def evaluate(top_k_candidates: int = 10, *, persist_dir: str = DEFAULT_PERSIST_D
                 "success": result.get("success", False),
                 "expected_candidates": expected,
                 "retrieved_candidates": retrieved,
-                "top_1_hit": bool(retrieved[:1] and retrieved[0] in expected_set),
-                "top_3_hit": bool(expected_set.intersection(retrieved[:3])),
-                "top_5_recall": _recall_at_k(expected, retrieved, 5),
-                "top_10_recall": _recall_at_k(expected, retrieved, 10),
+                "ranked_groups": groups,
+                "ranking_status": ranking.get("status"),
+                "assessed_candidates": ranking.get("assessed_candidates", 0),
+                "requirements_for_clarification": result.get("requirements_for_clarification", []),
+                "scoring_policy_version": result.get("scoring_policy_version"),
+                "scored_candidates": sum(match.get("match_score") is not None for match in flat),
+                **_retrieval_metrics(expected, retrieved),
+                **{f"supported_{key}": value for key, value in _retrieval_metrics(expected, supported).items()},
                 "latency_seconds": latency_seconds,
                 "error": result.get("error"),
             }
@@ -81,6 +91,10 @@ def evaluate(top_k_candidates: int = 10, *, persist_dir: str = DEFAULT_PERSIST_D
         "top_3_hit_rate": _mean([job["top_3_hit"] for job in per_job_results]),
         "top_5_recall": _mean([job["top_5_recall"] for job in per_job_results]),
         "top_10_recall": _mean([job["top_10_recall"] for job in per_job_results]),
+        "supported_top_1_hit_rate": _mean([job["supported_top_1_hit"] for job in per_job_results]),
+        "supported_top_3_hit_rate": _mean([job["supported_top_3_hit"] for job in per_job_results]),
+        "supported_top_5_recall": _mean([job["supported_top_5_recall"] for job in per_job_results]),
+        "supported_top_10_recall": _mean([job["supported_top_10_recall"] for job in per_job_results]),
         "average_latency_seconds": _mean(
             [job["latency_seconds"] for job in per_job_results]
         ),
@@ -96,6 +110,10 @@ def print_evaluation_summary(metrics: dict) -> None:
     print(f"- Top-3 hit rate: {metrics['top_3_hit_rate']:.3f}")
     print(f"- Top-5 recall: {metrics['top_5_recall']:.3f}")
     print(f"- Top-10 recall: {metrics['top_10_recall']:.3f}")
+    print(f"- Supported group top-1 hit rate: {metrics['supported_top_1_hit_rate']:.3f}")
+    print(f"- Supported group top-3 hit rate: {metrics['supported_top_3_hit_rate']:.3f}")
+    print(f"- Supported group top-5 recall: {metrics['supported_top_5_recall']:.3f}")
+    print(f"- Supported group top-10 recall: {metrics['supported_top_10_recall']:.3f}")
     print(f"- Average matching latency: {metrics['average_latency_seconds']:.3f}s")
     print()
     print("Per-job results")
@@ -103,7 +121,9 @@ def print_evaluation_summary(metrics: dict) -> None:
         status = "ok" if job["success"] else "error"
         print(f"- {job['job_id']} ({status}, {job['latency_seconds']:.3f}s)")
         print(f"  expected: {', '.join(job['expected_candidates'])}")
-        print(f"  retrieved top 5: {', '.join(job['retrieved_candidates'][:5])}")
+        print(f"  combined top 5: {', '.join(job['retrieved_candidates'][:5])}")
+        for group, rows in job["ranked_groups"].items():
+            print(f"  {group}: {', '.join(row['candidate_name'] for row in rows)}")
         print(
             "  metrics: "
             f"top1={job['top_1_hit']} "
@@ -113,6 +133,16 @@ def print_evaluation_summary(metrics: dict) -> None:
         )
         if job["error"]:
             print(f"  error: {job['error']}")
+
+
+def _retrieval_metrics(expected: list[str], retrieved: list[str]) -> dict:
+    expected_set = set(expected)
+    return {
+        "top_1_hit": bool(expected_set.intersection(retrieved[:1])),
+        "top_3_hit": bool(expected_set.intersection(retrieved[:3])),
+        "top_5_recall": _recall_at_k(expected, retrieved, 5),
+        "top_10_recall": _recall_at_k(expected, retrieved, 10),
+    }
 
 
 def _recall_at_k(expected: list[str], retrieved: list[str], k: int) -> float:

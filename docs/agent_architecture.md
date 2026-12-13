@@ -1,29 +1,77 @@
-# Agent Architecture
+# Application architecture
+
+## System overview
+
+```mermaid
+flowchart LR
+    corpus["Trusted synthetic documents"] --> ingest["Read-only discovery, parsing and section-aware chunking"]
+    ingest --> embed["Local MiniLM embeddings"]
+    embed --> store["Validated FAISS CPU and SQLite generation"]
+    input["Job description or conversational request"] --> agent["Requirements and deterministic workflow"]
+    agent --> match["Authoritative matcher"]
+    input -->|Matcher CLI| match
+    store --> match
+    match --> evidence["Assessment, Policy 2.0 and deterministic ranking"]
+    evidence --> output["Streamlit and CLI"]
+```
+
+Ingestion runs separately from the reviewer workspace, using [the local setup](installation.md). The same matcher supplies evidence, eligibility-group decisions, and ordering to the CLI and Streamlit. [Scoring policy](scoring-policy.md) · [Candidate ranking](candidate-ranking.md)
+
+## Retrieval and evidence
 
 ```mermaid
 flowchart TD
-    START --> Intent
-    Intent -->|Search| ParseJD
-    ParseJD --> ExtractRequirements
-    Intent -->|Refine| ExtractRequirements
-    ExtractRequirements --> SearchResumes
-    SearchResumes --> RankCandidates
-    RankCandidates --> DeepAnalysis
-    DeepAnalysis --> GenerateReport
-    GenerateReport --> HumanFeedback
-    HumanFeedback -->|Accept/Exit| END
-    HumanFeedback -->|Next CLI message refines| Intent
-    Intent -->|Compare| CompareCandidates
-    Intent -->|Explain ranking| ExplainRanking
-    Intent -->|Interview questions| InterviewQuestions
-    Intent -->|Exit| END
+    req["Structured requirements and rendered query"] --> index["Resolve and validate one active generation"]
+    index --> encoder["Acquire its exact revision from the process-local encoder cache"]
+    encoder --> search["Embed once and run exact FAISS CPU search"]
+    search --> prefix["Initial ranked discovery prefix"]
+    prefix --> aggregate["Aggregate by stable document identity"]
+    aggregate --> initial["Initial criterion assessment"]
+    search --> tail["Bounded lookahead"]
+    tail --> supplement["Same-document supplemental passages"]
+    initial -->|One assessable mandatory gap| supplement
+    initial --> final["Final evidence assessment"]
+    supplement --> final
+    prefix -->|Original semantic inputs| rank["Policy 2.0 and deterministic group ranking"]
+    final --> rank
+    rank --> output["Supported evidence and evidence-review views"]
 ```
 
-The implementation lives in `matching_agent.py`. It keeps conversation state
-between CLI turns and reuses `job_matcher.match_job_description()` for retrieval,
-candidate aggregation, deterministic scoring, eligibility evidence, and ranking
-reasoning. The agent adds intent routing, requirement refinement, deep analysis,
-reports, comparisons, ranking-change summaries, and interview questions.
+Only discovered candidates can receive supplemental passages. The lookahead is bounded, and supplementation does not replace the original semantic-scoring inputs. Per-search validation and the single-generation snapshot stay in force. [Retrieval performance](retrieval-performance.md)
+
+## Conversation and recovery
+
+```mermaid
+flowchart TD
+    turn["Request and session state"] --> intent["Intent routing in LangGraph or deterministic fallback"]
+    intent -->|Search or refine| decision["Propose structured requirements and evaluate"]
+    decision -->|Successful, including empty| active["Commit last successful requirements and ranking"]
+    decision -->|Ambiguous| pending["Save pending clarification separately"]
+    decision -->|Failure| recover["Report recoverable error and preserve active results"]
+    pending -->|Explicit follow-up| decision
+    intent -->|Compare, explain or interview| inspect["Use the last successful returned results"]
+    active --> inspect
+    intent -->|Exit| finish["End conversation"]
+```
+
+The Streamlit session or CLI process owns its conversation state. Read-only candidate actions use the active snapshot, including during clarification. [Conversation contract](conversation.md)
+
+## Trust boundaries
+
+```mermaid
+flowchart LR
+    corpus["Trusted synthetic corpus"] --> files["Restricted local read policy"]
+    files --> ingest["Explicit ingestion command"]
+    cache["Local model cache"] --> ingest
+    ingest --> generation["Validated generated index"]
+    cache --> matcher["Deterministic local matcher"]
+    generation --> matcher
+    matcher --> safe["Redacted public results"]
+    safe --> session["In-memory session state"]
+    fixture["Approved synthetic fixtures"] --> restricted["Separate scoped and budgeted file demo"]
+    enable["Explicit enablement and credentials"] --> restricted
+    restricted --> external["Optional OpenAI API"]
+```
 
 ## Filesystem access
 
@@ -34,8 +82,9 @@ The recruiting assistant exposes read-only tools through
 - `read_file`
 - `search_in_file`
 
-The Streamlit filesystem panel and matching-agent dispatcher use the repository's
-`resumes/` directory as their root. Paths are relative to that root regardless of
+The matching-agent filesystem dispatcher uses the repository's `resumes/`
+directory as its root. The Streamlit workspace presents bounded candidate evidence.
+Dispatcher paths are relative to the root regardless of
 the process working directory. Use `.` to list the root. Absolute inputs must
 identify a permitted path within the applicable root. Results report
 root-relative paths and errors carry stable codes without echoing inputs or

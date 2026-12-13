@@ -8,21 +8,19 @@ Use Python 3.11 on Windows or Linux. The initial quality gate runs on both platf
 | --- | --- |
 | Conversational runtime | Python standard library, `langgraph` for graph execution, and `python-dotenv` for optional environment loading. The fallback runner also works without LangGraph. |
 | Document ingestion | `pypdf`, `python-docx`, and `langchain-text-splitters`. `reportlab` is for generating synthetic PDF fixtures. |
-| Retrieval and embeddings | `langchain-huggingface`, `sentence-transformers`, `langchain-chroma`, and `chromadb`. Keep `langchain-community` for the current compatibility imports. |
+| Retrieval and embeddings | `langchain-huggingface`, `sentence-transformers`, PyTorch CPU, `faiss-cpu`, NumPy, and Python's SQLite. |
 | Streamlit | `streamlit` and the conversational matching stack. |
 | Optional external AI | `openai` and environment-based configuration for the separate file assistant. Approved policy requires explicit enablement. The quality gate makes no provider calls. |
-| Development and tests | Ruff for static analysis. The existing suite uses standard-library `unittest` and substitutes a fixed matcher result at the agent-to-matcher boundary. The CI profile includes LangGraph and its dependencies to exercise both runners. |
+| Development and tests | Ruff and standard-library `unittest`. Coverage includes controlled retrieval, native FAISS/SQLite fixtures, conversation recovery, security enforcement, and Streamlit AppTests in the application runtime. |
 
 ### Application environment
 
-In a Python 3.11 virtual environment, use the existing pip workflow and constrain direct package versions to the inspected local baseline:
-
-```shell
-python -m pip install -r requirements.txt -c constraints-runtime.txt
-python -m pip check
-```
-
-`requirements.txt` remains the full runtime inventory. `constraints-runtime.txt` pins all direct dependencies. pip resolves their transitive dependencies for the target platform. The historical [dependency snapshot](evidence/baseline/dependencies.txt) is preserved evidence. It includes the original Windows environment and cannot serve as a Linux lock: for example, the inspected Torch package metadata declares CUDA and Triton dependencies on Linux that the Windows snapshot omits. A full transitive runtime lock and a verified Linux CPU/GPU installation policy remain open.
+Use the [installation guide](installation.md). The Windows x64 profile pins
+the resolved CPU application inventory and installs the approved Torch wheel
+separately. Linux reference commands retain the direct pins and a CPU wheel
+selection. The hosted Linux profile exercises lightweight quality and native
+fixture checks. The [original dependency snapshot](evidence/baseline/dependencies.txt)
+is historical evidence.
 
 ### Quality-check environment
 
@@ -50,7 +48,7 @@ markers on Python 3.11 and check installation on both platforms.
 
 ## GitHub Actions
 
-The [workflow](../.github/workflows/ci.yml) runs on relevant pull requests and pushes to `main`. It uses Python 3.11 on `ubuntu-latest` and `windows-latest`, a ten-minute timeout per job, read-only repository permissions, and no persistent checkout credentials. It pins checkout and Python setup actions to release commits. It checks dependency compatibility, syntax, Ruff, both test modes, and archived evidence. The native inventory reports the loaded SQLite source ID and feature flags, the FAISS version, and bundled FAISS and NumPy library names, hashes and versions where identifiable. Both hosted jobs passed for the engineering foundation. The cumulative M2 hosted results remain pending. [Foundation PR #1](https://github.com/kamakshimathu/Intelligent_Talent_Matching/pull/1)
+The [workflow](../.github/workflows/ci.yml) runs on relevant pull requests and pushes to `main`. It uses Python 3.11 on `ubuntu-latest` and `windows-latest`, a ten-minute timeout per job, read-only repository permissions, and no persistent checkout credentials. It checks dependency compatibility, syntax, Ruff, both modes, and archived evidence. The native inventory records SQLite and identifiable bundled libraries. Streamlit AppTests run in the application runtime and are explicitly skipped by lightweight CI. [Release verification](release-verification.md)
 
 ## Blocking checks and advisory diagnostics
 

@@ -309,7 +309,12 @@ def _construct_embeddings(config: _EmbeddingConfig):
     from huggingface_hub import snapshot_download
     from langchain_huggingface import HuggingFaceEmbeddings
 
-    snapshot = Path(snapshot_download(config.model, revision=config.revision, local_files_only=True))
+    snapshot = Path(snapshot_download(
+        config.model,
+        revision=config.revision,
+        local_files_only=True,
+        allow_patterns=["*.json", "vocab.txt", "model.safetensors"],
+    ))
     resolved_revision = snapshot.name
     if not _REVISION.fullmatch(resolved_revision):
         raise ValueError("Unknown embedding model revision")

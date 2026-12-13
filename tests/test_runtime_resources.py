@@ -76,7 +76,12 @@ class QueryEncoderCacheTests(unittest.TestCase):
                    "langchain_huggingface": SimpleNamespace(HuggingFaceEmbeddings=embeddings)}
         with patch.dict(sys.modules, modules):
             self.assertEqual(backend.load_embeddings("local-ref"), (embeddings.return_value, REVISION))
-        snapshot_download.assert_called_once_with(backend.MODEL, revision="local-ref", local_files_only=True)
+        snapshot_download.assert_called_once_with(
+            backend.MODEL,
+            revision="local-ref",
+            local_files_only=True,
+            allow_patterns=["*.json", "vocab.txt", "model.safetensors"],
+        )
         loader = Mock(side_effect=[(embeddings.return_value, SECOND), fake_encoder(CONFIG)])
         with self.assertRaisesRegex(ValueError, "revision differs"):
             self.cache.get(CONFIG, loader)

@@ -10,13 +10,12 @@ The historical ChromaDB directory and evaluation remain preserved.
 ## Build and retrieval
 
 ```shell
-python -m pip install -r requirements.txt -c constraints-runtime.txt
-python resume_rag.py
+python resume_rag.py --model-revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
 python evaluation.py
 ```
 
-Use Python 3.11 with the approved `sentence-transformers/all-MiniLM-L6-v2`
-revision already in the local Hugging Face cache. The builder resolves the
+Use the [Python 3.11 CPU installation guide](installation.md) to acquire the
+approved `sentence-transformers/all-MiniLM-L6-v2` snapshot. The builder resolves the
 cached snapshot and pins queries to that revision in the manifest.
 The default generation root is `faiss_index/`. Use `--output` for an
 operator-controlled local path. Keep generated indexes and model caches out of Git.

@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 import job_matcher
+import resume_rag
 import vector_store
 
 
@@ -39,6 +40,36 @@ class VectorStoreTests(unittest.TestCase):
 
     def open(self):
         return vector_store.open_vector_store(self.root)
+
+    def test_ingestion_forwards_exact_cached_revision_and_records_it_in_generation(self):
+        corpus = self.root.parent / "corpus"
+        corpus.mkdir()
+        (corpus / "a.txt").write_text("Synthetic Ada\n\nExperience\nBuilt Python services.", encoding="utf-8")
+        revision = "a" * 40
+        embedder = Mock()
+        embedder.embed_documents.return_value = [_vector()]
+        with (patch.object(resume_rag, "load_embeddings", return_value=(embedder, revision)) as load,
+              patch.object(resume_rag, "create_resume_chunks", return_value=[_chunk()])):
+            result = resume_rag.build_resume_index(corpus, self.root, model_revision=revision)
+        self.assertTrue(result["success"], result["message"])
+        load.assert_called_once_with(revision)
+        self.assertEqual(self.open().manifest["model_revision"], revision)
+
+    def test_ingestion_cli_passes_full_hash_and_rejects_symbolic_revision(self):
+        revision = "b" * 40
+        with (patch("sys.argv", ["resume_rag.py", "--model-revision", revision]),
+              patch.object(resume_rag, "build_resume_index", return_value={"success": True}) as build,
+              patch.object(resume_rag, "print_summary"),
+              self.assertRaises(SystemExit) as result):
+            resume_rag.main()
+        self.assertEqual(result.exception.code, 0)
+        build.assert_called_once_with(persist_dir=resume_rag.DEFAULT_PERSIST_DIR, model_revision=revision)
+        with (patch("sys.argv", ["resume_rag.py", "--model-revision", "main"]),
+              patch("sys.stderr"), patch.object(resume_rag, "build_resume_index") as build,
+              self.assertRaises(SystemExit) as result):
+            resume_rag.main()
+        self.assertEqual(result.exception.code, 2)
+        build.assert_not_called()
 
     def test_persist_and_reopen_source_section_and_metadata(self):
         manifest = self.build([_chunk("teams/a.txt", "projects")], [_vector(2)])

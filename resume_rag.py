@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import re
 from pathlib import Path
 from typing import Any
 
@@ -106,6 +107,8 @@ def build_resume_index(
     resumes_dir: str = DEFAULT_RESUMES_DIR,
     persist_dir: str = DEFAULT_PERSIST_DIR,
     rebuild: bool = True,
+    *,
+    model_revision: str | None = None,
 ) -> dict:
     """Read, parse, chunk, embed, and publish a complete local generation."""
     summary: dict[str, Any] = {
@@ -179,7 +182,7 @@ def build_resume_index(
         return summary
 
     try:
-        embeddings, revision = load_embeddings()
+        embeddings, revision = load_embeddings(model_revision)
         vectors = embeddings.embed_documents([chunk["text"] for chunk in all_chunks])
         summary["manifest"] = build_generation(
             persist_dir, all_chunks, vectors, revision, rebuild=rebuild,
@@ -228,8 +231,12 @@ def print_summary(summary: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=DEFAULT_PERSIST_DIR, help="Local FAISS generation root.")
-    parser.add_argument("--activate", metavar="GENERATION", help="Select a previously built generation.")
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--activate", metavar="GENERATION", help="Select a previously built generation.")
+    operation.add_argument("--model-revision", metavar="SHA", help="Build using an exact cached encoder revision.")
     args = parser.parse_args()
+    if args.model_revision is not None and not re.fullmatch(r"[0-9a-f]{40}", args.model_revision):
+        parser.error("Model revision must be a full lowercase commit hash.")
     if args.activate:
         try:
             manifest = activate_generation(args.output, args.activate)
@@ -238,7 +245,7 @@ def main() -> None:
             raise SystemExit(1) from None
         print(f"Active generation: {manifest['generation_id']}")
         return
-    summary = build_resume_index(persist_dir=args.output)
+    summary = build_resume_index(persist_dir=args.output, model_revision=args.model_revision)
     print_summary(summary)
     raise SystemExit(0 if summary["success"] else 1)
 

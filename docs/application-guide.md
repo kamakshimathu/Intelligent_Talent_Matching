@@ -1,6 +1,6 @@
 # Intelligent Talent Matching workspace
 
-Use the pinned Python 3.11 runtime and the existing synthetic FAISS generation. Start from the repository root:
+Use the [Python 3.11 installation guide](installation.md) to prepare the pinned runtime, encoder, and synthetic FAISS generation. Start from the repository root:
 
 ```powershell
 python -m streamlit run app.py

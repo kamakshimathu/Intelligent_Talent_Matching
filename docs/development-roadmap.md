@@ -167,8 +167,8 @@ include machine-authored judgments without independent human labels, small
 synthetic panels, limited requirements and duration interpretation, bounded
 discovery and lookahead, single-gap expansion, and low historical supported
 recall. Production-scale performance and hiring quality remain unestablished.
-M8 is the next implementation milestone. M9 remains the portfolio release
-milestone and proceeds without the deferred M7 experiments.
+M8 completed the Streamlit workspace. M9 prepares the portfolio release
+with M7 deferred to V3.
 
 ## M7 — Advanced retrieval and optional validated LLM integration
 
@@ -212,8 +212,10 @@ M8 is complete after local release verification. The [Streamlit recruitment work
 - **Required test evidence** Clean setup and CLI/UI smoke logs, final evaluation and benchmark artifacts, and release and privacy review results.
 - **Documentation deliverables** Updated README and architecture guide, final evaluation report, supported configuration, and release checklist.
 
+M9 completes the [portfolio documentation and release verification](release-verification.md). A clean Windows CPU environment acquired the pinned encoder and built an isolated synthetic generation offline. The release record distinguishes that full run from bounded Linux checks. Docker and M7 remain deferred.
+
 ## Owner decisions and unresolved dependencies
 
-- **M9** Confirm the full runtime lock and Linux CPU/GPU dependency policy and choose the release format and hosting environment.
+- **M9** The [installation guide](installation.md) records the verified Windows CPU pins and the scope of Linux verification. A full Linux application run, a release format, and any hosting remain separate follow-up decisions.
 - **M2 and M7** Specify the restricted demonstration's allowed operations and data. For any proposed external AI use, approve the provider, permitted data, and cost limits separately.
 - **M5 and M6** Approve isolated index rebuilds, benchmark hardware and concurrency, label ownership, and quality gates. Review measured performance before approving latency targets. Preserve the historical baseline while collecting new evidence.

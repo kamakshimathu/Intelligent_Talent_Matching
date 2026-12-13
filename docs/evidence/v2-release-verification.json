@@ -1,0 +1,158 @@
+{
+  "base_commit": "d96889d413a6eee9e2fbfaf7778eabb435328b39",
+  "windows": {
+    "os": "Windows x64 build 26300",
+    "python": "3.11.9",
+    "inventory": "requirements-runtime-windows.txt",
+    "inventory_git_blob_sha256": "e09ffb76bb2e4961817742ec100a35f8a4dbd89062270b4292cfe39a0cad274c",
+    "application_pins": 101,
+    "bootstrap": {
+      "pip": "26.3.1",
+      "setuptools": "84.2.1"
+    },
+    "pip_check": "pass",
+    "torch": "2.15.0+cpu",
+    "torch_cuda": null,
+    "native": {
+      "sqlite": "3.45.1",
+      "faiss": "1.16.1",
+      "numpy": "2.4.6",
+      "faiss_openblas": "0.3.30",
+      "numpy_openblas": "0.3.31.188.0"
+    }
+  },
+  "encoder": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "download": "anonymous filtered snapshot",
+    "inference": "offline"
+  },
+  "fresh_index": {
+    "schema_version": 1,
+    "backend": "faiss-cpu/IndexFlatL2",
+    "backend_version": "1.16.1",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "dimensions": 384,
+    "distance_metric": "squared_l2",
+    "normalization": "model_default_no_additional_normalization",
+    "document_count": 36,
+    "chunk_count": 180,
+    "vector_count": 180,
+    "generation_id": "bdf002cbf0f94c2e9d74235b3b94dfa1",
+    "sha256": {
+      "metadata.sqlite3": "658674a728d513fa3e50bba150e987d5553a21f488b47d1f2cf1e1c69c4c781a",
+      "vectors.f32": "c0373fcaeb46153eed9828149764949f31b641eb7f424e76f331e19ac72f43ef"
+    }
+  },
+  "clean_application": {
+    "streamlit_loopback_health": "pass",
+    "matcher_cli": true,
+    "conversational_cli": true,
+    "real_encoder_apptest_workflow": [
+      "overview",
+      "example",
+      "search",
+      "both_groups",
+      "source_inspection",
+      "comparison",
+      "focused_interviews",
+      "pending_clarification",
+      "scope_refinement",
+      "evaluation",
+      "reset"
+    ],
+    "no_extra_retrieval_for_read_only_views": true,
+    "chrome": {
+      "chrome_loopback": true,
+      "example_search": true,
+      "shortlist_evidence_groups": true,
+      "page_external_requests": 0,
+      "unhandled_js_errors": 0
+    }
+  },
+  "linux": {
+    "hosted_at_base": [
+      "49052156875",
+      "49052156722"
+    ],
+    "wheel_probe": [
+      "FAISS 1.16.1",
+      "NumPy 2.4.6",
+      "Torch 2.15.0+cpu"
+    ],
+    "full_app": "unverified"
+  },
+  "tests": {
+    "distinct": 409,
+    "new": 2,
+    "windows_runtime_each_mode": {
+      "passed": 408,
+      "skipped": 1,
+      "streamlit_apptests": 11
+    },
+    "windows_lightweight_each_mode": {
+      "passed": 397,
+      "skipped": 12
+    },
+    "faiss_and_lifecycle": 17,
+    "m6_gate_tests": 8,
+    "blocking_ruff": "pass",
+    "advisory_ruff": 7,
+    "python_files_compiled": 67
+  },
+  "dependency_advisories": {
+    "public_versions_audited": {
+      "runtime": 103,
+      "direct": 13,
+      "ci": 41,
+      "scanner": 30
+    },
+    "findings": 0,
+    "torch_public_advisory_query": "2.15.0"
+  },
+  "archives": {
+    "protected_sha256_count": 46,
+    "evaluation_and_dataset_byte_sha256_count": 23,
+    "original_index": "564d7aca839f4da8aab73e8211086268",
+    "original_pointer_and_artifact_bytes": "preserved",
+    "m6_frozen_dataset": "verified"
+  },
+  "offline_replay": {
+    "queries": 8,
+    "mean_recall_at_10": {
+      "combined": 0.7222222222222223,
+      "supported": 0.09722222222222221
+    },
+    "c11_qualifying_chunk_rank": 51,
+    "encoder_constructions": 1
+  },
+  "screenshots": {
+    "candidate-evidence.png": {
+      "sha256": "b97914e0eb40d1362da4dc3219fcdf380d4c5eb73e860fdddc0d3f3ecf2f53d2",
+      "width": 1440,
+      "height": 1050,
+      "bytes": 124264
+    },
+    "comparison.png": {
+      "sha256": "0b20f78dff948f73dbfcbe6115541d48dea0dd930efdbd0a89cf00cfb42454ce",
+      "width": 1440,
+      "height": 1050,
+      "bytes": 104629
+    },
+    "overview.png": {
+      "sha256": "8e0490ad3c431d35d0847adcc0ab32d17c496951c29f635ed424e13f4d83dd07",
+      "width": 1440,
+      "height": 1050,
+      "bytes": 109916
+    },
+    "shortlist.png": {
+      "sha256": "a209ff2847d13ee86224ea9745a3fc74948845d7312cb5443e898fe9b1c37510",
+      "width": 1440,
+      "height": 1050,
+      "bytes": 98473
+    }
+  },
+  "docker": "deferred",
+  "scope": "Local synthetic portfolio. Full Linux runtime, macOS, spoken screen-reader output, and production deployment are unverified."
+}
